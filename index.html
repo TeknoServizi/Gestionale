@@ -79,7 +79,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Rigo Intervento</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Tecnico</label><select id="i-tecnico"><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option><option value="amministrazione">Amministrazione / Negozio</option></select></div><div class="fld"><label>Descrizione *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
 <script>
 const SUPABASE_URL='https://supabase.co';
-const SUPABASE_KEY='sb_publishable_ay5UFiAHfn9YXbGHJf8xLA_hHxhgoeS';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
 let accessToken=localStorage.getItem('ts_token')||null;
 let currentUser=JSON.parse(localStorage.getItem('ts_user')||'null');
 let currentProfile=null,allClients=new Array(),selectedClient=null,currentTechFilter='tutti';
