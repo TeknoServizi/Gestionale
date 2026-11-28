@@ -175,7 +175,7 @@ document.getElementById('client-form').addEventListener('submit',async(e)=>{
   else await sbFetch('/rest/v1/clienti',{method:'POST',body:JSON.stringify(p)});
   closeModal('client-modal');await loadClients();if(selectedClient&&id===selectedClient.id)openClientDetail(id);
 });
-function waLink(tel,msg=''){let n=String(tel||'').replace(/\D/g,'');if(!n)return'';if(n.length===10&&n.startsWith('3'))n='39'+n;return`https://wa.me{n}${msg?'?text='+encodeURIComponent(msg):''}`;}
+function waLink(tel,msg=''){let n=String(tel||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n)return'';if(!n.startsWith('39'))n='39'+n;return`https://whatsapp.com{n}${msg?'&text='+encodeURIComponent(msg):''}`;}
 async function openClientDetail(id){
   selectedClient=allClients.find(c=>c.id===id);if(!selectedClient)return;
   const addr=`${selectedClient.indirizzo||''} ${selectedClient.cap||''} ${selectedClient.citta||''}`.trim();
