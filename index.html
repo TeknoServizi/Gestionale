@@ -12,11 +12,15 @@ body{background:var(--bg);color:var(--t);padding-bottom:80px}
 .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
 .box{background:var(--c);padding:28px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.08);width:100%;max-width:400px;border:1px solid var(--b)}
 .logo{width:54px;height:54px;background:var(--p);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin:0 auto 12px}
-.fld{margin-bottom:12px}
-.fld label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:11px;font-weight:600;color:#334155;margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;background:#fff}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sec-box{background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
+.sec-tit{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--p);margin-bottom:8px;letter-spacing:.4px}
+.chk-row{display:flex;align-items:center;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:10px;margin-bottom:12px;cursor:pointer}
+.chk-row input{width:18px;height:18px;accent-color:var(--ok)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none}
 .bp{background:var(--p);color:#fff}.bs{background:var(--ok);color:#fff}.bl{background:#e2e8f0;color:#1e293b}.bo{background:#fff;color:var(--p);border:1px solid #bfdbfe}.bf{width:100%;padding:12px;font-size:15px}.sm{padding:6px 10px;font-size:12px;border-radius:8px}
 header{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
@@ -31,11 +35,11 @@ header{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
 .item{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
 .plan{border-left:4px solid var(--p);cursor:default}.plan.done{border-left-color:var(--ok);opacity:.75}
 .bdg{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#dbeafe;color:#1e40af}
-.bg-g{background:#f1f5f9;color:#475569}.bg-ok{background:#d1fae5;color:#065f46}.bg-td{background:#fef3c7;color:#92400e}
+.bg-g{background:#f1f5f9;color:#475569}.bg-ok{background:#d1fae5;color:#065f46}.bg-no{background:#fee2e2;color:#991b1b}.bg-td{background:#fef3c7;color:#92400e}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:10px 0;z-index:20}
 .nb{background:none;border:none;color:var(--m);font-size:13px;font-weight:700;cursor:pointer}.nb.active{color:var(--p)}
-.mbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
-.mb{background:#fff;border-radius:16px;width:100%;max-width:460px;padding:20px;max-height:90vh;overflow-y:auto}
+.mbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:540px;padding:18px;max-height:92vh;overflow-y:auto}
 .err{background:#fee2e2;color:var(--err);padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--b);font-size:12px;margin-top:10px}
 </style>
@@ -52,7 +56,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <button type="submit" id="login-btn" class="btn bp bf">Accedi al Gestionale</button>
 <p style="text-align:center;font-size:11px;color:var(--ok);font-weight:600;margin-top:10px">Sistema pronto • Inserisci le credenziali</p>
 </form></div></div>
-
 <div id="app-screen" class="hidden">
 <header><div class="hi"><div><div style="font-weight:700;font-size:17px">Tekno Servizi</div><div id="user-badge" style="font-size:11px;opacity:.85;text-transform:capitalize"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(0,0,0,.2);color:#fff">Esci</button></div></header>
 <main class="cnt">
@@ -62,7 +65,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div id="planning-list"></div>
 </section>
 <section id="tab-clienti" class="hidden">
-<div class="card"><div class="fb" style="margin-bottom:10px"><h2 style="font-size:17px">Anagrafiche Clienti</h2><div class="fg"><button id="btn-export-csv" onclick="exportClientsCSV()" class="btn bs sm hidden">Esporta CSV</button><button onclick="openClientModal()" class="btn bp sm">+ Nuovo Cliente</button></div></div><input type="text" id="client-search" oninput="renderClients()" placeholder="Cerca cliente, P.IVA, città..." /></div>
+<div class="card"><div class="fb" style="margin-bottom:10px"><h2 style="font-size:17px">Anagrafiche Clienti</h2><div class="fg"><button id="btn-export-csv" onclick="exportClientsCSV()" class="btn bs sm hidden">Esporta CSV</button><button onclick="openClientModal()" class="btn bp sm">+ Nuovo Cliente</button></div></div><input type="text" id="client-search" oninput="renderClients()" placeholder="Cerca cliente, matricola, POD, PDR, cod. Edison/AMG..." /></div>
 <div id="clients-list"></div>
 </section>
 <section id="tab-client-detail" class="hidden">
@@ -71,14 +74,26 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div class="card"><div class="fb" style="margin-bottom:10px"><div><h3 style="font-size:15px">Storico Interventi & Allegati</h3></div><button onclick="openInterventoModal()" class="btn bp sm">+ Aggiungi Rigo</button></div><div id="interventi-list"></div></div>
 </section>
 </main>
-<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Storico</button></nav>
-</div>
+<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Storico</button></nav></div>
+<div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuovo Cliente</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" />
+<label class="chk-row"><input type="checkbox" id="c-attivo" /><span><b>Cliente Attivo</b> — Contratto di manutenzione caldaia attivo</span></label>
+<div class="g2"><div class="fld"><label>Ragione Sociale (Azienda)</label><input id="c-ragione" /></div><div class="fld"><label>Nome e Cognome (Privato/Ref.)</label><input id="c-nome" /></div></div>
+<div class="g2"><div class="fld"><label>P.IVA</label><input id="c-piva" /></div><div class="fld"><label>Cod. Fiscale</label><input id="c-cf" /></div></div>
+<div class="g2"><div class="fld"><label>SDI</label><input id="c-sdi" maxlength="7" /></div><div class="fld"><label>PEC</label><input type="email" id="c-pec" /></div></div>
+<div class="fld"><label>Indirizzo</label><input id="c-indirizzo" /></div>
+<div class="g3"><div class="fld"><label>CAP</label><input id="c-cap" /></div><div class="fld"><label>Città</label><input id="c-citta" /></div><div class="fld"><label>Prov</label><input id="c-prov" maxlength="2" /></div></div>
+<div class="g2"><div class="fld"><label>Telefono</label><input type="tel" id="c-tel" /></div><div class="fld"><label>Email</label><input type="email" id="c-email" /></div></div>
+<div class="sec-box"><div class="sec-tit">Forniture & Codici Cliente</div><div class="g2"><div class="fld"><label>Codice Cliente Edison</label><input id="c-edison" /></div><div class="fld"><label>Codice Cliente AMG</label><input id="c-amg" /></div></div><div class="g2"><div class="fld"><label>POD (Luce)</label><input id="c-pod" /></div><div class="fld"><label>PDR (Gas)</label><input id="c-pdr" /></div></div></div>
+<div class="sec-box"><div class="sec-tit">Dati Caldaia & Bollino Verde</div><div class="g3"><div class="fld"><label>Marca</label><input id="c-cmarca" /></div><div class="fld"><label>Modello</label><input id="c-cmod" /></div><div class="fld"><label>Matricola</label><input id="c-cmatr" /></div></div><div class="g2"><div class="fld"><label>N° Bollino Verde</label><input id="c-bnum" /></div><div class="fld"><label>Data Bollino Verde</label><input type="date" id="c-bdata" /></div></div></div>
+<div class="sec-box"><div class="sec-tit">Dati Catastali</div><div class="g3"><div class="fld"><label>Foglio</label><input id="c-foglio" /></div><div class="fld"><label>Particella</label><input id="c-part" /></div><div class="fld"><label>Subalterno</label><input id="c-sub" /></div></div></div>
+<div class="fld"><label>Negozio di Riferimento</label><select id="c-negozio"><option value="">-- Generale --</option><option value="Palermo">Palermo</option><option value="Capaci">Capaci</option><option value="Bagheria">Bagheria</option><option value="Termini Imerese">Termini Imerese</option></select></div>
+<div class="fld"><label>Note</label><textarea id="c-note" rows="2"></textarea></div>
+<div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('client-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Cliente</button></div></form></div></div>
 
-<div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuovo Cliente</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" /><div class="g2"><div class="fld"><label>Ragione Sociale (Azienda)</label><input id="c-ragione" /></div><div class="fld"><label>Nome e Cognome (Privato/Ref.)</label><input id="c-nome" /></div></div><div class="g2"><div class="fld"><label>P.IVA</label><input id="c-piva" /></div><div class="fld"><label>Cod. Fiscale</label><input id="c-cf" /></div></div><div class="g2"><div class="fld"><label>SDI</label><input id="c-sdi" maxlength="7" /></div><div class="fld"><label>PEC</label><input type="email" id="c-pec" /></div></div><div class="fld"><label>Indirizzo</label><input id="c-indirizzo" /></div><div class="g3"><div class="fld"><label>CAP</label><input id="c-cap" /></div><div class="fld"><label>Città</label><input id="c-citta" /></div><div class="fld"><label>Prov</label><input id="c-prov" maxlength="2" /></div></div><div class="g2"><div class="fld"><label>Telefono</label><input type="tel" id="c-tel" /></div><div class="fld"><label>Email</label><input type="email" id="c-email" /></div></div><div class="fld"><label>Negozio</label><select id="c-negozio"><option value="">-- Generale --</option><option value="Palermo">Palermo</option><option value="Capaci">Capaci</option><option value="Bagheria">Bagheria</option><option value="Termini Imerese">Termini Imerese</option></select></div><div class="fld"><label>Note</label><textarea id="c-note" rows="2"></textarea></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('client-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva</button></div></form></div></div>
 <div id="planning-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Fissa Appuntamento</h3><button onclick="closeModal('planning-modal')" class="btn bl sm">&times;</button></div><form id="planning-form"><div class="fld"><label>Cliente *</label><select id="p-cliente" required></select></div><div class="g2"><div class="fld"><label>Data *</label><input type="date" id="p-data" required /></div><div class="fld"><label>Ora *</label><input type="time" id="p-ora" required value="09:00" /></div></div><div class="fld"><label>Tecnico *</label><select id="p-tecnico" required><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option></select></div><div class="fld"><label>Descrizione Lavoro *</label><textarea id="p-desc" required rows="3"></textarea></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('planning-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva</button></div></form></div></div>
 <div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Rigo Intervento</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Tecnico</label><select id="i-tecnico"><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option><option value="amministrazione">Amministrazione / Negozio</option></select></div><div class="fld"><label>Descrizione *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
 <script>
-const SUPABASE_URL='https://ahkokctgjnlibbelridq.supabase.co';
+const SUPABASE_URL='https://supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
 let accessToken=localStorage.getItem('ts_token')||null;
 let currentUser=JSON.parse(localStorage.getItem('ts_user')||'null');
@@ -97,27 +112,22 @@ async function sbFetch(p,o={}){
 }
 if(accessToken&&currentUser)initApp(currentUser);
 document.getElementById('login-form').addEventListener('submit',async(e)=>{
-  e.preventDefault();
-  const b=document.getElementById('login-btn'),eb=document.getElementById('login-error');
+  e.preventDefault();const b=document.getElementById('login-btn'),eb=document.getElementById('login-error');
   b.disabled=true;b.textContent='Connessione...';eb.classList.add('hidden');
   try{
     const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('login-email').value.trim(),password:document.getElementById('login-password').value})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error_description||d.msg||'Credenziali non valide');
-    accessToken=d.access_token;currentUser=d.user;
-    localStorage.setItem('ts_token',accessToken);localStorage.setItem('ts_user',JSON.stringify(currentUser));
+    const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'Credenziali non valide');
+    accessToken=d.access_token;currentUser=d.user;localStorage.setItem('ts_token',accessToken);localStorage.setItem('ts_user',JSON.stringify(currentUser));
     await initApp(currentUser);
   }catch(err){eb.textContent='Errore: '+err.message;eb.classList.remove('hidden');}
   finally{b.disabled=false;b.textContent='Accedi al Gestionale';}
 });
 function logout(){localStorage.removeItem('ts_token');localStorage.removeItem('ts_user');location.reload();}
 async function initApp(u){
-  currentUser=u;
-  const pr=await sbFetch('/rest/v1/profili?id=eq.'+u.id+'&select=*');
+  currentUser=u;const pr=await sbFetch('/rest/v1/profili?id=eq.'+u.id+'&select=*');
   currentProfile=(Array.isArray(pr)&&pr.at(0))||{email:u.email,ruolo:'negozio',nome_visualizzato:u.email.split('@').at(0)};
   document.getElementById('user-badge').textContent=currentProfile.nome_visualizzato+' • '+currentProfile.ruolo;
-  document.getElementById('login-screen').classList.add('hidden');
-  document.getElementById('app-screen').classList.remove('hidden');
+  document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-screen').classList.remove('hidden');
   if(currentProfile.ruolo==='amministrazione')document.getElementById('btn-export-csv').classList.remove('hidden');
   if(currentProfile.ruolo==='tecnico')setTechFilter(currentUser.email);
   await loadClients();await loadPlanning();
@@ -131,21 +141,28 @@ function switchTab(t){
 async function loadClients(){
   allClients=await sbFetch('/rest/v1/clienti?select=*&order=ragione_sociale.asc')||new Array();
   renderClients();
-  document.getElementById('p-cliente').innerHTML=allClients.map(c=>`<option value="${c.id}">${esc(c.ragione_sociale)} (${esc(c.citta||'')})</option>`).join('');
+  document.getElementById('p-cliente').innerHTML=allClients.map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
 }
 function renderClients(){
   const q=document.getElementById('client-search').value.toLowerCase();
-  const f=allClients.filter(c=>(c.ragione_sociale||'').toLowerCase().includes(q)||(c.nome_cognome||'').toLowerCase().includes(q)||(c.partita_iva||'').toLowerCase().includes(q)||(c.citta||'').toLowerCase().includes(q));
-  document.getElementById('clients-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun cliente trovato.</div>':f.map(c=>{const tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');return`<div onclick="openClientDetail('${c.id}')" class="item fb"><div><div style="font-weight:700">${esc(tit)}</div><div style="font-size:12px;color:var(--m)">${esc(c.indirizzo||'')} ${esc(c.citta||'')}</div></div><span>&rsaquo;</span></div>`;}).join('');
+  const f=allClients.filter(c=>(c.ragione_sociale||'').toLowerCase().includes(q)||(c.nome_cognome||'').toLowerCase().includes(q)||(c.partita_iva||'').toLowerCase().includes(q)||(c.caldaia_matricola||'').toLowerCase().includes(q)||(c.pod||'').toLowerCase().includes(q)||(c.pdr||'').toLowerCase().includes(q)||(c.codice_edison||'').toLowerCase().includes(q)||(c.codice_amg||'').toLowerCase().includes(q));
+  document.getElementById('clients-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun cliente trovato.</div>':f.map(c=>{const tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');const st=c.contratto_manutenzione?'<span class="bdg bg-ok">Attivo</span>':'<span class="bdg bg-no">Inattivo</span>';return`<div onclick="openClientDetail('${c.id}')" class="item fb"><div><div style="font-weight:700">${esc(tit)} ${st}</div><div style="font-size:12px;color:var(--m);margin-top:2px">${esc(c.indirizzo||'')} ${esc(c.citta||'')} ${c.caldaia_marca?'• Caldaia: '+esc(c.caldaia_marca):''}</div></div><span>&rsaquo;</span></div>`;}).join('');
 }
 function openClientModal(c=null){
   document.getElementById('cm-title').textContent=c?'Modifica Cliente':'Nuovo Cliente';
-  document.getElementById('c-id').value=c?c.id:'';document.getElementById('c-ragione').value=c?c.ragione_sociale||'':'';document.getElementById('c-nome').value=c?c.nome_cognome||'':'';
+  document.getElementById('c-id').value=c?c.id:'';
+  document.getElementById('c-attivo').checked=c?Boolean(c.contratto_manutenzione):false;
+  document.getElementById('c-ragione').value=c?c.ragione_sociale||'':'';document.getElementById('c-nome').value=c?c.nome_cognome||'':'';
   document.getElementById('c-piva').value=c?c.partita_iva||'':'';document.getElementById('c-cf').value=c?c.codice_fiscale||'':'';
   document.getElementById('c-sdi').value=c?c.codice_sdi||'':'';document.getElementById('c-pec').value=c?c.pec||'':'';
   document.getElementById('c-indirizzo').value=c?c.indirizzo||'':'';document.getElementById('c-cap').value=c?c.cap||'':'';
   document.getElementById('c-citta').value=c?c.citta||'':'';document.getElementById('c-prov').value=c?c.provincia||'':'';
   document.getElementById('c-tel').value=c?c.telefono||'':'';document.getElementById('c-email').value=c?c.email||'':'';
+  document.getElementById('c-edison').value=c?c.codice_edison||'':'';document.getElementById('c-amg').value=c?c.codice_amg||'':'';
+  document.getElementById('c-pod').value=c?c.pod||'':'';document.getElementById('c-pdr').value=c?c.pdr||'':'';
+  document.getElementById('c-cmarca').value=c?c.caldaia_marca||'':'';document.getElementById('c-cmod').value=c?c.caldaia_modello||'':'';document.getElementById('c-cmatr').value=c?c.caldaia_matricola||'':'';
+  document.getElementById('c-bnum').value=c?c.bollino_numero||'':'';document.getElementById('c-bdata').value=c?c.bollino_data||'':'';
+  document.getElementById('c-foglio').value=c?c.catasto_foglio||'':'';document.getElementById('c-part').value=c?c.catasto_particella||'':'';document.getElementById('c-sub').value=c?c.catasto_subalterno||'':'';
   document.getElementById('c-negozio').value=c?c.negozio_riferimento||'':'';document.getElementById('c-note').value=c?c.note||'':'';
   document.getElementById('client-modal').classList.remove('hidden');
 }
@@ -153,7 +170,7 @@ document.getElementById('client-form').addEventListener('submit',async(e)=>{
   e.preventDefault();const id=document.getElementById('c-id').value;
   const rs=document.getElementById('c-ragione').value.trim(),nc=document.getElementById('c-nome').value.trim();
   if(!rs&&!nc)return alert('Inserisci almeno la Ragione Sociale oppure Nome e Cognome!');
-  const p={ragione_sociale:rs||nc,nome_cognome:nc,partita_iva:document.getElementById('c-piva').value.trim(),codice_fiscale:document.getElementById('c-cf').value.trim(),codice_sdi:document.getElementById('c-sdi').value.trim().toUpperCase(),pec:document.getElementById('c-pec').value.trim(),indirizzo:document.getElementById('c-indirizzo').value.trim(),cap:document.getElementById('c-cap').value.trim(),citta:document.getElementById('c-citta').value.trim(),provincia:document.getElementById('c-prov').value.trim().toUpperCase(),telefono:document.getElementById('c-tel').value.trim(),email:document.getElementById('c-email').value.trim(),negozio_riferimento:document.getElementById('c-negozio').value,note:document.getElementById('c-note').value.trim()};
+  const p={contratto_manutenzione:document.getElementById('c-attivo').checked,ragione_sociale:rs||nc,nome_cognome:nc,partita_iva:document.getElementById('c-piva').value.trim(),codice_fiscale:document.getElementById('c-cf').value.trim(),codice_sdi:document.getElementById('c-sdi').value.trim().toUpperCase(),pec:document.getElementById('c-pec').value.trim(),indirizzo:document.getElementById('c-indirizzo').value.trim(),cap:document.getElementById('c-cap').value.trim(),citta:document.getElementById('c-citta').value.trim(),provincia:document.getElementById('c-prov').value.trim().toUpperCase(),telefono:document.getElementById('c-tel').value.trim(),email:document.getElementById('c-email').value.trim(),codice_edison:document.getElementById('c-edison').value.trim(),codice_amg:document.getElementById('c-amg').value.trim(),pod:document.getElementById('c-pod').value.trim(),pdr:document.getElementById('c-pdr').value.trim(),caldaia_marca:document.getElementById('c-cmarca').value.trim(),caldaia_modello:document.getElementById('c-cmod').value.trim(),caldaia_matricola:document.getElementById('c-cmatr').value.trim(),bollino_numero:document.getElementById('c-bnum').value.trim(),bollino_data:document.getElementById('c-bdata').value||null,catasto_foglio:document.getElementById('c-foglio').value.trim(),catasto_particella:document.getElementById('c-part').value.trim(),catasto_subalterno:document.getElementById('c-sub').value.trim(),negozio_riferimento:document.getElementById('c-negozio').value,note:document.getElementById('c-note').value.trim()};
   if(id)await sbFetch('/rest/v1/clienti?id=eq.'+id,{method:'PATCH',body:JSON.stringify(p)});
   else await sbFetch('/rest/v1/clienti',{method:'POST',body:JSON.stringify(p)});
   closeModal('client-modal');await loadClients();if(selectedClient&&id===selectedClient.id)openClientDetail(id);
@@ -162,7 +179,8 @@ async function openClientDetail(id){
   selectedClient=allClients.find(c=>c.id===id);if(!selectedClient)return;
   const addr=`${selectedClient.indirizzo||''} ${selectedClient.cap||''} ${selectedClient.citta||''}`.trim();
   const tit=[selectedClient.ragione_sociale,selectedClient.nome_cognome].filter(Boolean).join(' - ');
-  document.getElementById('client-detail-card').innerHTML=`<div class="fb"><h2>${esc(tit)}</h2><button onclick='openClientModal(${JSON.stringify(selectedClient).replaceAll("'","&apos;")})' class="btn bl sm">Modifica</button></div><div class="fg" style="margin-top:10px">${selectedClient.telefono?`<a href="tel:${selectedClient.telefono}" class="btn bs sm">Chiama</a>`:''}${addr?`<a href="https://google.com{encodeURIComponent(addr)}" target="_blank" class="btn bp sm">Navigatore</a>`:''}</div><div class="dg"><div>Nome/Ref.: <b>${esc(selectedClient.nome_cognome||'-')}</b></div><div>Indirizzo: <b>${esc(addr||'-')}</b></div><div>Tel: <b>${esc(selectedClient.telefono||'-')}</b></div><div>P.IVA: <b>${esc(selectedClient.partita_iva||'-')}</b></div><div>CF: <b>${esc(selectedClient.codice_fiscale||'-')}</b></div><div>SDI: <b>${esc(selectedClient.codice_sdi||'-')}</b></div><div>PEC: <b>${esc(selectedClient.pec||'-')}</b></div></div>`;
+  const badgeStato=selectedClient.contratto_manutenzione?'<span class="bdg bg-ok">Contratto Manutenzione: ATTIVO</span>':'<span class="bdg bg-no">Contratto Manutenzione: INATTIVO</span>';
+  document.getElementById('client-detail-card').innerHTML=`<div class="fb"><div><h2 style="margin-bottom:4px">${esc(tit)}</h2>${badgeStato}</div><button onclick='openClientModal(${JSON.stringify(selectedClient).replaceAll("'","&apos;")})' class="btn bl sm">Modifica</button></div><div class="fg" style="margin-top:10px">${selectedClient.telefono?`<a href="tel:${selectedClient.telefono}" class="btn bs sm">Chiama</a>`:''}${addr?`<a href="https://google.com{encodeURIComponent(addr)}" target="_blank" class="btn bp sm">Navigatore</a>`:''}</div><div class="dg"><div>Nome/Ref.: <b>${esc(selectedClient.nome_cognome||'-')}</b></div><div>Tel: <b>${esc(selectedClient.telefono||'-')}</b></div><div>Indirizzo: <b>${esc(addr||'-')}</b></div><div>P.IVA / CF: <b>${esc(selectedClient.partita_iva||selectedClient.codice_fiscale||'-')}</b></div><div>Cod. Edison: <b>${esc(selectedClient.codice_edison||'-')}</b></div><div>Cod. AMG: <b>${esc(selectedClient.codice_amg||'-')}</b></div><div>POD: <b>${esc(selectedClient.pod||'-')}</b></div><div>PDR: <b>${esc(selectedClient.pdr||'-')}</b></div><div>Caldaia: <b>${esc([selectedClient.caldaia_marca,selectedClient.caldaia_modello].filter(Boolean).join(' ')||'-')}</b></div><div>Matricola: <b>${esc(selectedClient.caldaia_matricola||'-')}</b></div><div>Bollino Verde: <b>${esc(selectedClient.bollino_numero||'-')} (${fmtD(selectedClient.bollino_data)||'-'})</b></div><div>Catasto (F/P/S): <b>${esc([selectedClient.catasto_foglio,selectedClient.catasto_particella,selectedClient.catasto_subalterno].filter(Boolean).join(' / ')||'-')}</b></div></div>`;
   switchTab('client-detail');await loadInterventi(id);
 }
 async function loadInterventi(id){
@@ -181,16 +199,15 @@ async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sig
 function setTechFilter(t){currentTechFilter=t;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));document.getElementById(t==='tutti'?'ft-tutti':(t.includes('alessandro')?'ft-ale':'ft-mauro')).classList.add('active');loadPlanning();}
 async function loadPlanning(){
   const dv=document.getElementById('planning-date-filter').value;
-  let path=`/rest/v1/planning?data_appuntamento=eq.${dv}&select=*,clienti(ragione_sociale,indirizzo,citta,telefono)&order=ora_appuntamento.asc`;
+  let path=`/rest/v1/planning?data_appuntamento=eq.${dv}&select=*,clienti(ragione_sociale,nome_cognome,indirizzo,citta,telefono)&order=ora_appuntamento.asc`;
   if(currentTechFilter!=='tutti')path+='&tecnico_email=eq.'+encodeURIComponent(currentTechFilter);
   const items=await sbFetch(path)||new Array();
-  document.getElementById('planning-list').innerHTML=items.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun appuntamento.</div>':items.map(p=>{const c=p.clienti||{},dn=p.stato==='completato';return`<div class="item plan ${dn?'done':''}"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${p.ora_appuntamento.slice(0,5)}</span><span class="bdg bg-g">${p.tecnico_email.includes('alessandro')?'Alessandro':'Mauro'}</span></div><button onclick="togglePlan('${p.id}','${dn?'da_fare':'completato'}')" class="bdg ${dn?'bg-ok':'bg-td'}" style="border:none;cursor:pointer">${dn?'Completato':'Segna Completato'}</button></div><div style="font-weight:700">${esc(c.ragione_sociale||'Cliente')}</div><div style="font-size:12px;color:var(--m);margin-bottom:6px">${esc(c.indirizzo||'')} - ${esc(c.citta||'')}</div><div style="font-size:13px;background:#f8fafc;padding:8px;border-radius:8px;margin-bottom:8px">${esc(p.descrizione_lavoro||'')}</div><div class="fg">${c.telefono?`<a href="tel:${c.telefono}" class="btn bs sm">Chiama</a>`:''}<button onclick="openClientDetail('${p.cliente_id}')" class="btn bl sm">Scheda & Allegati</button></div></div>`;}).join('');
+  document.getElementById('planning-list').innerHTML=items.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun appuntamento.</div>':items.map(p=>{const c=p.clienti||{},dn=p.stato==='completato',tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ')||'Cliente';return`<div class="item plan ${dn?'done':''}"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${p.ora_appuntamento.slice(0,5)}</span><span class="bdg bg-g">${p.tecnico_email.includes('alessandro')?'Alessandro':'Mauro'}</span></div><button onclick="togglePlan('${p.id}','${dn?'da_fare':'completato'}')" class="bdg ${dn?'bg-ok':'bg-td'}" style="border:none;cursor:pointer">${dn?'Completato':'Segna Completato'}</button></div><div style="font-weight:700">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:6px">${esc(c.indirizzo||'')} - ${esc(c.citta||'')}</div><div style="font-size:13px;background:#f8fafc;padding:8px;border-radius:8px;margin-bottom:8px">${esc(p.descrizione_lavoro||'')}</div><div class="fg">${c.telefono?`<a href="tel:${c.telefono}" class="btn bs sm">Chiama</a>`:''}<button onclick="openClientDetail('${p.cliente_id}')" class="btn bl sm">Scheda & Allegati</button></div></div>`;}).join('');
 }
 function openPlanningModal(){if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');document.getElementById('p-data').value=document.getElementById('planning-date-filter').value;document.getElementById('planning-modal').classList.remove('hidden');}
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{e.preventDefault();await sbFetch('/rest/v1/planning',{method:'POST',body:JSON.stringify({cliente_id:document.getElementById('p-cliente').value,data_appuntamento:document.getElementById('p-data').value,ora_appuntamento:document.getElementById('p-ora').value,tecnico_email:document.getElementById('p-tecnico').value,negozio_richiedente:currentProfile.nome_visualizzato,descrizione_lavoro:document.getElementById('p-desc').value.trim()})});closeModal('planning-modal');await loadPlanning();});
 async function togglePlan(id,st){await sbFetch('/rest/v1/planning?id=eq.'+id,{method:'PATCH',body:JSON.stringify({stato:st})});await loadPlanning();}
-function exportClientsCSV(){const h=new Array('Ragione Sociale','Nome e Cognome','P.IVA','CF','SDI','PEC','Indirizzo','CAP','Citta','Prov','Telefono','Email','Negozio','Note');const r=allClients.map(c=>new Array(c.ragione_sociale,c.nome_cognome,c.partita_iva,c.codice_fiscale,c.codice_sdi,c.pec,c.indirizzo,c.cap,c.citta,c.provincia,c.telefono,c.email,c.negozio_riferimento,c.note).map(v=>`"${(v||'').replaceAll('"','""')}"`).join(';'));const b=new Blob(new Array('\uFEFF'+new Array(h.join(';'),...r).join('\n')),{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Anagrafiche_TeknoServizi_${todayStr}.csv`;a.click();}
-
+function exportClientsCSV(){const h=new Array('Stato Contratto','Ragione Sociale','Nome e Cognome','P.IVA','CF','SDI','PEC','Indirizzo','CAP','Citta','Prov','Telefono','Email','Cod. Edison','Cod. AMG','POD','PDR','Marca Caldaia','Modello Caldaia','Matricola Caldaia','N. Bollino Verde','Data Bollino Verde','Catasto Foglio','Catasto Particella','Catasto Subalterno','Negozio','Note');const r=allClients.map(c=>new Array(c.contratto_manutenzione?'ATTIVO':'INATTIVO',c.ragione_sociale,c.nome_cognome,c.partita_iva,c.codice_fiscale,c.codice_sdi,c.pec,c.indirizzo,c.cap,c.citta,c.provincia,c.telefono,c.email,c.codice_edison,c.codice_amg,c.pod,c.pdr,c.caldaia_marca,c.caldaia_modello,c.caldaia_matricola,c.bollino_numero,c.bollino_data,c.catasto_foglio,c.catasto_particella,c.catasto_subalterno,c.negozio_riferimento,c.note).map(v=>`"${(v||'').replaceAll('"','""')}"`).join(';'));const b=new Blob(new Array('\uFEFF'+new Array(h.join(';'),...r).join('\n')),{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Anagrafiche_TeknoServizi_${todayStr}.csv`;a.click();}
 </script>
 </body>
 </html>
