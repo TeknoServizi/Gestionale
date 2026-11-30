@@ -192,11 +192,26 @@ async function loadInterventi(id){
   const list=await sbFetch('/rest/v1/interventi?cliente_id=eq.'+id+'&select=*&order=data_intervento.desc')||new Array();
   document.getElementById('interventi-list').innerHTML=list.length===0?'<p style="font-size:12px;color:var(--m);text-align:center">Nessun intervento.</p>':list.map(i=>`<div style="border:1px solid var(--b);border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px"><div class="fb" style="font-size:12px;margin-bottom:4px"><b style="color:var(--p)">${fmtD(i.data_intervento)}</b><span>${esc((i.tecnico_email||'').split('@').at(0))}</span></div><p style="font-size:13px;margin-bottom:6px">${esc(i.descrizione)}</p>${i.allegato_url?`<button onclick="downloadAllegato('${i.allegato_url}')" class="btn bo sm">Apri Allegato (${esc(i.allegato_nome||'File')})</button>`:''}</div>`).join('');
 }
+async function compressImg(f){
+  if(!f.type.startsWith('image/'))return f;
+  return new Promise(res=>{
+    const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{
+      URL.revokeObjectURL(u);
+      const max=1400;let w=img.width,h=img.height;
+      if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      cv.toBlob(b=>res(b?new File([b],f.name.replace(/\.[^.]+$/,'.jpg'),{type:'image/jpeg'}):f),'image/jpeg',0.75);
+    };
+    img.onerror=()=>res(f);img.src=u;
+  });
+}
 function openInterventoModal(){document.getElementById('intervento-form').reset();document.getElementById('i-data').value=todayStr;document.getElementById('intervento-modal').classList.remove('hidden');}
 document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
-  e.preventDefault();const b=document.getElementById('btn-si');b.disabled=true;b.textContent='Salvataggio...';
+  e.preventDefault();const b=document.getElementById('btn-si');b.disabled=true;b.textContent='Compressione e invio...';
   let url=null,nome=null;const fi=document.getElementById('i-file');
-  if(fi.files&&fi.files.length>0){const f=fi.files.item(0),sn=`${selectedClient.id}/${Date.now()}_${f.name.replaceAll(' ','_')}`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${sn}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':f.type||'application/octet-stream'},body:f});if(r.ok){url=sn;nome=f.name;}}
+  if(fi.files&&fi.files.length>0){const orig=fi.files.item(0),f=await compressImg(orig),sn=`${selectedClient.id}/${Date.now()}_${f.name.replaceAll(' ','_')}`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${sn}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':f.type||'application/octet-stream'},body:f});if(r.ok){url=sn;nome=f.name;}}
   await sbFetch('/rest/v1/interventi',{method:'POST',body:JSON.stringify({cliente_id:selectedClient.id,data_intervento:document.getElementById('i-data').value,tecnico_email:document.getElementById('i-tecnico').value,descrizione:document.getElementById('i-desc').value.trim(),allegato_url:url,allegato_nome:nome})});
   b.disabled=false;b.textContent='Salva';closeModal('intervento-modal');await loadInterventi(selectedClient.id);
 });
