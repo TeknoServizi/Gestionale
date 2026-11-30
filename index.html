@@ -15,32 +15,33 @@ body{background:var(--bg);color:var(--t);padding-bottom:80px}
 .fld{margin-bottom:10px}
 .fld label{display:block;font-size:11px;font-weight:600;color:#334155;margin-bottom:3px}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;background:#fff}
+input[readonly]{background:#f1f5f9;font-weight:700;color:#0f172a}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .sec-box{background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
 .sec-tit{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--p);margin-bottom:8px;letter-spacing:.4px}
-.chk-row{display:flex;align-items:center;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:10px;margin-bottom:12px;cursor:pointer}
+.chk-row{display:flex;align-items:center;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer}
 .chk-row input{width:18px;height:18px;accent-color:var(--ok)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none}
 .bp{background:var(--p);color:#fff}.bs{background:var(--ok);color:#fff}.bl{background:#e2e8f0;color:#1e293b}.bo{background:#fff;color:var(--p);border:1px solid #bfdbfe}.bf{width:100%;padding:12px;font-size:15px}.sm{padding:6px 10px;font-size:12px;border-radius:8px}
 header{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
-.hi,.cnt{max-width:940px;margin:0 auto;padding:12px 16px}
+.hi,.cnt{max-width:960px;margin:0 auto;padding:12px 16px}
 .hi{display:flex;justify-content:space-between;align-items:center}
 .card{background:var(--c);border-radius:14px;padding:16px;border:1px solid var(--b);margin-bottom:12px}
 .fb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .fg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pills{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--b);background:#fff;cursor:pointer}
+.pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--b);background:#fff;cursor:pointer;white-space:nowrap}
 .pill.active{background:var(--p);color:#fff}
 .item{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
 .plan{border-left:4px solid var(--p);cursor:default}.plan.done{border-left-color:var(--ok);opacity:.75}
 .bdg{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#dbeafe;color:#1e40af}
 .bg-g{background:#f1f5f9;color:#475569}.bg-ok{background:#d1fae5;color:#065f46}.bg-no{background:#fee2e2;color:#991b1b}.bg-td{background:#fef3c7;color:#92400e}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:10px 0;z-index:20}
-.nb{background:none;border:none;color:var(--m);font-size:13px;font-weight:700;cursor:pointer;text-align:left}.nb.active{color:var(--p)}
+.nb{background:none;border:none;color:var(--m);font-size:12px;font-weight:700;cursor:pointer;text-align:left}.nb.active{color:var(--p)}
 @media(min-width:768px){body{padding-left:220px;padding-bottom:20px}nav{top:60px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px 12px;border-top:none;border-right:1px solid var(--b)}.nb{padding:12px 14px;border-radius:10px;font-size:14px}.nb.active{background:#eff6ff}}
 .mbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
-.mb{background:#fff;border-radius:16px;width:100%;max-width:600px;padding:18px;max-height:92vh;overflow-y:auto}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:620px;padding:18px;max-height:92vh;overflow-y:auto}
 .err{background:#fee2e2;color:var(--err);padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--b);font-size:12px;margin-top:10px}
 .r-row{display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:6px;align-items:center}
@@ -68,13 +69,21 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div id="planning-list"></div>
 </section>
 <section id="tab-clienti" class="hidden">
-<div class="card"><div class="fb" style="margin-bottom:10px"><h2 style="font-size:17px">Anagrafiche Clienti</h2><div class="fg"><button id="btn-export-csv" onclick="exportClientsCSV()" class="btn bs sm hidden">Esporta CSV</button><button onclick="openClientModal()" class="btn bp sm">+ Nuovo Cliente</button></div></div><input type="text" id="client-search" oninput="renderClients()" placeholder="Cerca cliente, matricola, POD, PDR, cod. Edison/AMG..." /></div>
+<div class="card"><div class="fb" style="margin-bottom:10px"><h2 style="font-size:17px">Clienti & Fornitori</h2><div class="fg"><button id="btn-export-csv" onclick="exportClientsCSV()" class="btn bs sm hidden">Esporta CSV</button><button onclick="openClientModal()" class="btn bp sm">+ Nuovo</button></div></div>
+<div class="pills" style="margin-bottom:8px"><button onclick="setAnagFilter('tutti')" id="fa-tutti" class="pill active">Tutti</button><button onclick="setAnagFilter('clienti')" id="fa-clienti" class="pill">Solo Clienti</button><button onclick="setAnagFilter('fornitori')" id="fa-fornitori" class="pill">Solo Fornitori</button></div>
+<input type="text" id="client-search" oninput="renderClients()" placeholder="Cerca cliente/fornitore, matricola, POD, PDR, cod. Edison/AMG..." /></div>
 <div id="clients-list"></div>
 </section>
 <section id="tab-client-detail" class="hidden">
-<button onclick="switchTab('clienti')" class="btn bl sm" style="margin-bottom:10px">&larr; Torna ai clienti</button>
+<button onclick="switchTab('clienti')" class="btn bl sm" style="margin-bottom:10px">&larr; Torna all'elenco</button>
 <div id="client-detail-card" class="card"></div>
 <div class="card"><div class="fb" style="margin-bottom:10px"><div><h3 style="font-size:15px">Storico Interventi & Allegati</h3></div><button onclick="openInterventoModal()" class="btn bp sm">+ Aggiungi Rigo</button></div><div id="interventi-list"></div></div>
+</section>
+<section id="tab-magazzino" class="hidden">
+<div class="card"><div class="fb" style="margin-bottom:10px"><div><h2 style="font-size:17px">Magazzino & Giacenze</h2><p style="font-size:12px;color:var(--m)">Caldaie, climatizzatori, ricambi e materiali</p></div><button onclick="openMagModal()" class="btn bp">+ Nuovo Articolo</button></div>
+<div class="pills" style="margin-bottom:8px"><button onclick="setMagCat('tutti')" id="fm-tutti" class="pill active">Tutti</button><button onclick="setMagCat('caldaia')" id="fm-caldaia" class="pill">Caldaie</button><button onclick="setMagCat('climatizzatore')" id="fm-climatizzatore" class="pill">Climatizzatori</button><button onclick="setMagCat('ricambi')" id="fm-ricambi" class="pill">Ricambi</button><button onclick="setMagCat('gas')" id="fm-gas" class="pill">Gas</button><button onclick="setMagCat('idrico')" id="fm-idrico" class="pill">Idrico</button><button onclick="setMagCat('elettrico')" id="fm-elettrico" class="pill">Elettrico</button></div>
+<input type="text" id="mag-search" oninput="renderMag()" placeholder="Cerca per codice 5 cifre, nome articolo, cod. fornitore o fornitore..." /></div>
+<div id="mag-list"></div>
 </section>
 <section id="tab-documenti" class="hidden">
 <div class="card fb"><div><h2 style="font-size:17px">Documenti & Fatture XML Aruba</h2><p style="font-size:12px;color:var(--m)">Fatture TD01, Note Credito TD04, DDT e Preventivi</p></div><button onclick="openDocModal()" class="btn bp">+ Nuovo Documento</button></div>
@@ -82,9 +91,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div id="docs-list"></div>
 </section>
 </main>
-<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Storico</button><button onclick="switchTab('documenti')" id="nav-documenti" class="nb">Documenti & XML</button></nav></div>
-<div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuovo Cliente</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" />
-<label class="chk-row"><input type="checkbox" id="c-attivo" /><span><b>Cliente Attivo</b> — Contratto di manutenzione caldaia attivo</span></label>
+<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Fornitori</button><button onclick="switchTab('magazzino')" id="nav-magazzino" class="nb">Magazzino</button><button onclick="switchTab('documenti')" id="nav-documenti" class="nb">Documenti & XML</button></nav></div>
+<div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuova Scheda Anagrafica</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" />
+<div class="g2"><label class="chk-row"><input type="checkbox" id="c-attivo" /><span><b>Cliente Attivo</b> — Manutenzione attiva</span></label><label class="chk-row" style="background:#eff6ff;border-color:#bfdbfe"><input type="checkbox" id="c-fornitore" /><span><b>È un Fornitore</b> — Visibile in Magazzino</span></label></div>
 <div class="g2"><div class="fld"><label>Ragione Sociale (Azienda)</label><input id="c-ragione" /></div><div class="fld"><label>Nome e Cognome (Privato/Ref.)</label><input id="c-nome" /></div></div>
 <div class="g2"><div class="fld"><label>P.IVA</label><input id="c-piva" /></div><div class="fld"><label>Cod. Fiscale</label><input id="c-cf" /></div></div>
 <div class="g2"><div class="fld"><label>SDI</label><input id="c-sdi" maxlength="7" /></div><div class="fld"><label>PEC</label><input type="email" id="c-pec" /></div></div>
@@ -96,11 +105,23 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div class="sec-box"><div class="sec-tit">Dati Catastali</div><div class="g3"><div class="fld"><label>Foglio</label><input id="c-foglio" /></div><div class="fld"><label>Particella</label><input id="c-part" /></div><div class="fld"><label>Subalterno</label><input id="c-sub" /></div></div></div>
 <div class="fld"><label>Negozio di Riferimento</label><select id="c-negozio"><option value="">-- Generale --</option><option value="Palermo">Palermo</option><option value="Capaci">Capaci</option><option value="Bagheria">Bagheria</option><option value="Termini Imerese">Termini Imerese</option></select></div>
 <div class="fld"><label>Note</label><textarea id="c-note" rows="2"></textarea></div>
-<div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('client-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Cliente</button></div></form></div></div>
+<div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('client-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Scheda</button></div></form></div></div>
 
 <div id="planning-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Fissa Appuntamento</h3><button onclick="closeModal('planning-modal')" class="btn bl sm">&times;</button></div><form id="planning-form"><div class="fld"><label>Cliente *</label><select id="p-cliente" required></select></div><div class="g2"><div class="fld"><label>Data *</label><input type="date" id="p-data" required /></div><div class="fld"><label>Ora *</label><input type="time" id="p-ora" required value="09:00" /></div></div><div class="fld"><label>Tecnico *</label><select id="p-tecnico" required><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option></select></div><div class="fld"><label>Descrizione Lavoro *</label><textarea id="p-desc" required rows="3"></textarea></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('planning-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva</button></div></form></div></div>
 
 <div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Rigo Intervento</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Tecnico</label><select id="i-tecnico"><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option><option value="amministrazione">Amministrazione / Negozio</option></select></div><div class="fld"><label>Descrizione *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
+<div id="mag-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="mm-title">Scheda Articolo Magazzino</h3><button onclick="closeModal('mag-modal')" class="btn bl sm">&times;</button></div><form id="mag-form"><input type="hidden" id="m-id" />
+<div class="g2"><div class="fld"><label>Codice Interno (5 cifre) *</label><input id="m-cod" maxlength="5" pattern="[0-9]{5}" required placeholder="00000" /></div><div class="fld"><label>Giacenza Attuale (Pz) *</label><input type="number" id="m-giac" required value="0" style="font-weight:700;font-size:15px" /></div></div>
+<div class="fld"><label>Nome Prodotto / Articolo *</label><input id="m-nome" required placeholder="Es. Caldaia Baxi Duo-tec Compact 24 kW" /></div>
+<div class="fld"><label>Categoria (digita per cercare) *</label><input list="cat-list" id="m-cat" required placeholder="Scegli o digita categoria..." /><datalist id="cat-list"><option value="caldaia"><option value="climatizzatore"><option value="ricambi"><option value="gas"><option value="idrico"><option value="elettrico"></datalist></div>
+<div class="sec-box"><div class="sec-tit">Dati Fornitore & Ricambio</div><div class="g2"><div class="fld"><label>Codice Ricambio Fornitore</label><input id="m-codfor" placeholder="Cod. catalogo fornitore" /></div><div class="fld"><label>Fornitore (cerca tra i registrati)</label><input list="forn-list" id="m-forn" placeholder="Digita nome fornitore..." /><datalist id="forn-list"></datalist></div></div></div>
+<div class="sec-box"><div class="sec-tit">Prezzi Acquisto (Calcolo Automatico)</div>
+<div class="g3"><div class="fld"><label>Costo Listino (€) *</label><input type="number" step="0.01" id="m-listino" value="0" oninput="calcMagPrices(true)" required /></div><div class="fld"><label>Sconto Fornitore (%)</label><input type="number" step="0.01" id="m-sconto" value="0" oninput="calcMagPrices(false)" /></div><div class="fld"><label>Listino Scontato (€)</label><input type="number" step="0.01" id="m-scontato" readonly /></div></div>
+<div class="g2"><div class="fld"><label>IVA Acquisto (%)</label><input type="number" step="0.01" id="m-iva" value="22" oninput="calcMagPrices(false)" /></div><div class="fld"><label>Costo Netto Scontato + IVA (€)</label><input type="number" step="0.01" id="m-ivato" readonly /></div></div></div>
+<div class="sec-box" style="background:#eff6ff;border-color:#bfdbfe"><div class="fb" style="margin-bottom:6px"><span class="sec-tit" style="margin:0">Prezzo verso il Cliente</span><button type="button" onclick="calcMagPrices(true)" class="btn bo sm">Ricalcola Formula</button></div>
+<div class="fld" style="margin-bottom:2px"><label>Prezzo Finale Cliente (€) — Listino +20% + IVA 22% + 10€ sped. (modificabile)</label><input type="number" step="0.01" id="m-cliente" required style="font-weight:700;font-size:15px;color:var(--p)" /></div></div>
+<div class="fld"><label>Note Articolo</label><textarea id="m-note" rows="2"></textarea></div>
+<div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('mag-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Articolo</button></div></form></div></div>
 
 <div id="doc-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Documento / XML Aruba</h3><button onclick="closeModal('doc-modal')" class="btn bl sm">&times;</button></div><form id="doc-form"><div class="g2"><div class="fld"><label>Tipo Documento *</label><select id="d-tipo" onchange="suggestDocNum()"><option value="TD01">Fattura (TD01 - XML)</option><option value="TD04">Nota di Credito (TD04 - XML)</option><option value="DDT">DDT (Documento Trasporto)</option><option value="PREVENTIVO">Preventivo</option></select></div><div class="fld"><label>Numero Documento *</label><input id="d-num" required /></div></div><div class="g2"><div class="fld"><label>Data Documento *</label><input type="date" id="d-data" required /></div><div class="fld"><label>Pagamento (FatturaPA)</label><select id="d-pag"><option value="MP05">MP05 - Bonifico (IBAN Tekno Servizi)</option><option value="MP01">MP01 - Contanti</option><option value="MP08">MP08 - Carta di Pagamento / POS</option><option value="MP12">MP12 - RIBA</option></select></div></div><div class="fld"><label>Cliente *</label><select id="d-cliente" required></select></div><div class="sec-box"><div class="fb" style="margin-bottom:6px"><span class="sec-tit" style="margin:0">Voci / Articoli</span><button type="button" onclick="addDocRow()" class="btn bo sm">+ Aggiungi Voce</button></div><div style="font-size:10px;color:var(--m);display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:4px"><span>Descrizione</span><span>Q.tà</span><span>Prezzo €</span><span>IVA %</span><span></span></div><div id="doc-rows"></div><div style="text-align:right;font-size:12px;margin-top:8px;border-top:1px solid var(--b);padding-top:6px">Imponibile: <b id="d-imp">0.00</b> € • IVA: <b id="d-iva">0.00</b> € • Totale: <b id="d-tot" style="color:var(--p);font-size:14px">0.00</b> €</div></div><div class="fld"><label>Causale / Note Documento</label><input id="d-note" placeholder="Es. Manutenzione ordinaria caldaia e prova fumi" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('doc-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Documento</button></div></form></div></div>
 <script>
@@ -108,7 +129,7 @@ const SUPABASE_URL='https:'+'//ahkokctgjnlibbelridq.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
 let accessToken=localStorage.getItem('ts_token')||null;
 let currentUser=JSON.parse(localStorage.getItem('ts_user')||'null');
-let currentProfile=null,allClients=new Array(),allDocs=new Array(),selectedClient=null,currentTechFilter='tutti',currentDocFilter='tutti';
+let currentProfile=null,allClients=new Array(),allDocs=new Array(),allMag=new Array(),selectedClient=null,currentTechFilter='tutti',currentDocFilter='tutti',currentAnagFilter='tutti',currentMagCat='tutti';
 const todayStr=new Date().toISOString().slice(0,10);
 document.getElementById('planning-date-filter').value=todayStr;
 document.getElementById('i-data').value=todayStr;
@@ -141,31 +162,39 @@ async function initApp(u){
   document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-screen').classList.remove('hidden');
   if(currentProfile.ruolo==='amministrazione')document.getElementById('btn-export-csv').classList.remove('hidden');
   if(currentProfile.ruolo==='tecnico')setTechFilter(currentUser.email);
-  await loadClients();await loadPlanning();await loadDocs();
+  await loadClients();await loadPlanning();await loadDocs();await loadMag();
 }
 function switchTab(t){
-  new Array('planning','clienti','client-detail','documenti').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+  new Array('planning','clienti','client-detail','magazzino','documenti').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
   document.getElementById('tab-'+t).classList.remove('hidden');
   document.getElementById('nav-planning').classList.toggle('active',t==='planning');
   document.getElementById('nav-clienti').classList.toggle('active',t==='clienti'||t==='client-detail');
+  document.getElementById('nav-magazzino').classList.toggle('active',t==='magazzino');
   document.getElementById('nav-documenti').classList.toggle('active',t==='documenti');
 }
+function setAnagFilter(f){currentAnagFilter=f;document.querySelectorAll('#tab-clienti .pill').forEach(x=>x.classList.remove('active'));document.getElementById('fa-'+f).classList.add('active');renderClients();}
 async function loadClients(){
   allClients=await sbFetch('/rest/v1/clienti?select=*&order=ragione_sociale.asc')||new Array();
   renderClients();
   const opts=allClients.map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
   document.getElementById('p-cliente').innerHTML=opts;
   document.getElementById('d-cliente').innerHTML=opts;
+  document.getElementById('forn-list').innerHTML=allClients.filter(c=>c.is_fornitore).map(c=>`<option value="${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))}">`).join('');
 }
 function renderClients(){
   const q=document.getElementById('client-search').value.toLowerCase();
-  const f=allClients.filter(c=>(c.ragione_sociale||'').toLowerCase().includes(q)||(c.nome_cognome||'').toLowerCase().includes(q)||(c.partita_iva||'').toLowerCase().includes(q)||(c.caldaia_matricola||'').toLowerCase().includes(q)||(c.pod||'').toLowerCase().includes(q)||(c.pdr||'').toLowerCase().includes(q)||(c.codice_edison||'').toLowerCase().includes(q)||(c.codice_amg||'').toLowerCase().includes(q));
-  document.getElementById('clients-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun cliente trovato.</div>':f.map(c=>{const tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');const st=c.contratto_manutenzione?'<span class="bdg bg-ok">Attivo</span>':'<span class="bdg bg-no">Inattivo</span>';return`<div onclick="openClientDetail('${c.id}')" class="item fb"><div><div style="font-weight:700">${esc(tit)} ${st}</div><div style="font-size:12px;color:var(--m);margin-top:2px">${esc(c.indirizzo||'')} ${esc(c.citta||'')} ${c.caldaia_marca?'• Caldaia: '+esc(c.caldaia_marca):''}</div></div><span>&rsaquo;</span></div>`;}).join('');
+  const f=allClients.filter(c=>{
+    if(currentAnagFilter==='clienti'&&c.is_fornitore)return false;
+    if(currentAnagFilter==='fornitori'&&!c.is_fornitore)return false;
+    return(c.ragione_sociale||'').toLowerCase().includes(q)||(c.nome_cognome||'').toLowerCase().includes(q)||(c.partita_iva||'').toLowerCase().includes(q)||(c.caldaia_matricola||'').toLowerCase().includes(q)||(c.pod||'').toLowerCase().includes(q)||(c.pdr||'').toLowerCase().includes(q)||(c.codice_edison||'').toLowerCase().includes(q)||(c.codice_amg||'').toLowerCase().includes(q);
+  });
+  document.getElementById('clients-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessuna scheda trovata.</div>':f.map(c=>{const tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');const st=c.contratto_manutenzione?'<span class="bdg bg-ok">Attivo</span>':'<span class="bdg bg-no">Inattivo</span>';const fb=c.is_fornitore?'<span class="bdg">Fornitore</span>':'';return`<div onclick="openClientDetail('${c.id}')" class="item fb"><div><div style="font-weight:700">${esc(tit)} ${fb} ${st}</div><div style="font-size:12px;color:var(--m);margin-top:2px">${esc(c.indirizzo||'')} ${esc(c.citta||'')} ${c.caldaia_marca?'• Caldaia: '+esc(c.caldaia_marca):''}</div></div><span>&rsaquo;</span></div>`;}).join('');
 }
 function openClientModal(c=null){
-  document.getElementById('cm-title').textContent=c?'Modifica Cliente':'Nuovo Cliente';
+  document.getElementById('cm-title').textContent=c?'Modifica Scheda':'Nuova Scheda Anagrafica';
   document.getElementById('c-id').value=c?c.id:'';
   document.getElementById('c-attivo').checked=c?Boolean(c.contratto_manutenzione):false;
+  document.getElementById('c-fornitore').checked=c?Boolean(c.is_fornitore):false;
   document.getElementById('c-ragione').value=c?c.ragione_sociale||'':'';document.getElementById('c-nome').value=c?c.nome_cognome||'':'';
   document.getElementById('c-piva').value=c?c.partita_iva||'':'';document.getElementById('c-cf').value=c?c.codice_fiscale||'':'';
   document.getElementById('c-sdi').value=c?c.codice_sdi||'':'';document.getElementById('c-pec').value=c?c.pec||'':'';
@@ -184,13 +213,13 @@ document.getElementById('client-form').addEventListener('submit',async(e)=>{
   e.preventDefault();const id=document.getElementById('c-id').value;
   const rs=document.getElementById('c-ragione').value.trim(),nc=document.getElementById('c-nome').value.trim();
   if(!rs&&!nc)return alert('Inserisci almeno la Ragione Sociale oppure Nome e Cognome!');
-  const p={contratto_manutenzione:document.getElementById('c-attivo').checked,ragione_sociale:rs,nome_cognome:nc,partita_iva:document.getElementById('c-piva').value.trim(),codice_fiscale:document.getElementById('c-cf').value.trim(),codice_sdi:document.getElementById('c-sdi').value.trim().toUpperCase(),pec:document.getElementById('c-pec').value.trim(),indirizzo:document.getElementById('c-indirizzo').value.trim(),cap:document.getElementById('c-cap').value.trim(),citta:document.getElementById('c-citta').value.trim(),provincia:document.getElementById('c-prov').value.trim().toUpperCase(),telefono:document.getElementById('c-tel').value.trim(),email:document.getElementById('c-email').value.trim(),codice_edison:document.getElementById('c-edison').value.trim(),codice_amg:document.getElementById('c-amg').value.trim(),pod:document.getElementById('c-pod').value.trim(),pdr:document.getElementById('c-pdr').value.trim(),caldaia_marca:document.getElementById('c-cmarca').value.trim(),caldaia_modello:document.getElementById('c-cmod').value.trim(),caldaia_matricola:document.getElementById('c-cmatr').value.trim(),bollino_numero:document.getElementById('c-bnum').value.trim(),bollino_data:document.getElementById('c-bdata').value||null,catasto_foglio:document.getElementById('c-foglio').value.trim(),catasto_particella:document.getElementById('c-part').value.trim(),catasto_subalterno:document.getElementById('c-sub').value.trim(),negozio_riferimento:document.getElementById('c-negozio').value,note:document.getElementById('c-note').value.trim()};
+  const p={contratto_manutenzione:document.getElementById('c-attivo').checked,is_fornitore:document.getElementById('c-fornitore').checked,ragione_sociale:rs,nome_cognome:nc,partita_iva:document.getElementById('c-piva').value.trim(),codice_fiscale:document.getElementById('c-cf').value.trim(),codice_sdi:document.getElementById('c-sdi').value.trim().toUpperCase(),pec:document.getElementById('c-pec').value.trim(),indirizzo:document.getElementById('c-indirizzo').value.trim(),cap:document.getElementById('c-cap').value.trim(),citta:document.getElementById('c-citta').value.trim(),provincia:document.getElementById('c-prov').value.trim().toUpperCase(),telefono:document.getElementById('c-tel').value.trim(),email:document.getElementById('c-email').value.trim(),codice_edison:document.getElementById('c-edison').value.trim(),codice_amg:document.getElementById('c-amg').value.trim(),pod:document.getElementById('c-pod').value.trim(),pdr:document.getElementById('c-pdr').value.trim(),caldaia_marca:document.getElementById('c-cmarca').value.trim(),caldaia_modello:document.getElementById('c-cmod').value.trim(),caldaia_matricola:document.getElementById('c-cmatr').value.trim(),bollino_numero:document.getElementById('c-bnum').value.trim(),bollino_data:document.getElementById('c-bdata').value||null,catasto_foglio:document.getElementById('c-foglio').value.trim(),catasto_particella:document.getElementById('c-part').value.trim(),catasto_subalterno:document.getElementById('c-sub').value.trim(),negozio_riferimento:document.getElementById('c-negozio').value,note:document.getElementById('c-note').value.trim()};
   if(id)await sbFetch('/rest/v1/clienti?id=eq.'+id,{method:'PATCH',body:JSON.stringify(p)});
   else await sbFetch('/rest/v1/clienti',{method:'POST',body:JSON.stringify(p)});
   closeModal('client-modal');await loadClients();if(selectedClient&&id===selectedClient.id)openClientDetail(id);
 });
-function waLink(tel,msg){let n=String(tel||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n)return'';if(!n.startsWith('39'))n='39'+n;const u=new URL('https://api.whatsapp.com/send');u.searchParams.set('phone',n);if(msg)u.searchParams.set('text',msg);return u.toString();}
-function mapLink(c){const a=[c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' ').trim();if(!a)return'';const u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('destination',a);return u.toString();}
+function waLink(tel,msg){let n=String(tel||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n)return'';if(!n.startsWith('39'))n='39'+n;const u=new URL('https:'+'//api.what'+'://sapp.com');u.searchParams.set('phone',n);if(msg)u.searchParams.set('text',msg);return u.toString();}
+function mapLink(c){const a=[c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' ').trim();if(!a)return'';const u=new URL('https:'+'//www.goo'+'://gle.com');u.searchParams.set('api','1');u.searchParams.set('destination',a);return u.toString();}
 const WA_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:block"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.51-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>';
 async function openClientDetail(id){
   selectedClient=allClients.find(c=>c.id===id);if(!selectedClient)return;
@@ -222,7 +251,7 @@ document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
   b.disabled=false;b.textContent='Salva';closeModal('intervento-modal');await loadInterventi(selectedClient.id);
 });
 async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sign/allegati-interventi/'+p,{method:'POST',body:JSON.stringify({expiresIn:300})});if(d&&d.signedURL)window.open(SUPABASE_URL+'/storage/v1'+d.signedURL,'_blank');}
-function setTechFilter(t){currentTechFilter=t;document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));document.getElementById(t==='tutti'?'ft-tutti':(t.includes('alessandro')?'ft-ale':'ft-mauro')).classList.add('active');loadPlanning();}
+function setTechFilter(t){currentTechFilter=t;document.querySelectorAll('#tab-planning .pill').forEach(x=>x.classList.remove('active'));document.getElementById(t==='tutti'?'ft-tutti':(t.includes('alessandro')?'ft-ale':'ft-mauro')).classList.add('active');loadPlanning();}
 async function loadPlanning(){
   const dv=document.getElementById('planning-date-filter').value;
   let path=`/rest/v1/planning?data_appuntamento=eq.${dv}&select=*,clienti(ragione_sociale,nome_cognome,indirizzo,cap,citta,provincia,telefono)&order=ora_appuntamento.asc`;
@@ -233,7 +262,57 @@ async function loadPlanning(){
 function openPlanningModal(cid=null){if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');document.getElementById('p-data').value=document.getElementById('planning-date-filter').value;if(cid)document.getElementById('p-cliente').value=cid;document.getElementById('planning-modal').classList.remove('hidden');}
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{e.preventDefault();await sbFetch('/rest/v1/planning',{method:'POST',body:JSON.stringify({cliente_id:document.getElementById('p-cliente').value,data_appuntamento:document.getElementById('p-data').value,ora_appuntamento:document.getElementById('p-ora').value,tecnico_email:document.getElementById('p-tecnico').value,negozio_richiedente:currentProfile.nome_visualizzato,descrizione_lavoro:document.getElementById('p-desc').value.trim()})});closeModal('planning-modal');await loadPlanning();});
 async function togglePlan(id,st){await sbFetch('/rest/v1/planning?id=eq.'+id,{method:'PATCH',body:JSON.stringify({stato:st})});await loadPlanning();}
-function exportClientsCSV(){const h=new Array('Stato Contratto','Ragione Sociale','Nome e Cognome','P.IVA','CF','SDI','PEC','Indirizzo','CAP','Citta','Prov','Telefono','Email','Cod. Edison','Cod. AMG','POD','PDR','Marca Caldaia','Modello Caldaia','Matricola Caldaia','N. Bollino Verde','Data Bollino Verde','Catasto Foglio','Catasto Particella','Catasto Subalterno','Negozio','Note');const r=allClients.map(c=>new Array(c.contratto_manutenzione?'ATTIVO':'INATTIVO',c.ragione_sociale,c.nome_cognome,c.partita_iva,c.codice_fiscale,c.codice_sdi,c.pec,c.indirizzo,c.cap,c.citta,c.provincia,c.telefono,c.email,c.codice_edison,c.codice_amg,c.pod,c.pdr,c.caldaia_marca,c.caldaia_modello,c.caldaia_matricola,c.bollino_numero,c.bollino_data,c.catasto_foglio,c.catasto_particella,c.catasto_subalterno,c.negozio_riferimento,c.note).map(v=>`"${(v||'').replaceAll('"','""')}"`).join(';'));const b=new Blob(new Array('\uFEFF'+new Array(h.join(';'),...r).join('\n')),{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Anagrafiche_TeknoServizi_${todayStr}.csv`;a.click();}
+function exportClientsCSV(){const h=new Array('Tipo','Stato Contratto','Ragione Sociale','Nome e Cognome','P.IVA','CF','SDI','PEC','Indirizzo','CAP','Citta','Prov','Telefono','Email','Cod. Edison','Cod. AMG','POD','PDR','Marca Caldaia','Modello Caldaia','Matricola Caldaia','N. Bollino Verde','Data Bollino Verde','Catasto Foglio','Catasto Particella','Catasto Subalterno','Negozio','Note');const r=allClients.map(c=>new Array(c.is_fornitore?'FORNITORE':'CLIENTE',c.contratto_manutenzione?'ATTIVO':'INATTIVO',c.ragione_sociale,c.nome_cognome,c.partita_iva,c.codice_fiscale,c.codice_sdi,c.pec,c.indirizzo,c.cap,c.citta,c.provincia,c.telefono,c.email,c.codice_edison,c.codice_amg,c.pod,c.pdr,c.caldaia_marca,c.caldaia_modello,c.caldaia_matricola,c.bollino_numero,c.bollino_data,c.catasto_foglio,c.catasto_particella,c.catasto_subalterno,c.negozio_riferimento,c.note).map(v=>`"${(v||'').replaceAll('"','""')}"`).join(';'));const b=new Blob(new Array('\uFEFF'+new Array(h.join(';'),...r).join('\n')),{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Anagrafiche_TeknoServizi_${todayStr}.csv`;a.click();}
+function setMagCat(c){currentMagCat=c;document.querySelectorAll('#tab-magazzino .pill').forEach(x=>x.classList.remove('active'));document.getElementById('fm-'+c).classList.add('active');renderMag();}
+async function loadMag(){allMag=await sbFetch('/rest/v1/magazzino?select=*&order=codice_interno.asc')||new Array();renderMag();}
+function renderMag(){
+  const q=document.getElementById('mag-search').value.toLowerCase();
+  const f=allMag.filter(m=>{
+    if(currentMagCat!=='tutti'&&(m.categoria||'').toLowerCase()!==currentMagCat)return false;
+    return(m.codice_interno||'').includes(q)||(m.nome||'').toLowerCase().includes(q)||(m.codice_fornitore||'').toLowerCase().includes(q)||(m.fornitore_nome||'').toLowerCase().includes(q);
+  });
+  document.getElementById('mag-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun articolo in magazzino.</div>':f.map(m=>{const g=Number(m.giacenza||0),gCls=g<=0?'bg-no':(g<=2?'bg-td':'bg-ok');return`<div class="item" style="cursor:default"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">#${esc(m.codice_interno)}</span><span class="bdg bg-g" style="text-transform:capitalize">${esc(m.categoria)}</span><span class="bdg ${gCls}">Giacenza: ${g} pz</span></div><b style="font-size:15px;color:var(--p)">Cliente: ${Number(m.prezzo_cliente||0).toFixed(2)} €</b></div><div style="font-weight:700;margin-bottom:4px">${esc(m.nome)}</div><div style="font-size:12px;color:var(--m);margin-bottom:8px">${m.fornitore_nome?'Fornitore: <b>'+esc(m.fornitore_nome)+'</b> ':''}${m.codice_fornitore?'(Cod. '+esc(m.codice_fornitore)+') ':''}• Acquisto net. ivato: <b>${Number(m.costo_ivato||0).toFixed(2)} €</b></div><div class="fg"><button onclick="chgGiac('${m.id}',${g+1})" class="btn bs sm">+1 Pz</button><button onclick="chgGiac('${m.id}',${Math.max(0,g-1)})" class="btn bl sm">-1 Pz</button><button onclick='openMagModal(${JSON.stringify(m).replaceAll("'","&apos;")})' class="btn bo sm">Modifica</button><button onclick="deleteMag('${m.id}','${esc(m.codice_interno)}')" class="btn sm" style="background:#fee2e2;color:#991b1b">Elimina</button></div></div>`;}).join('');
+}
+async function chgGiac(id,ng){await sbFetch('/rest/v1/magazzino?id=eq.'+id,{method:'PATCH',body:JSON.stringify({giacenza:ng})});await loadMag();}
+async function deleteMag(id,cod){if(!confirm('Eliminare definitivamente l\'articolo #'+cod+' dal magazzino?'))return;await sbFetch('/rest/v1/magazzino?id=eq.'+id,{method:'DELETE'});await loadMag();}
+function nextMagCode(){if(allMag.length===0)return'00000';const nums=allMag.map(m=>parseInt(m.codice_interno,10)).filter(n=>!isNaN(n));return String((nums.length>0?Math.max(...nums):-1)+1).padStart(5,'0');}
+function calcMagPrices(updCli){
+  const list=parseFloat(document.getElementById('m-listino').value)||0;
+  const sc=parseFloat(document.getElementById('m-sconto').value)||0;
+  const iva=parseFloat(document.getElementById('m-iva').value)||0;
+  const scontato=list*(1-sc/100);
+  const ivato=scontato*(1+iva/100);
+  document.getElementById('m-scontato').value=scontato.toFixed(2);
+  document.getElementById('m-ivato').value=ivato.toFixed(2);
+  if(updCli){const cli=(list*1.20)*1.22+10;document.getElementById('m-cliente').value=cli.toFixed(2);}
+}
+function openMagModal(m=null){
+  document.getElementById('mm-title').textContent=m?'Modifica Articolo #'+m.codice_interno:'Nuovo Articolo Magazzino';
+  document.getElementById('m-id').value=m?m.id:'';
+  document.getElementById('m-cod').value=m?m.codice_interno:nextMagCode();
+  document.getElementById('m-giac').value=m?m.giacenza:0;
+  document.getElementById('m-nome').value=m?m.nome||'':'';
+  document.getElementById('m-cat').value=m?m.categoria||'':'';
+  document.getElementById('m-codfor').value=m?m.codice_fornitore||'':'';
+  document.getElementById('m-forn').value=m?m.fornitore_nome||'':'';
+  document.getElementById('m-listino').value=m?m.costo_listino:0;
+  document.getElementById('m-sconto').value=m?m.sconto_perc:0;
+  document.getElementById('m-iva').value=m?m.iva_acquisto:22;
+  document.getElementById('m-note').value=m?m.note||'':'';
+  calcMagPrices(false);
+  if(m)document.getElementById('m-cliente').value=Number(m.prezzo_cliente||0).toFixed(2);
+  else calcMagPrices(true);
+  document.getElementById('mag-modal').classList.remove('hidden');
+}
+document.getElementById('mag-form').addEventListener('submit',async(e)=>{
+  e.preventDefault();const id=document.getElementById('m-id').value;
+  const fn=document.getElementById('m-forn').value.trim();
+  const fObj=allClients.find(c=>c.is_fornitore&&[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ').toLowerCase()===fn.toLowerCase());
+  const p={codice_interno:document.getElementById('m-cod').value.trim().padStart(5,'0'),giacenza:parseInt(document.getElementById('m-giac').value,10)||0,nome:document.getElementById('m-nome').value.trim(),categoria:document.getElementById('m-cat').value.trim().toLowerCase(),codice_fornitore:document.getElementById('m-codfor').value.trim(),fornitore_id:fObj?fObj.id:null,fornitore_nome:fn,costo_listino:parseFloat(document.getElementById('m-listino').value)||0,sconto_perc:parseFloat(document.getElementById('m-sconto').value)||0,costo_scontato:parseFloat(document.getElementById('m-scontato').value)||0,iva_acquisto:parseFloat(document.getElementById('m-iva').value)||0,costo_ivato:parseFloat(document.getElementById('m-ivato').value)||0,prezzo_cliente:parseFloat(document.getElementById('m-cliente').value)||0,note:document.getElementById('m-note').value.trim()};
+  if(id)await sbFetch('/rest/v1/magazzino?id=eq.'+id,{method:'PATCH',body:JSON.stringify(p)});
+  else await sbFetch('/rest/v1/magazzino',{method:'POST',body:JSON.stringify(p)});
+  closeModal('mag-modal');await loadMag();
+});
 function setDocFilter(t){currentDocFilter=t;document.querySelectorAll('#tab-documenti .pill').forEach(x=>x.classList.remove('active'));document.getElementById('fd-'+t).classList.add('active');renderDocs();}
 async function loadDocs(){allDocs=await sbFetch('/rest/v1/documenti?select=*,clienti(*)&order=data_documento.desc,created_at.desc')||new Array();renderDocs();}
 function renderDocs(){
