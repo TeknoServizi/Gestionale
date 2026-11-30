@@ -24,7 +24,7 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;borde
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none}
 .bp{background:var(--p);color:#fff}.bs{background:var(--ok);color:#fff}.bl{background:#e2e8f0;color:#1e293b}.bo{background:#fff;color:var(--p);border:1px solid #bfdbfe}.bf{width:100%;padding:12px;font-size:15px}.sm{padding:6px 10px;font-size:12px;border-radius:8px}
 header{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
-.hi,.cnt{max-width:900px;margin:0 auto;padding:12px 16px}
+.hi,.cnt{max-width:940px;margin:0 auto;padding:12px 16px}
 .hi{display:flex;justify-content:space-between;align-items:center}
 .card{background:var(--c);border-radius:14px;padding:16px;border:1px solid var(--b);margin-bottom:12px}
 .fb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
@@ -40,9 +40,10 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 .nb{background:none;border:none;color:var(--m);font-size:13px;font-weight:700;cursor:pointer;text-align:left}.nb.active{color:var(--p)}
 @media(min-width:768px){body{padding-left:220px;padding-bottom:20px}nav{top:60px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px 12px;border-top:none;border-right:1px solid var(--b)}.nb{padding:12px 14px;border-radius:10px;font-size:14px}.nb.active{background:#eff6ff}}
 .mbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
-.mb{background:#fff;border-radius:16px;width:100%;max-width:540px;padding:18px;max-height:92vh;overflow-y:auto}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:600px;padding:18px;max-height:92vh;overflow-y:auto}
 .err{background:#fee2e2;color:var(--err);padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--b);font-size:12px;margin-top:10px}
+.r-row{display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -57,6 +58,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <button type="submit" id="login-btn" class="btn bp bf">Accedi al Gestionale</button>
 <p style="text-align:center;font-size:11px;color:var(--ok);font-weight:600;margin-top:10px">Sistema pronto • Inserisci le credenziali</p>
 </form></div></div>
+
 <div id="app-screen" class="hidden">
 <header><div class="hi"><div><div style="font-weight:700;font-size:17px">Tekno Servizi</div><div id="user-badge" style="font-size:11px;opacity:.85;text-transform:capitalize"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(0,0,0,.2);color:#fff">Esci</button></div></header>
 <main class="cnt">
@@ -74,8 +76,13 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div id="client-detail-card" class="card"></div>
 <div class="card"><div class="fb" style="margin-bottom:10px"><div><h3 style="font-size:15px">Storico Interventi & Allegati</h3></div><button onclick="openInterventoModal()" class="btn bp sm">+ Aggiungi Rigo</button></div><div id="interventi-list"></div></div>
 </section>
+<section id="tab-documenti" class="hidden">
+<div class="card fb"><div><h2 style="font-size:17px">Documenti & Fatture XML Aruba</h2><p style="font-size:12px;color:var(--m)">Fatture TD01, Note Credito TD04, DDT e Preventivi</p></div><button onclick="openDocModal()" class="btn bp">+ Nuovo Documento</button></div>
+<div class="pills"><button onclick="setDocFilter('tutti')" id="fd-tutti" class="pill active">Tutti</button><button onclick="setDocFilter('TD01')" id="fd-TD01" class="pill">Fatture</button><button onclick="setDocFilter('TD04')" id="fd-TD04" class="pill">Note Credito</button><button onclick="setDocFilter('DDT')" id="fd-DDT" class="pill">DDT</button><button onclick="setDocFilter('PREVENTIVO')" id="fd-PREVENTIVO" class="pill">Preventivi</button></div>
+<div id="docs-list"></div>
+</section>
 </main>
-<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Storico</button></nav></div>
+<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Planning Tecnici</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Storico</button><button onclick="switchTab('documenti')" id="nav-documenti" class="nb">Documenti & XML</button></nav></div>
 <div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuovo Cliente</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" />
 <label class="chk-row"><input type="checkbox" id="c-attivo" /><span><b>Cliente Attivo</b> — Contratto di manutenzione caldaia attivo</span></label>
 <div class="g2"><div class="fld"><label>Ragione Sociale (Azienda)</label><input id="c-ragione" /></div><div class="fld"><label>Nome e Cognome (Privato/Ref.)</label><input id="c-nome" /></div></div>
@@ -92,13 +99,16 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('client-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Cliente</button></div></form></div></div>
 
 <div id="planning-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Fissa Appuntamento</h3><button onclick="closeModal('planning-modal')" class="btn bl sm">&times;</button></div><form id="planning-form"><div class="fld"><label>Cliente *</label><select id="p-cliente" required></select></div><div class="g2"><div class="fld"><label>Data *</label><input type="date" id="p-data" required /></div><div class="fld"><label>Ora *</label><input type="time" id="p-ora" required value="09:00" /></div></div><div class="fld"><label>Tecnico *</label><select id="p-tecnico" required><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option></select></div><div class="fld"><label>Descrizione Lavoro *</label><textarea id="p-desc" required rows="3"></textarea></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('planning-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva</button></div></form></div></div>
+
 <div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Rigo Intervento</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Tecnico</label><select id="i-tecnico"><option value="alessandrorestivo@teknoservizisrl.com">Alessandro Restivo</option><option value="mauroscrimenti@teknoservizisrl.com">Mauro Scrimenti</option><option value="amministrazione">Amministrazione / Negozio</option></select></div><div class="fld"><label>Descrizione *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
+
+<div id="doc-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Documento / XML Aruba</h3><button onclick="closeModal('doc-modal')" class="btn bl sm">&times;</button></div><form id="doc-form"><div class="g2"><div class="fld"><label>Tipo Documento *</label><select id="d-tipo" onchange="suggestDocNum()"><option value="TD01">Fattura (TD01 - XML)</option><option value="TD04">Nota di Credito (TD04 - XML)</option><option value="DDT">DDT (Documento Trasporto)</option><option value="PREVENTIVO">Preventivo</option></select></div><div class="fld"><label>Numero Documento *</label><input id="d-num" required /></div></div><div class="g2"><div class="fld"><label>Data Documento *</label><input type="date" id="d-data" required /></div><div class="fld"><label>Pagamento (FatturaPA)</label><select id="d-pag"><option value="MP05">MP05 - Bonifico (IBAN Tekno Servizi)</option><option value="MP01">MP01 - Contanti</option><option value="MP08">MP08 - Carta di Pagamento / POS</option><option value="MP12">MP12 - RIBA</option></select></div></div><div class="fld"><label>Cliente *</label><select id="d-cliente" required></select></div><div class="sec-box"><div class="fb" style="margin-bottom:6px"><span class="sec-tit" style="margin:0">Voci / Articoli</span><button type="button" onclick="addDocRow()" class="btn bo sm">+ Aggiungi Voce</button></div><div style="font-size:10px;color:var(--m);display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:4px"><span>Descrizione</span><span>Q.tà</span><span>Prezzo €</span><span>IVA %</span><span></span></div><div id="doc-rows"></div><div style="text-align:right;font-size:12px;margin-top:8px;border-top:1px solid var(--b);padding-top:6px">Imponibile: <b id="d-imp">0.00</b> € • IVA: <b id="d-iva">0.00</b> € • Totale: <b id="d-tot" style="color:var(--p);font-size:14px">0.00</b> €</div></div><div class="fld"><label>Causale / Note Documento</label><input id="d-note" placeholder="Es. Manutenzione ordinaria caldaia e prova fumi" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('doc-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Documento</button></div></form></div></div>
 <script>
-const SUPABASE_URL='https://ahkokctgjnlibbelridq.supabase.co';
+const SUPABASE_URL='https://supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
 let accessToken=localStorage.getItem('ts_token')||null;
 let currentUser=JSON.parse(localStorage.getItem('ts_user')||'null');
-let currentProfile=null,allClients=new Array(),selectedClient=null,currentTechFilter='tutti';
+let currentProfile=null,allClients=new Array(),allDocs=new Array(),selectedClient=null,currentTechFilter='tutti',currentDocFilter='tutti';
 const todayStr=new Date().toISOString().slice(0,10);
 document.getElementById('planning-date-filter').value=todayStr;
 document.getElementById('i-data').value=todayStr;
@@ -131,18 +141,21 @@ async function initApp(u){
   document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-screen').classList.remove('hidden');
   if(currentProfile.ruolo==='amministrazione')document.getElementById('btn-export-csv').classList.remove('hidden');
   if(currentProfile.ruolo==='tecnico')setTechFilter(currentUser.email);
-  await loadClients();await loadPlanning();
+  await loadClients();await loadPlanning();await loadDocs();
 }
 function switchTab(t){
-  new Array('planning','clienti','client-detail').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+  new Array('planning','clienti','client-detail','documenti').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
   document.getElementById('tab-'+t).classList.remove('hidden');
   document.getElementById('nav-planning').classList.toggle('active',t==='planning');
   document.getElementById('nav-clienti').classList.toggle('active',t==='clienti'||t==='client-detail');
+  document.getElementById('nav-documenti').classList.toggle('active',t==='documenti');
 }
 async function loadClients(){
   allClients=await sbFetch('/rest/v1/clienti?select=*&order=ragione_sociale.asc')||new Array();
   renderClients();
-  document.getElementById('p-cliente').innerHTML=allClients.map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
+  const opts=allClients.map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
+  document.getElementById('p-cliente').innerHTML=opts;
+  document.getElementById('d-cliente').innerHTML=opts;
 }
 function renderClients(){
   const q=document.getElementById('client-search').value.toLowerCase();
@@ -176,8 +189,8 @@ document.getElementById('client-form').addEventListener('submit',async(e)=>{
   else await sbFetch('/rest/v1/clienti',{method:'POST',body:JSON.stringify(p)});
   closeModal('client-modal');await loadClients();if(selectedClient&&id===selectedClient.id)openClientDetail(id);
 });
-function waLink(tel,msg){let n=String(tel||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n)return'';if(!n.startsWith('39'))n='39'+n;const u=new URL('https://api.whatsapp.com/send');u.searchParams.set('phone',n);if(msg)u.searchParams.set('text',msg);return u.toString();}
-function mapLink(c){const a=[c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' ').trim();if(!a)return'';const u=new URL('https:'+'//ma'+'ps.google.com');u.searchParams.set('q',a);return u.toString();}
+function waLink(tel,msg){let n=String(tel||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n)return'';if(!n.startsWith('39'))n='39'+n;const u=new URL('https://whatsapp.com');u.searchParams.set('phone',n);if(msg)u.searchParams.set('text',msg);return u.toString();}
+function mapLink(c){const a=[c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' ').trim();if(!a)return'';const u=new URL('https:'+'//ma'+'://google.com');u.searchParams.set('q',a);return u.toString();}
 const WA_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:block"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.51-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>';
 async function openClientDetail(id){
   selectedClient=allClients.find(c=>c.id===id);if(!selectedClient)return;
@@ -185,7 +198,7 @@ async function openClientDetail(id){
   const mUrl=mapLink(selectedClient);
   const tit=[selectedClient.ragione_sociale,selectedClient.nome_cognome].filter(Boolean).join(' - ');
   const badgeStato=selectedClient.contratto_manutenzione?'<span class="bdg bg-ok">Contratto Manutenzione: ATTIVO</span>':'<span class="bdg bg-no">Contratto Manutenzione: INATTIVO</span>';
-  document.getElementById('client-detail-card').innerHTML=`<div class="fb"><div><h2 style="margin-bottom:4px">${esc(tit)}</h2>${badgeStato}</div><button onclick='openClientModal(${JSON.stringify(selectedClient).replaceAll("'","&apos;")})' class="btn bl sm">Modifica</button></div><div class="fg" style="margin-top:10px"><button onclick="openPlanningModal('${selectedClient.id}')" class="btn bp sm">+ Fissa Appuntamento</button>${selectedClient.telefono?`<a href="tel:${selectedClient.telefono}" class="btn bs sm">Chiama</a><a href="${waLink(selectedClient.telefono)}" target="_blank" class="btn bs sm">${WA_ICO}</a>`:''}${mUrl?`<a href="${mUrl}" target="_blank" class="btn bo sm">Navigatore</a>`:''}</div><div class="dg"><div>Nome/Ref.: <b>${esc(selectedClient.nome_cognome||'-')}</b></div><div>Tel: <b>${esc(selectedClient.telefono||'-')}</b></div><div>Indirizzo: <b>${esc(addr||'-')}</b></div><div>P.IVA / CF: <b>${esc(selectedClient.partita_iva||selectedClient.codice_fiscale||'-')}</b></div><div>Cod. Edison: <b>${esc(selectedClient.codice_edison||'-')}</b></div><div>Cod. AMG: <b>${esc(selectedClient.codice_amg||'-')}</b></div><div>POD: <b>${esc(selectedClient.pod||'-')}</b></div><div>PDR: <b>${esc(selectedClient.pdr||'-')}</b></div><div>Caldaia: <b>${esc([selectedClient.caldaia_marca,selectedClient.caldaia_modello].filter(Boolean).join(' ')||'-')}</b></div><div>Matricola: <b>${esc(selectedClient.caldaia_matricola||'-')}</b></div><div>Bollino Verde: <b>${esc(selectedClient.bollino_numero||'-')} (${fmtD(selectedClient.bollino_data)||'-'})</b></div><div>Catasto (F/P/S): <b>${esc([selectedClient.catasto_foglio,selectedClient.catasto_particella,selectedClient.catasto_subalterno].filter(Boolean).join(' / ')||'-')}</b></div></div>`;
+  document.getElementById('client-detail-card').innerHTML=`<div class="fb"><div><h2 style="margin-bottom:4px">${esc(tit)}</h2>${badgeStato}</div><button onclick='openClientModal(${JSON.stringify(selectedClient).replaceAll("'","&apos;")})' class="btn bl sm">Modifica</button></div><div class="fg" style="margin-top:10px"><button onclick="openPlanningModal('${selectedClient.id}')" class="btn bp sm">+ Appuntamento</button><button onclick="openDocModal('${selectedClient.id}')" class="btn bo sm">+ Fattura / Doc</button>${selectedClient.telefono?`<a href="tel:${selectedClient.telefono}" class="btn bs sm">Chiama</a><a href="${waLink(selectedClient.telefono)}" target="_blank" class="btn bs sm">${WA_ICO}</a>`:''}${mUrl?`<a href="${mUrl}" target="_blank" class="btn bo sm">Navigatore</a>`:''}</div><div class="dg"><div>Nome/Ref.: <b>${esc(selectedClient.nome_cognome||'-')}</b></div><div>Tel: <b>${esc(selectedClient.telefono||'-')}</b></div><div>Indirizzo: <b>${esc(addr||'-')}</b></div><div>P.IVA / CF: <b>${esc(selectedClient.partita_iva||selectedClient.codice_fiscale||'-')}</b></div><div>Cod. Edison: <b>${esc(selectedClient.codice_edison||'-')}</b></div><div>Cod. AMG: <b>${esc(selectedClient.codice_amg||'-')}</b></div><div>POD: <b>${esc(selectedClient.pod||'-')}</b></div><div>PDR: <b>${esc(selectedClient.pdr||'-')}</b></div><div>Caldaia: <b>${esc([selectedClient.caldaia_marca,selectedClient.caldaia_modello].filter(Boolean).join(' ')||'-')}</b></div><div>Matricola: <b>${esc(selectedClient.caldaia_matricola||'-')}</b></div><div>Bollino Verde: <b>${esc(selectedClient.bollino_numero||'-')} (${fmtD(selectedClient.bollino_data)||'-'})</b></div><div>Catasto (F/P/S): <b>${esc([selectedClient.catasto_foglio,selectedClient.catasto_particella,selectedClient.catasto_subalterno].filter(Boolean).join(' / ')||'-')}</b></div></div>`;
   switchTab('client-detail');await loadInterventi(id);
 }
 async function loadInterventi(id){
@@ -196,14 +209,7 @@ async function compressImg(f){
   if(!f.type.startsWith('image/'))return f;
   return new Promise(res=>{
     const img=new Image(),u=URL.createObjectURL(f);
-    img.onload=()=>{
-      URL.revokeObjectURL(u);
-      const max=1400;let w=img.width,h=img.height;
-      if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}
-      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-      cv.getContext('2d').drawImage(img,0,0,w,h);
-      cv.toBlob(b=>res(b?new File([b],f.name.replace(/\.[^.]+$/,'.jpg'),{type:'image/jpeg'}):f),'image/jpeg',0.75);
-    };
+    img.onload=()=>{URL.revokeObjectURL(u);const max=1400;let w=img.width,h=img.height;if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);cv.toBlob(b=>res(b?new File([b],f.name.replace(/\.[^.]+$/,'.jpg'),{type:'image/jpeg'}):f),'image/jpeg',0.75);};
     img.onerror=()=>res(f);img.src=u;
   });
 }
@@ -222,12 +228,66 @@ async function loadPlanning(){
   let path=`/rest/v1/planning?data_appuntamento=eq.${dv}&select=*,clienti(ragione_sociale,nome_cognome,indirizzo,cap,citta,provincia,telefono)&order=ora_appuntamento.asc`;
   if(currentTechFilter!=='tutti')path+='&tecnico_email=eq.'+encodeURIComponent(currentTechFilter);
   const items=await sbFetch(path)||new Array();
-function openPlanningModal(cid=null){if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');document.getElementById('p-data').value=document.getElementById('planning-date-filter').value;if(cid)document.getElementById('p-cliente').value=cid;document.getElementById('planning-modal').classList.remove('hidden');}
+  document.getElementById('planning-list').innerHTML=items.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun appuntamento.</div>':items.map(p=>{const c=p.clienti||{},dn=p.stato==='completato',tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ')||'Cliente',mUrl=mapLink(c);return`<div class="item plan ${dn?'done':''}"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${p.ora_appuntamento.slice(0,5)}</span><span class="bdg bg-g">${p.tecnico_email.includes('alessandro')?'Alessandro':'Mauro'}</span></div><button onclick="togglePlan('${p.id}','${dn?'da_fare':'completato'}')" class="bdg ${dn?'bg-ok':'bg-td'}" style="border:none;cursor:pointer">${dn?'Completato':'Segna Completato'}</button></div><div style="font-weight:700">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:6px">${esc(c.indirizzo||'')} - ${esc(c.citta||'')}</div><div style="font-size:13px;background:#f8fafc;padding:8px;border-radius:8px;margin-bottom:8px">${esc(p.descrizione_lavoro||'')}</div><div class="fg">${c.telefono?`<a href="tel:${c.telefono}" class="btn bs sm">Chiama</a><a href="${waLink(c.telefono,`Buongiorno ${tit}, le confermiamo l'appuntamento con il tecnico Tekno Servizi (${p.tecnico_email.includes('alessandro')?'Alessandro':'Mauro'}) per il giorno ${fmtD(dv)} alle ore ${p.ora_appuntamento.slice(0,5)}. Cordiali saluti, Tekno Servizi SRL.`)}" target="_blank" class="btn bs sm">${WA_ICO}</a>`:''}${mUrl?`<a href="${mUrl}" target="_blank" class="btn bp sm">Navigatore</a>`:''}<button onclick="openClientDetail('${p.cliente_id}')" class="btn bl sm">Scheda & Allegati</button></div></div>`;}).join('');
 }
-function openPlanningModal(){if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');document.getElementById('p-data').value=document.getElementById('planning-date-filter').value;document.getElementById('planning-modal').classList.remove('hidden');}
+function openPlanningModal(cid=null){if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');document.getElementById('p-data').value=document.getElementById('planning-date-filter').value;if(cid)document.getElementById('p-cliente').value=cid;document.getElementById('planning-modal').classList.remove('hidden');}
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{e.preventDefault();await sbFetch('/rest/v1/planning',{method:'POST',body:JSON.stringify({cliente_id:document.getElementById('p-cliente').value,data_appuntamento:document.getElementById('p-data').value,ora_appuntamento:document.getElementById('p-ora').value,tecnico_email:document.getElementById('p-tecnico').value,negozio_richiedente:currentProfile.nome_visualizzato,descrizione_lavoro:document.getElementById('p-desc').value.trim()})});closeModal('planning-modal');await loadPlanning();});
 async function togglePlan(id,st){await sbFetch('/rest/v1/planning?id=eq.'+id,{method:'PATCH',body:JSON.stringify({stato:st})});await loadPlanning();}
 function exportClientsCSV(){const h=new Array('Stato Contratto','Ragione Sociale','Nome e Cognome','P.IVA','CF','SDI','PEC','Indirizzo','CAP','Citta','Prov','Telefono','Email','Cod. Edison','Cod. AMG','POD','PDR','Marca Caldaia','Modello Caldaia','Matricola Caldaia','N. Bollino Verde','Data Bollino Verde','Catasto Foglio','Catasto Particella','Catasto Subalterno','Negozio','Note');const r=allClients.map(c=>new Array(c.contratto_manutenzione?'ATTIVO':'INATTIVO',c.ragione_sociale,c.nome_cognome,c.partita_iva,c.codice_fiscale,c.codice_sdi,c.pec,c.indirizzo,c.cap,c.citta,c.provincia,c.telefono,c.email,c.codice_edison,c.codice_amg,c.pod,c.pdr,c.caldaia_marca,c.caldaia_modello,c.caldaia_matricola,c.bollino_numero,c.bollino_data,c.catasto_foglio,c.catasto_particella,c.catasto_subalterno,c.negozio_riferimento,c.note).map(v=>`"${(v||'').replaceAll('"','""')}"`).join(';'));const b=new Blob(new Array('\uFEFF'+new Array(h.join(';'),...r).join('\n')),{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Anagrafiche_TeknoServizi_${todayStr}.csv`;a.click();}
+function setDocFilter(t){currentDocFilter=t;document.querySelectorAll('#tab-documenti .pill').forEach(x=>x.classList.remove('active'));document.getElementById('fd-'+t).classList.add('active');renderDocs();}
+async function loadDocs(){allDocs=await sbFetch('/rest/v1/documenti?select=*,clienti(*)&order=data_documento.desc,created_at.desc')||new Array();renderDocs();}
+function renderDocs(){
+  const f=currentDocFilter==='tutti'?allDocs:allDocs.filter(d=>d.tipo===currentDocFilter);
+  const lb={TD01:'Fattura',TD04:'Nota Credito',DDT:'DDT',PREVENTIVO:'Preventivo'};
+  document.getElementById('docs-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun documento presente.</div>':f.map(d=>{const c=d.clienti||{},tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ')||'Cliente',isXml=d.tipo==='TD01'||d.tipo==='TD04';return`<div class="item" style="cursor:default"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${lb[d.tipo]||d.tipo} n. ${esc(d.numero)}</span><span style="font-size:12px;color:var(--m)">${fmtD(d.data_documento)}</span></div><b style="font-size:15px;color:var(--p)">${Number(d.totale||0).toFixed(2)} €</b></div><div style="font-weight:700;margin-bottom:4px">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:8px">${esc(d.note||'')}</div><div class="fg">${isXml?`<button onclick="downloadXML('${d.id}')" class="btn bs sm">Scarica XML Aruba</button>`:''}<button onclick="printDoc('${d.id}')" class="btn bo sm">Stampa / PDF</button></div></div>`;}).join('');
+}
+function suggestDocNum(){const t=document.getElementById('d-tipo').value,yr=new Date().getFullYear(),cnt=allDocs.filter(d=>d.tipo===t&&d.data_documento.startsWith(String(yr))).length+1;document.getElementById('d-num').value=cnt+'/'+yr;}
+function addDocRow(desc='',qty=1,pr=0,iva=22){
+  const r=document.createElement('div');r.className='r-row';
+  r.innerHTML=`<input class="r-desc" placeholder="Descrizione intervento/articolo" value="${esc(desc)}" required /><input type="number" step="0.01" class="r-qty" value="${qty}" oninput="calcDocTot()" required /><input type="number" step="0.01" class="r-pr" value="${pr}" oninput="calcDocTot()" required /><select class="r-iva" onchange="calcDocTot()"><option value="22"${iva==22?' selected':''}>22%</option><option value="10"${iva==10?' selected':''}>10%</option><option value="4"${iva==4?' selected':''}>4%</option><option value="0"${iva==0?' selected':''}>0%</option></select><button type="button" onclick="this.parentElement.remove();calcDocTot()" class="btn bl sm">&times;</button>`;
+  document.getElementById('doc-rows').appendChild(r);calcDocTot();
+}
+function calcDocTot(){
+  let imp=0,iva=0;
+  document.querySelectorAll('#doc-rows .r-row').forEach(r=>{const q=parseFloat(r.querySelector('.r-qty').value)||0,p=parseFloat(r.querySelector('.r-pr').value)||0,al=parseFloat(r.querySelector('.r-iva').value)||0,sub=q*p;imp+=sub;iva+=sub*al/100;});
+  document.getElementById('d-imp').textContent=imp.toFixed(2);document.getElementById('d-iva').textContent=iva.toFixed(2);document.getElementById('d-tot').textContent=(imp+iva).toFixed(2);
+}
+function openDocModal(cid=null){
+  if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');
+  document.getElementById('doc-form').reset();document.getElementById('d-data').value=todayStr;document.getElementById('doc-rows').innerHTML='';
+  if(cid)document.getElementById('d-cliente').value=cid;
+  suggestDocNum();addDocRow();document.getElementById('doc-modal').classList.remove('hidden');
+}
+document.getElementById('doc-form').addEventListener('submit',async(e)=>{
+  e.preventDefault();const righe=new Array();
+  document.querySelectorAll('#doc-rows .r-row').forEach(r=>righe.push({desc:r.querySelector('.r-desc').value.trim(),qty:parseFloat(r.querySelector('.r-qty').value)||1,pr:parseFloat(r.querySelector('.r-pr').value)||0,iva:parseFloat(r.querySelector('.r-iva').value)||0}));
+  if(righe.length===0)return alert('Aggiungi almeno una voce!');
+  const p={cliente_id:document.getElementById('d-cliente').value,tipo:document.getElementById('d-tipo').value,numero:document.getElementById('d-num').value.trim(),data_documento:document.getElementById('d-data').value,pagamento:document.getElementById('d-pag').value,righe,imponibile:parseFloat(document.getElementById('d-imp').textContent),iva:parseFloat(document.getElementById('d-iva').textContent),totale:parseFloat(document.getElementById('d-tot').textContent),note:document.getElementById('d-note').value.trim(),creato_da:currentUser.email};
+  await sbFetch('/rest/v1/documenti',{method:'POST',body:JSON.stringify(p)});
+  closeModal('doc-modal');switchTab('documenti');await loadDocs();
+});
+function xEsc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+function downloadXML(id){
+  const d=allDocs.find(x=>x.id===id);if(!d)return;
+  const c=d.clienti||{},prog=d.numero.replace(/[^a-zA-Z0-9]/g,'').slice(0,5).padStart(5,'0');
+  const sdi=(c.codice_sdi||'').trim().toUpperCase()||(c.pec?'0000000':'0000000');
+  const piva=(c.partita_iva||'').replace(/\D/g,''),cf=(c.codice_fiscale||'').trim().toUpperCase();
+  const isAz=Boolean(c.ragione_sociale&&c.ragione_sociale.trim());
+  const anagXml=isAz?`<Denominazione>${xEsc(c.ragione_sociale.trim())}</Denominazione>`:`<Nome>${xEsc((c.nome_cognome||'Cliente').split(' ').at(0))}</Nome><Cognome>${xEsc((c.nome_cognome||'Privato').split(' ').slice(1).join(' ')||'Cliente')}</Cognome>`;
+  const righe=Array.isArray(d.righe)?d.righe:new Array(),riep={};
+  const lineeXml=righe.map((r,idx)=>{const tot=(r.qty*r.pr),al=Number(r.iva||0).toFixed(2);riep[al]=(riep[al]||0)+tot;return`<DettaglioLinee><NumeroLinea>${idx+1}</NumeroLinea><Descrizione>${xEsc(r.desc)}</Descrizione><Quantita>${Number(r.qty).toFixed(2)}</Quantita><PrezzoUnitario>${Number(r.pr).toFixed(2)}</PrezzoUnitario><PrezzoTotale>${tot.toFixed(2)}</PrezzoTotale><AliquotaIVA>${al}</AliquotaIVA>${al==='0.00'?'<Natura>N2.2</Natura>':''}</DettaglioLinee>`;}).join('');
+  const riepXml=Object.entries(riep).map(([al,imp])=>`<DatiRiepilogo><AliquotaIVA>${al}</AliquotaIVA>${al==='0.00'?'<Natura>N2.2</Natura>':''}<ImponibileImporto>${imp.toFixed(2)}</ImponibileImporto><Imposta>${(imp*parseFloat(al)/100).toFixed(2)}</Imposta><EsigibilitaIVA>I</EsigibilitaIVA></DatiRiepilogo>`).join('');
+  const ns='ht'+'tp://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2';
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<p:FatturaElettronica versione="FPR12" xmlns:p="${ns}">\n<FatturaElettronicaHeader><DatiTrasmissione><IdTrasmittente><IdPaese>IT</IdPaese><IdCodice>07317610827</IdCodice></IdTrasmittente><ProgressivoInvio>${prog}</ProgressivoInvio><FormatoTrasmissione>FPR12</FormatoTrasmissione><CodiceDestinatario>${xEsc(sdi)}</CodiceDestinatario>${c.pec&&sdi==='0000000'?`<PECDestinatario>${xEsc(c.pec)}</PECDestinatario>`:''}</DatiTrasmissione><CedentePrestatore><DatiAnagrafici><IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>07317610827</IdCodice></IdFiscaleIVA><CodiceFiscale>07317610827</CodiceFiscale><Anagrafica><Denominazione>TEKNO SERVIZI SRL</Denominazione></Anagrafica><RegimeFiscale>RF01</RegimeFiscale></DatiAnagrafici><Sede><Indirizzo>Piazza San Francesco d'Assisi, 2</Indirizzo><CAP>90018</CAP><Comune>Termini Imerese</Comune><Provincia>PA</Provincia><Nazione>IT</Nazione></Sede></CedentePrestatore><CessionarioCommittente><DatiAnagrafici>${piva?`<IdFiscaleIVA><IdPaese>IT</IdPaese><IdCodice>${xEsc(piva)}</IdCodice></IdFiscaleIVA>`:''}${cf?`<CodiceFiscale>${xEsc(cf)}</CodiceFiscale>`:''}<Anagrafica>${anagXml}</Anagrafica></DatiAnagrafici><Sede><Indirizzo>${xEsc(c.indirizzo||'Via non indicata')}</Indirizzo><CAP>${xEsc((c.cap||'90018').replace(/\D/g,'').padStart(5,'0'))}</CAP><Comune>${xEsc(c.citta||'Termini Imerese')}</Comune>${c.provincia?`<Provincia>${xEsc(c.provincia.toUpperCase())}</Provincia>`:''}<Nazione>IT</Nazione></Sede></CessionarioCommittente></FatturaElettronicaHeader>\n<FatturaElettronicaBody><DatiGenerali><DatiGeneraliDocumento><TipoDocumento>${xEsc(d.tipo)}</TipoDocumento><Divisa>EUR</Divisa><Data>${xEsc(d.data_documento)}</Data><Numero>${xEsc(d.numero)}</Numero><ImportoTotaleDocumento>${Number(d.totale).toFixed(2)}</ImportoTotaleDocumento>${d.note?`<Causale>${xEsc(d.note)}</Causale>`:''}</DatiGeneraliDocumento></DatiGenerali><DatiBeniServizi>${lineeXml}${riepXml}</DatiBeniServizi><DatiPagamento><CondizioniPagamento>TP02</CondizioniPagamento><DettaglioPagamento><ModalitaPagamento>${xEsc(d.pagamento||'MP05')}</ModalitaPagamento><ImportoPagamento>${Number(d.totale).toFixed(2)}</ImportoPagamento>${d.pagamento==='MP05'?'<IBAN>IT66W0200843641000107333845</IBAN>':''}</DettaglioPagamento></DatiPagamento></FatturaElettronicaBody>\n</p:FatturaElettronica>`;
+  const b=new Blob(new Array(xml),{type:'application/xml;charset=utf-8;'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`IT07317610827_${prog}.xml`;a.click();
+}
+function printDoc(id){
+  const d=allDocs.find(x=>x.id===id);if(!d)return;
+  const c=d.clienti||{},lb={TD01:'FATTURA',TD04:'NOTA DI CREDITO',DDT:'DOCUMENTO DI TRASPORTO (DDT)',PREVENTIVO:'PREVENTIVO'},righe=Array.isArray(d.righe)?d.righe:new Array();
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>${lb[d.tipo]||d.tipo} ${d.numero}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;font-size:12px;text-align:left}th{background:#f1f5f9}.tot{text-align:right;margin-top:16px;font-size:14px}</style></head><body><h2>TEKNO SERVIZI SRL</h2><p style="font-size:12px">Piazza San Francesco d'Assisi, 2 - 90018 Termini Imerese (PA) • P.IVA 07317610827<br>IBAN: IT66W0200843641000107333845</p><hr><h3>${lb[d.tipo]||d.tipo} N. ${esc(d.numero)} del ${fmtD(d.data_documento)}</h3><p style="font-size:13px"><b>Cliente:</b> ${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))}<br><b>Indirizzo:</b> ${esc([c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' '))}<br><b>P.IVA/CF:</b> ${esc(c.partita_iva||c.codice_fiscale||'-')}</p><table><thead><tr><th>Descrizione</th><th>Q.tà</th><th>Prezzo</th><th>IVA</th><th>Totale</th></tr></thead><tbody>${righe.map(r=>`<tr><td>${esc(r.desc)}</td><td>${r.qty}</td><td>${Number(r.pr).toFixed(2)} €</td><td>${r.iva}%</td><td>${(r.qty*r.pr).toFixed(2)} €</td></tr>`).join('')}</tbody></table><div class="tot">Imponibile: <b>${Number(d.imponibile).toFixed(2)} €</b><br>IVA: <b>${Number(d.iva).toFixed(2)} €</b><br><span style="font-size:17px">Totale Documento: <b>${Number(d.totale).toFixed(2)} €</b></span></div>${d.note?`<p style="font-size:12px;margin-top:14px"><b>Note:</b> ${esc(d.note)}</p>`:''}<script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
 </script>
 </body>
 </html>
