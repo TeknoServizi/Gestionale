@@ -285,17 +285,6 @@ function openInterventoModal(){
   document.getElementById('i-tipo-edi').innerHTML='<option value="">-- Seleziona Pratica EDISON --</option>'+TIPI_EDI.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   document.getElementById('i-tipo-amg').innerHTML='<option value="">-- Seleziona Pratica AMG --</option>'+TIPI_AMG.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   document.getElementById('intervento-modal').classList.remove('hidden');
-}
-  document.getElementById('intervento-form').reset();
-  document.getElementById('i-data').value=todayStr;
-  const isTec=currentProfile&&currentProfile.ruolo==='tecnico';
-  if(isTec)document.getElementById('i-tecnico').value=currentUser.email;
-  document.getElementById('i-uff-box').classList.toggle('hidden',isTec);
-  document.getElementById('i-tipo-tec').innerHTML='<option value="">-- Seleziona Intervento Tecnico --</option>'+TIPI_TEC.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  document.getElementById('i-tipo-edi').innerHTML='<option value="">-- Seleziona Pratica EDISON --</option>'+TIPI_EDI.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  document.getElementById('i-tipo-amg').innerHTML='<option value="">-- Seleziona Pratica AMG --</option>'+TIPI_AMG.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  document.getElementById('intervento-modal').classList.remove('hidden');
-}
 document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
   e.preventDefault();
   const tp=document.getElementById('i-tipo-tec').value||document.getElementById('i-tipo-edi').value||document.getElementById('i-tipo-amg').value;
