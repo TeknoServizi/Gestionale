@@ -327,10 +327,22 @@ document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
 });
 async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sign/allegati-interventi/'+p,{method:'POST',body:JSON.stringify({expiresIn:300})});if(d&&d.signedURL)window.open(SUPABASE_URL+'/storage/v1'+d.signedURL,'_blank');}
 function setTechFilter(t){
-  currentTechFilter=t;
+  currentTechFilter=t||'tutti';
   const map={tutti:'ft-tutti','alessandrorestivo@teknoservizisrl.com':'ft-ale','mauroscrimenti@teknoservizisrl.com':'ft-mauro',da_fare_box:'ft-dafare',standby:'ft-standby',materiali:'ft-materiali'};
   const cols={da_fare_box:'#16a34a',standby:'#ea580c',materiali:'#eab308'};
-  Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);el.classList.remove('active');el.style.boxShadow='none';if(k===t){if(cols[k]){el.style.background=cols[k];el.style.color='#fff';el.style.boxShadow='0 0 0 2px #0f172a';}else el.classList.add('active');}else{if(k==='da_fare_box'){el.style.background='#f0fdf4';el.style.color='#15803d';}if(k==='standby'){el.style.background='#fff7ed';el.style.color='#c2410c';}if(k==='materiali'){el.style.background='#fefce8';el.style.color='#854d0e';}}});
+  Object.entries(map).forEach(([k,id])=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.classList.remove('active');el.style.boxShadow='none';
+    if(k===currentTechFilter){
+      if(cols[k]){el.style.background=cols[k];el.style.color='#fff';el.style.boxShadow='0 0 0 2px #0f172a';}
+      else{el.style.background='';el.style.color='';el.classList.add('active');}
+    }else{
+      if(k==='da_fare_box'){el.style.background='#f0fdf4';el.style.color='#15803d';}
+      else if(k==='standby'){el.style.background='#fff7ed';el.style.color='#c2410c';}
+      else if(k==='materiali'){el.style.background='#fefce8';el.style.color='#854d0e';}
+      else{el.style.background='';el.style.color='';}
+    }
+  });
   loadPlanning();
 }
 function togglePlanFields(){const isApp=document.getElementById('p-sez').value==='appuntamento';document.getElementById('p-tech-box').classList.toggle('hidden',!isApp);document.getElementById('p-data').required=isApp;document.getElementById('p-ora').required=isApp;}
