@@ -84,6 +84,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <section id="tab-client-detail" class="hidden">
 <button onclick="switchTab('clienti')" class="btn bl sm" style="margin-bottom:10px">&larr; Torna all'elenco</button>
 <div id="client-detail-card" class="card"></div>
+<div id="client-agenda-box"></div>
 <div class="card"><div class="fb" style="margin-bottom:10px"><div><h3 style="font-size:15px">Storico Interventi & Allegati</h3></div><button onclick="openInterventoModal()" class="btn bp sm">+ Aggiungi Rigo</button></div><div id="interventi-list"></div></div>
 </section>
 <section id="tab-magazzino" class="hidden">
@@ -244,8 +245,21 @@ async function openClientDetail(id){
   const tit=[selectedClient.ragione_sociale,selectedClient.nome_cognome].filter(Boolean).join(' - ');
   const badgeStato=selectedClient.contratto_manutenzione?'<span class="bdg bg-ok">Contratto Manutenzione: ATTIVO</span>':'<span class="bdg bg-no">Contratto Manutenzione: INATTIVO</span>';
   document.getElementById('client-detail-card').innerHTML=`<div class="fb"><div><h2 style="margin-bottom:4px">${esc(tit)}</h2>${badgeStato}</div>${!isTec?`<button onclick='openClientModal(${JSON.stringify(selectedClient).replaceAll("'","&apos;")})' class="btn bl sm">Modifica</button>`:''}</div><div class="fg" style="margin-top:10px">${!isTec?`<button onclick="openPlanningModal('${selectedClient.id}')" class="btn bp sm">+ Appuntamento</button><button onclick="openDocModal('${selectedClient.id}')" class="btn bo sm">+ Fattura / Doc</button>`:''}${selectedClient.telefono?`<a href="tel:${selectedClient.telefono}" class="btn bs sm">Chiama</a><a href="${waLink(selectedClient.telefono)}" target="_blank" class="btn bs sm">${WA_ICO}</a>`:''}${mUrl?`<a href="${mUrl}" target="_blank" class="btn bo sm">Navigatore</a>`:''}</div><div class="dg"><div>Nome/Ref.: <b>${esc(selectedClient.nome_cognome||'-')}</b></div><div>Tel: <b>${esc(selectedClient.telefono||'-')}</b></div><div>Indirizzo: <b>${esc(addr||'-')}</b></div><div>P.IVA / CF: <b>${esc(selectedClient.partita_iva||selectedClient.codice_fiscale||'-')}</b></div><div>Cod. Edison: <b>${esc(selectedClient.codice_edison||'-')}</b></div><div>Cod. AMG: <b>${esc(selectedClient.codice_amg||'-')}</b></div><div>POD: <b>${esc(selectedClient.pod||'-')}</b></div><div>PDR: <b>${esc(selectedClient.pdr||'-')}</b></div><div>Caldaia: <b>${esc([selectedClient.caldaia_marca,selectedClient.caldaia_modello].filter(Boolean).join(' ')||'-')}</b></div><div>Matricola: <b>${esc(selectedClient.caldaia_matricola||'-')}</b></div><div>Bollino Verde: <b>${esc(selectedClient.bollino_numero||'-')} (${fmtD(selectedClient.bollino_data)||'-'})</b></div><div>Catasto (F/P/S): <b>${esc([selectedClient.catasto_foglio,selectedClient.catasto_particella,selectedClient.catasto_subalterno].filter(Boolean).join(' / ')||'-')}</b></div></div>`;
-  switchTab('client-detail');await loadInterventi(id);
+   switchTab('client-detail');await loadClientAgenda(id);await loadInterventi(id);
 }
+async function loadClientAgenda(id){
+  const list=await sbFetch('/rest/v1/planning?cliente_id=eq.'+id+'&stato=neq.completato&select=*&order=data_appuntamento.asc,ora_appuntamento.asc')||new Array();
+  const box=document.getElementById('client-agenda-box');
+  if(list.length===0){box.innerHTML='<div class="card" style="padding:10px 16px;font-size:12px;color:var(--m)">Nessun appuntamento fissato o lavoro in coda per questo cliente.</div>';return;}
+  const bLbl={da_fare_box:'Lavoro da fare',standby:'In standby',materiali:'Materiali da ordinare'};
+  box.innerHTML='<div class="card" style="background:#eff6ff;border-color:#93c5fd"><div class="sec-tit" style="margin-bottom:8px">Appuntamenti Fissati & Lavori in Coda ('+list.length+')</div>'+list.map(p=>{
+    const sez=p.sezione||'appuntamento',isApp=sez==='appuntamento';
+    const tec=(p.tecnico_email||'').includes('alessandro')?'Alessandro Restivo':((p.tecnico_email||'').includes('mauro')?'Mauro Scrimenti':'Da assegnare');
+    const head=isApp?`<b>${fmtD(p.data_appuntamento)}</b> alle <b>${(p.ora_appuntamento||'').slice(0,5)}</b> • Tecnico: <b>${tec}</b>`:`<b>${bLbl[sez]||sez}</b> (in attesa di data)`;
+    return`<div style="background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px"><div class="fb"><div>${head} ${p.tipologia?`<span class="bdg bg-td">${esc(p.tipologia)}</span>`:''}</div>${isApp&&p.data_appuntamento?`<button onclick="jumpToPlan('${p.data_appuntamento}')" class="btn bo sm" style="padding:3px 8px">Apri Giorno</button>`:''}</div><div style="color:#334155;margin-top:4px">${esc(p.descrizione_lavoro||'')}</div></div>`;
+  }).join('')+'</div>';
+}
+function jumpToPlan(d){document.getElementById('planning-date-filter').value=d;setTechFilter('tutti');switchTab('planning');}
 const TIPI_TEC=['1° acc. riello','impianto','installazione','interv. a pagamento','interv. assist. casa impianti','interv. elettr. extra','interv. garanzia riello','interv. tecnico 24/7','interv. ti protegge luce','interv. ti protegge luce light','mpc','mpo','ms','pagamento in bolletta','ritorno','sopralluogo','varie'];
 const TIPI_AMG=['AMG LEAD','AMG MANUTENZIONE CALDAIA','AMG SUBENTRO GAS','AMG SUBENTRO GAS PMI','AMG SUBENTRO LUCE','AMG SUBENTRO LUCE PMI','AMG SWITCH GAS','AMG SWITCH GAS PMI','AMG SWITCH LUCE','AMG SWITCH LUCE PMI'];
 const TIPI_EDI=['EDISON ACI','EDISON BOLLETTA ELETTR.','EDISON CAMBIO MERCATO','EDISON DATI CATASTALI','EDISON ELETTROD.EXTRA','EDISON EMC BASE','EDISON EMC CLIMA','EDISON EMC EXTRA','EDISON EMC FACILE BUSINESS','EDISON LEAD','EDISON NUOVA ATTIV. GAS','EDISON NUOVA ATTIV. GAS PMI','EDISON NUOVA ATTIV. LUCE','EDISON NUOVA ATTIV. LUCE PMI','EDISON SEPA','EDISON SUBENTRO GAS','EDISON SUBENTRO GAS PMI','EDISON SUBENTRO LUCE','EDISON SUBENTRO LUCE PMI','EDISON SWITCH GAS','EDISON SWITCH GAS PMI','EDISON SWITCH LUCE','EDISON SWITCH LUCE PMI','EDISON TI PROTEGGE GAS','EDISON TI PROTEGGE LUCE','EDISON VAR. POTENZA','EDISON VAR. TENSIONE','EDISON VAR. USO','EDISON VOLTURA','EDISON WI-FI'];
