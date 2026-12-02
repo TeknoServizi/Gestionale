@@ -252,6 +252,7 @@ const TIPI_AMG=['AMG LEAD','AMG MANUTENZIONE CALDAIA','AMG SUBENTRO GAS','AMG SU
 const TIPI_EDI=['EDISON ACI','EDISON BOLLETTA ELETTR.','EDISON CAMBIO MERCATO','EDISON DATI CATASTALI','EDISON ELETTROD.EXTRA','EDISON EMC BASE','EDISON EMC CLIMA','EDISON EMC EXTRA','EDISON EMC FACILE BUSINESS','EDISON LEAD','EDISON NUOVA ATTIV. GAS','EDISON NUOVA ATTIV. GAS PMI','EDISON NUOVA ATTIV. LUCE','EDISON NUOVA ATTIV. LUCE PMI','EDISON SEPA','EDISON SUBENTRO GAS','EDISON SUBENTRO GAS PMI','EDISON SUBENTRO LUCE','EDISON SUBENTRO LUCE PMI','EDISON SWITCH GAS','EDISON SWITCH GAS PMI','EDISON SWITCH LUCE','EDISON SWITCH LUCE PMI','EDISON TI PROTEGGE GAS','EDISON TI PROTEGGE LUCE','EDISON VAR. POTENZA','EDISON VAR. TENSIONE','EDISON VAR. USO','EDISON VOLTURA','EDISON WI-FI'];
 async function loadInterventi(id){
   const list=await sbFetch('/rest/v1/interventi?cliente_id=eq.'+id+'&select=*&order=data_intervento.desc')||new Array();
+  const isTec=currentProfile&&currentProfile.ruolo==='tecnico';
   const opMap={'alessandrorestivo@teknoservizisrl.com':'Alessandro Restivo','mauroscrimenti@teknoservizisrl.com':'Mauro Scrimenti'};
   document.getElementById('interventi-list').innerHTML=list.length===0?'<p style="font-size:12px;color:var(--m);text-align:center">Nessun intervento.</p>':list.map(i=>{
     const tp=i.tipologia||'';
@@ -260,9 +261,10 @@ async function loadInterventi(id){
     const bStyle=isAmg?'background:#ea580c;color:#fff':(isEdi?'background:#16a34a;color:#fff':'');
     const bCls=(isAmg||isEdi)?'bdg':'bdg bg-td';
     const opName=opMap[i.tecnico_email]||i.tecnico_email||'-';
-    return`<div style="border:1px solid var(--b);border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px"><div class="fb" style="font-size:12px;margin-bottom:4px"><div class="fg"><b style="color:var(--p)">${fmtD(i.data_intervento)}</b>${tp?`<span class="${bCls}" style="${bStyle}">${esc(tp)}</span>`:''}</div><span>Operatore: <b>${esc(opName)}</b></span></div><p style="font-size:13px;margin-bottom:6px">${esc(i.descrizione)}</p>${i.allegato_url?`<button onclick="downloadAllegato('${i.allegato_url}')" class="btn bo sm">Apri Allegato (${esc(i.allegato_nome||'File')})</button>`:''}</div>`;
+    return`<div style="border:1px solid var(--b);border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px"><div class="fb" style="font-size:12px;margin-bottom:4px"><div class="fg"><b style="color:var(--p)">${fmtD(i.data_intervento)}</b>${tp?`<span class="${bCls}" style="${bStyle}">${esc(tp)}</span>`:''}</div><div class="fg"><span>Operatore: <b>${esc(opName)}</b></span>${!isTec?`<button onclick="deleteIntervento('${i.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button>`:''}</div></div><p style="font-size:13px;margin-bottom:6px">${esc(i.descrizione)}</p>${i.allegato_url?`<button onclick="downloadAllegato('${i.allegato_url}')" class="btn bo sm">Apri Allegato (${esc(i.allegato_nome||'File')})</button>`:''}</div>`;
   }).join('');
 }
+async function deleteIntervento(id){if(!confirm('Vuoi eliminare definitivamente questo rigo dallo storico del cliente?'))return;await sbFetch('/rest/v1/interventi?id=eq.'+id,{method:'DELETE'});await loadInterventi(selectedClient.id);}
 async function compressImg(f){
   if(!f.type.startsWith('image/'))return f;
   return new Promise(res=>{
