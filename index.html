@@ -252,11 +252,13 @@ async function loadClientAgenda(id){
   const box=document.getElementById('client-agenda-box');
   if(list.length===0){box.innerHTML='<div class="card" style="padding:10px 16px;font-size:12px;color:var(--m)">Nessun appuntamento fissato o lavoro in coda per questo cliente.</div>';return;}
   const bLbl={da_fare_box:'Lavoro da fare',standby:'In standby',materiali:'Materiali da ordinare'};
+  const bCol={da_fare_box:'#16a34a',standby:'#ea580c',materiali:'#eab308'};
   box.innerHTML='<div class="card" style="background:#eff6ff;border-color:#93c5fd"><div class="sec-tit" style="margin-bottom:8px">Appuntamenti Fissati & Lavori in Coda ('+list.length+')</div>'+list.map(p=>{
     const sez=p.sezione||'appuntamento',isApp=sez==='appuntamento';
     const tec=(p.tecnico_email||'').includes('alessandro')?'Alessandro Restivo':((p.tecnico_email||'').includes('mauro')?'Mauro Scrimenti':'Da assegnare');
-    const head=isApp?`<b>${fmtD(p.data_appuntamento)}</b> alle <b>${(p.ora_appuntamento||'').slice(0,5)}</b> • Tecnico: <b>${tec}</b>`:`<b>${bLbl[sez]||sez}</b> (in attesa di data)`;
-    return`<div style="background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px"><div class="fb"><div>${head} ${p.tipologia?`<span class="bdg bg-td">${esc(p.tipologia)}</span>`:''}</div>${isApp&&p.data_appuntamento?`<button onclick="jumpToPlan('${p.data_appuntamento}')" class="btn bo sm" style="padding:3px 8px">Apri Giorno</button>`:''}</div><div style="color:#334155;margin-top:4px">${esc(p.descrizione_lavoro||'')}</div></div>`;
+    const head=isApp?`<b>${fmtD(p.data_appuntamento)}</b> alle <b>${(p.ora_appuntamento||'').slice(0,5)}</b> • Tecnico: <b>${tec}</b>`:`<span class="bdg" style="background:${bCol[sez]||'#64748b'};color:#fff">${bLbl[sez]||sez}</span> <span style="color:var(--m)">(in attesa di data)</span>`;
+    const btn=isApp&&p.data_appuntamento?`<button onclick="jumpToPlan('${p.data_appuntamento}','tutti')" class="btn bo sm" style="padding:3px 8px">Apri Giorno</button>`:`<button onclick="jumpToPlan(null,'${sez}')" class="btn bo sm" style="padding:3px 8px">Apri Sezione</button>`;
+    return`<div style="background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px"><div class="fb"><div>${head} ${p.tipologia?`<span class="bdg bg-td">${esc(p.tipologia)}</span>`:''}</div>${btn}</div><div style="color:#334155;margin-top:4px">${esc(p.descrizione_lavoro||'')}</div></div>`;
   }).join('')+'</div>';
 }
 function jumpToPlan(d){document.getElementById('planning-date-filter').value=d;setTechFilter('tutti');switchTab('planning');}
