@@ -5,63 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Gestionale Tekno Servizi</title>
 <style>
-:root{--p:#1d4ed8;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--ok:#059669;--err:#dc2626}
+:root{--p:#0A2266;--p2:#061645;--s:#009B4D;--ok:#009B4D;--err:#dc2626;--bg:#f1f5f9;--c:#ffffff;--t:#0f172a;--m:#64748b;--b:#cbd5e1;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--t);padding-bottom:80px}
+body{background:var(--bg);color:var(--t);padding-bottom:80px;position:relative;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 200 200'%3E%3Cpath d='M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z' fill='%230A2266'/%3E%3Cpath d='M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z' fill='%23009B4D'/%3E%3C/svg%3E") center/340px no-repeat}
 .hidden{display:none!important}
-.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.box{background:var(--c);padding:28px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.08);width:100%;max-width:400px;border:1px solid var(--b)}
-.logo{width:54px;height:54px;background:var(--p);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin:0 auto 12px}
-.fld{margin-bottom:10px}
-.fld label{display:block;font-size:11px;font-weight:600;color:#334155;margin-bottom:3px}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;z-index:1}
+.box{background:var(--c);padding:28px;border-radius:16px;box-shadow:0 10px 25px rgba(10,34,102,.12);width:100%;max-width:400px;border:1px solid #e2e8f0;border-top:4px solid var(--s)}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:11px;font-weight:700;color:var(--m);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(10,34,102,.12)}
 input[readonly]{background:#f1f5f9;font-weight:700;color:#0f172a}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.sec-box{background:#f8fafc;border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:10px}
-.sec-tit{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--p);margin-bottom:8px;letter-spacing:.4px}
-.chk-row{display:flex;align-items:center;gap:8px;background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer}
-.chk-row input{width:18px;height:18px;accent-color:var(--ok)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none}
-.bp{background:var(--p);color:#fff}.bs{background:var(--ok);color:#fff}.bl{background:#e2e8f0;color:#1e293b}.bo{background:#fff;color:var(--p);border:1px solid #bfdbfe}.bf{width:100%;padding:12px;font-size:15px}.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-header{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
-.hi,.cnt{max-width:960px;margin:0 auto;padding:12px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+.sec-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px}
+.sec-tit{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--p);margin-bottom:8px;letter-spacing:.4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none;transition:.15s}
+.btn:hover{filter:brightness(1.06)}
+.bp{background:var(--p);color:#fff}.bs{background:var(--s);color:#fff}.bl{background:#e2e8f0;color:#1e293b}.bo{background:#fff;color:var(--p);border:1px solid var(--p)}.bf{width:100%;padding:12px;font-size:15px}.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+header{background:linear-gradient(135deg,var(--p) 0%,var(--p2) 100%);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(10,34,102,.22);border-bottom:3px solid var(--s)}
+.hi,.cnt{max-width:1020px;margin:0 auto;padding:10px 16px;position:relative;z-index:1}
+.brand-pill{background:#fff;padding:5px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:9px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .hi{display:flex;justify-content:space-between;align-items:center}
-.card{background:var(--c);border-radius:14px;padding:16px;border:1px solid var(--b);margin-bottom:12px}
+.card{background:rgba(255,255,255,.96);border-radius:14px;padding:16px;border:1px solid #e2e8f0;margin-bottom:12px;box-shadow:0 2px 8px rgba(10,34,102,.05)}
 .fb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .fg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pills{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--b);background:#fff;cursor:pointer;white-space:nowrap}
-.pill.active{background:var(--p);color:#fff}
-.item{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
-.plan{border-left:4px solid var(--p);cursor:default}.plan.done{border-left-color:var(--ok);opacity:.75}
-.bdg{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#dbeafe;color:#1e40af}
-.bg-g{background:#f1f5f9;color:#475569}.bg-ok{background:#d1fae5;color:#065f46}.bg-no{background:#fee2e2;color:#991b1b}.bg-td{background:#fef3c7;color:#92400e}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:10px 0;z-index:20}
+.pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--b);background:#fff;cursor:pointer;white-space:nowrap}
+.pill.active{background:var(--p);color:#fff;border-color:var(--p)}
+.item{background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--p);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+.item.plan{border-left:4px solid var(--s);cursor:default}.item.done{border-left-color:#94a3b8;opacity:.75}
+.bdg{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#e0e7ff;color:var(--p)}
+.bg-g{background:#dcfce7;color:#166534}.bg-ok{background:#dcfce7;color:#166534}.bg-no{background:#fee2e2;color:#991b1b}.bg-td{background:#fef3c7;color:#92400e}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #e2e8f0;display:flex;justify-content:space-around;padding:10px 0;z-index:20}
 .nb{background:none;border:none;color:var(--m);font-size:12px;font-weight:700;cursor:pointer;text-align:left}.nb.active{color:var(--p)}
-@media(min-width:768px){body{padding-left:220px;padding-bottom:20px}nav{top:60px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px 12px;border-top:none;border-right:1px solid var(--b)}.nb{padding:12px 14px;border-radius:10px;font-size:14px}.nb.active{background:#eff6ff}}
-.mbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
-.mb{background:#fff;border-radius:16px;width:100%;max-width:620px;padding:18px;max-height:92vh;overflow-y:auto}
+@media(min-width:768px){body{padding-left:220px;padding-bottom:20px}nav{top:64px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px 12px;border-top:none;border-right:1px solid #e2e8f0}.nb{padding:12px 14px;border-radius:10px;font-size:14px}.nb.active{background:#e0e7ff;color:var(--p)}}
+.mbg{position:fixed;inset:0;background:rgba(10,34,102,.55);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:620px;padding:18px;max-height:92vh;overflow-y:auto;border-top:4px solid var(--s);box-shadow:0 12px 30px rgba(10,34,102,.25)}
 .err{background:#fee2e2;color:var(--err);padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px}
-.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--b);font-size:12px;margin-top:10px}
-.r-row{display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;margin-top:10px}
+.r-row{display:grid;grid-template-columns:1fr 70px 90px 75px 32px;gap:6px;margin-bottom:6px;align-items:center}
 </style>
 </head>
 <body>
 <div id="login-screen" class="wrap"><div class="box">
-<div class="logo">TS</div>
-<h1 style="text-align:center;font-size:22px">Tekno Servizi</h1>
-<p style="text-align:center;font-size:13px;color:var(--m);margin-bottom:20px">Accesso riservato al personale</p>
-<form id="login-form">
-<div class="fld"><label>Email Aziendale</label><input type="email" id="login-email" required placeholder="nome@teknoservizisrl.com" /></div>
-<div class="fld"><label>Password</label><input type="password" id="login-password" required placeholder="••••••••" /></div>
-<div id="login-error" class="err hidden"></div>
-<button type="submit" id="login-btn" class="btn bp bf">Accedi al Gestionale</button>
-<p style="text-align:center;font-size:11px;color:var(--ok);font-weight:600;margin-top:10px">Sistema pronto • Inserisci le credenziali</p>
-</form></div></div>
-
+<div id="login-screen" class="wrap"><div class="box">
+<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px">
+<svg width="46" height="46" viewBox="0 0 200 200" xmlns="http://w3.org"><path d="M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z" fill="#0A2266"/><path d="M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z" fill="#009B4D"/></svg>
+<div><div style="font-size:26px;font-weight:900;color:#0A2266;line-height:1;letter-spacing:-.5px">Tekno</div><div style="font-size:11px;font-weight:800;color:#009B4D;letter-spacing:3.2px;margin-top:2px">SERVIZI</div></div>
+</div>
+<p style="text-align:center;color:var(--m);font-size:13px;margin-bottom:18px">Accesso Gestionale Interno</p>
+<div id="login-err" class="err hidden"></div>
+<form id="login-form"><div class="fld"><label>Email</label><input type="email" id="login-email" required /></div><div class="fld"><label>Password</label><input type="password" id="login-password" required /></div><button type="submit" id="btn-login" class="btn bp bf">Accedi</button></form></div></div>
 <div id="app-screen" class="hidden">
-<header><div class="hi"><div><div style="font-weight:700;font-size:17px">Tekno Servizi</div><div id="user-badge" style="font-size:11px;opacity:.85;text-transform:capitalize"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(0,0,0,.2);color:#fff">Esci</button></div></header>
+<header><div class="hi"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="brand-pill"><svg width="28" height="28" viewBox="0 0 200 200" xmlns="http://w3.org"><path d="M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z" fill="#0A2266"/><path d="M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z" fill="#009B4D"/></svg><div><div style="font-size:17px;font-weight:900;color:#0A2266;line-height:1">Tekno</div><div style="font-size:8.5px;font-weight:800;color:#009B4D;letter-spacing:2.4px">SERVIZI</div></div></div><div id="user-badge" style="font-size:12px;opacity:.95;text-transform:capitalize;font-weight:600"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">Esci</button></div></header>
 <main class="cnt">
 <section id="tab-planning">
 <div class="card fb"><div><h2 style="font-size:17px">Appuntamenti & Lavori</h2><p style="font-size:12px;color:var(--m)">Agenda tecnici, lavori in coda e materiali</p></div><div class="fg"><input type="date" id="planning-date-filter" onchange="loadPlanning()" style="width:auto" /><button onclick="openPlanningModal()" class="btn bp">+ Nuovo</button></div></div>
