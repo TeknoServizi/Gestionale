@@ -123,8 +123,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <div class="sec-box" style="margin-bottom:10px"><div class="sec-tit">Ricambio / Articolo da sostituire (Facoltativo — Scarico automatico al completamento)</div><div style="display:grid;grid-template-columns:3fr 80px;gap:8px"><div class="fld" style="margin:0"><label>Cerca Articolo Magazzino</label><input list="mag-sel-list" id="p-mag" placeholder="Digita codice 5 cifre o nome ricambio..." /><datalist id="mag-sel-list"></datalist></div><div class="fld" style="margin:0"><label>Q.tà</label><input type="number" id="p-mag-qty" min="1" value="1" /></div></div></div>
 <div class="fld"><label>Descrizione Lavoro / Materiali / Note *</label><textarea id="p-desc" required rows="3"></textarea></div>
 <div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('planning-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva</button></div></form></div></div>
-<div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Rigo Intervento / Pratica</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><div class="g2"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Operatore / Tecnico</label><input list="op-list" id="i-tecnico" required placeholder="Scegli o scrivi Nome Cognome..." /><datalist id="op-list"><option value="Alessandra Foti"><option value="Alessandra Sineri"><option value="Alessandro Restivo"><option value="Claudio Natale"><option value="Daniela Cobisi"><option value="Edoardo Calabrese"><option value="Mauro Scrimenti"><option value="Vincenzo Natale"></datalist>
-</div></div><div class="fld"><label>Interventi Tecnici</label><select id="i-tipo-tec" onchange="pickTipo('tec')"></select></div><div id="i-uff-box" class="g2"><div class="fld"><label style="color:#15803d">EDISON (Ufficio)</label><select id="i-tipo-edi" onchange="pickTipo('edi')" style="background:#f0fdf4;border-color:#16a34a;color:#14532d;font-weight:600"></select></div><div class="fld"><label style="color:#c2410c">AMG (Ufficio)</label><select id="i-tipo-amg" onchange="pickTipo('amg')" style="background:#fff7ed;border-color:#ea580c;color:#7c2d12;font-weight:600"></select></div></div><div class="fld"><label>Descrizione / Note *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
+<div id="intervento-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="im-title">Nuovo Rigo Intervento / Pratica</h3><button onclick="closeModal('intervento-modal')" class="btn bl sm">&times;</button></div><form id="intervento-form"><input type="hidden" id="i-id" /><div class="g2"><div class="fld"><label>Data *</label><input type="date" id="i-data" required /></div><div class="fld"><label>Operatore / Tecnico</label><input list="op-list" id="i-tecnico" required placeholder="Scegli o scrivi Nome Cognome..." /><datalist id="op-list"><option value="Alessandra Foti"><option value="Alessandra Sineri"><option value="Alessandro Restivo"><option value="Claudio Natale"><option value="Daniela Cobisi"><option value="Edoardo Calabrese"><option value="Mauro Scrimenti"><option value="Vincenzo Natale"></datalist></div></div><div class="fld"><label>Interventi Tecnici</label><select id="i-tipo-tec" onchange="pickTipo('tec')"></select></div><div id="i-uff-box" class="g2"><div class="fld"><label style="color:#15803d">EDISON (Ufficio)</label><select id="i-tipo-edi" onchange="pickTipo('edi')" style="background:#f0fdf4;border-color:#16a34a;color:#14532d;font-weight:600"></select></div><div class="fld"><label style="color:#c2410c">AMG (Ufficio)</label><select id="i-tipo-amg" onchange="pickTipo('amg')" style="background:#fff7ed;border-color:#ea580c;color:#7c2d12;font-weight:600"></select></div></div><div class="fld"><label>Descrizione / Note *</label><textarea id="i-desc" required rows="3"></textarea></div><div class="fld"><label>Allegato (PDF/Foto — lascia vuoto per mantenere quello attuale)</label><input type="file" id="i-file" accept=".pdf,image/*" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('intervento-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-si" class="btn bp">Salva</button></div></form></div></div>
 <div id="mag-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="mm-title">Scheda Articolo Magazzino</h3><button onclick="closeModal('mag-modal')" class="btn bl sm">&times;</button></div><form id="mag-form"><input type="hidden" id="m-id" />
 <div class="g2"><div class="fld"><label>Codice Interno (5 cifre) *</label><input id="m-cod" maxlength="5" pattern="[0-9]{5}" required placeholder="00000" /></div><div class="fld"><label>Giacenza Attuale (Pz) *</label><input type="number" id="m-giac" required value="0" style="font-weight:700;font-size:15px" /></div></div>
 <div class="fld"><label>Nome Prodotto / Articolo *</label><input id="m-nome" required placeholder="Es. Caldaia Baxi Duo-tec Compact 24 kW" /></div>
@@ -261,7 +260,7 @@ async function loadInterventi(id){
     const bStyle=isAmg?'background:#ea580c;color:#fff':(isEdi?'background:#16a34a;color:#fff':'');
     const bCls=(isAmg||isEdi)?'bdg':'bdg bg-td';
     const opName=opMap[i.tecnico_email]||i.tecnico_email||'-';
-    return`<div style="border:1px solid var(--b);border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px"><div class="fb" style="font-size:12px;margin-bottom:4px"><div class="fg"><b style="color:var(--p)">${fmtD(i.data_intervento)}</b>${tp?`<span class="${bCls}" style="${bStyle}">${esc(tp)}</span>`:''}</div><div class="fg"><span>Operatore: <b>${esc(opName)}</b></span>${!isTec?`<button onclick="deleteIntervento('${i.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button>`:''}</div></div><p style="font-size:13px;margin-bottom:6px">${esc(i.descrizione)}</p>${i.allegato_url?`<button onclick="downloadAllegato('${i.allegato_url}')" class="btn bo sm">Apri Allegato (${esc(i.allegato_nome||'File')})</button>`:''}</div>`;
+    return`<div style="border:1px solid var(--b);border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px"><div class="fb" style="font-size:12px;margin-bottom:4px"><div class="fg"><b style="color:var(--p)">${fmtD(i.data_intervento)}</b>${tp?`<span class="${bCls}" style="${bStyle}">${esc(tp)}</span>`:''}</div><div class="fg"><span>Operatore: <b>${esc(opName)}</b></span>${!isTec?`<button onclick='openInterventoModal(${JSON.stringify(i).replaceAll("'","&apos;")})' class="btn bo sm" style="padding:3px 8px">Modifica</button><button onclick="deleteIntervento('${i.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button>`:''}</div></div><p style="font-size:13px;margin-bottom:6px">${esc(i.descrizione)}</p>${i.allegato_url?`<button onclick="downloadAllegato('${i.allegato_url}')" class="btn bo sm">Apri Allegato (${esc(i.allegato_nome||'File')})</button>`:''}</div>`;
   }).join('');
 }
 async function deleteIntervento(id){if(!confirm('Vuoi eliminare definitivamente questo rigo dallo storico del cliente?'))return;await sbFetch('/rest/v1/interventi?id=eq.'+id,{method:'DELETE'});await loadInterventi(selectedClient.id);}
@@ -278,23 +277,36 @@ function pickTipo(w){
   if(w!=='edi')document.getElementById('i-tipo-edi').value='';
   if(w!=='amg')document.getElementById('i-tipo-amg').value='';
 }
-function openInterventoModal(){
+function openInterventoModal(i=null){
   if(currentProfile&&currentProfile.ruolo==='tecnico')return;
+  const opMap={'alessandrorestivo@teknoservizisrl.com':'Alessandro Restivo','mauroscrimenti@teknoservizisrl.com':'Mauro Scrimenti'};
   document.getElementById('intervento-form').reset();
-  document.getElementById('i-data').value=todayStr;
+  document.getElementById('im-title').textContent=i?'Modifica Rigo / Sostituisci Allegato':'Nuovo Rigo Intervento / Pratica';
+  document.getElementById('i-id').value=i?i.id:'';
+  document.getElementById('i-data').value=i?i.data_intervento:todayStr;
+  document.getElementById('i-tecnico').value=i?(opMap[i.tecnico_email]||i.tecnico_email||''):'';
+  document.getElementById('i-desc').value=i?(i.descrizione||''):'';
   document.getElementById('i-uff-box').classList.remove('hidden');
   document.getElementById('i-tipo-tec').innerHTML='<option value="">-- Seleziona Intervento Tecnico --</option>'+TIPI_TEC.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   document.getElementById('i-tipo-edi').innerHTML='<option value="">-- Seleziona Pratica EDISON --</option>'+TIPI_EDI.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   document.getElementById('i-tipo-amg').innerHTML='<option value="">-- Seleziona Pratica AMG --</option>'+TIPI_AMG.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  document.getElementById('intervento-modal').classList.remove('hidden');}
+  if(i&&i.tipologia){
+    if(i.tipologia.startsWith('EDISON '))document.getElementById('i-tipo-edi').value=i.tipologia;
+    else if(i.tipologia.startsWith('AMG '))document.getElementById('i-tipo-amg').value=i.tipologia;
+    else document.getElementById('i-tipo-tec').value=i.tipologia;
+  }
+  document.getElementById('intervento-modal').classList.remove('hidden');
+}
 document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
-  e.preventDefault();
+  e.preventDefault();const id=document.getElementById('i-id').value;
   const tp=document.getElementById('i-tipo-tec').value||document.getElementById('i-tipo-edi').value||document.getElementById('i-tipo-amg').value;
   if(!tp)return alert('Seleziona una voce da una delle tendine!');
-  const b=document.getElementById('btn-si');b.disabled=true;b.textContent='Compressione e invio...';
-  let url=null,nome=null;const fi=document.getElementById('i-file');
-  if(fi.files&&fi.files.length>0){const orig=fi.files.item(0),f=await compressImg(orig),sn=`${selectedClient.id}/${Date.now()}_${f.name.replaceAll(' ','_')}`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${sn}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':f.type||'application/octet-stream'},body:f});if(r.ok){url=sn;nome=f.name;}}
-  await sbFetch('/rest/v1/interventi',{method:'POST',body:JSON.stringify({cliente_id:selectedClient.id,data_intervento:document.getElementById('i-data').value,tecnico_email:document.getElementById('i-tecnico').value,tipologia:tp,descrizione:document.getElementById('i-desc').value.trim(),allegato_url:url,allegato_nome:nome})});
+  const b=document.getElementById('btn-si');b.disabled=true;b.textContent='Salvataggio...';
+  const body={cliente_id:selectedClient.id,data_intervento:document.getElementById('i-data').value,tecnico_email:document.getElementById('i-tecnico').value.trim(),tipologia:tp,descrizione:document.getElementById('i-desc').value.trim()};
+  const fi=document.getElementById('i-file');
+  if(fi.files&&fi.files.length>0){const orig=fi.files.item(0),f=await compressImg(orig),sn=`${selectedClient.id}/${Date.now()}_${f.name.replaceAll(' ','_')}`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${sn}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':f.type||'application/octet-stream'},body:f});if(r.ok){body.allegato_url=sn;body.allegato_nome=f.name;}}
+  if(id)await sbFetch('/rest/v1/interventi?id=eq.'+id,{method:'PATCH',body:JSON.stringify(body)});
+  else await sbFetch('/rest/v1/interventi',{method:'POST',body:JSON.stringify(body)});
   b.disabled=false;b.textContent='Salva';closeModal('intervento-modal');await loadInterventi(selectedClient.id);
 });
 async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sign/allegati-interventi/'+p,{method:'POST',body:JSON.stringify({expiresIn:300})});if(d&&d.signedURL)window.open(SUPABASE_URL+'/storage/v1'+d.signedURL,'_blank');}
