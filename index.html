@@ -701,7 +701,7 @@ document.getElementById('conto-form').addEventListener('submit',async(e)=>{
 });
 function exportPartitaDoppiaCSV(){
   const rows=[['Data','Causale','Documento','Cliente/Fornitore','Descrizione','Codice Conto','Conto','Dare','Avere']];
-  allPartitaDoppia.forEach(p=>{const cl=allClients.find(x=>x.id===p.cliente_id),clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';(p.righe||]).forEach(r=>rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]));});
+  allPartitaDoppia.forEach(p=>{const cl=allClients.find(x=>x.id===p.cliente_id),clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';(p.righe||[]).forEach(r=>rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]));});
   const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`PartitaDoppia_TeknoServizi_${todayStr}.csv`;a.click();
 }
