@@ -91,8 +91,16 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 <div class="pills"><button onclick="setDocFilter('tutti')" id="fd-tutti" class="pill active">Tutti</button><button onclick="setDocFilter('TD01')" id="fd-TD01" class="pill">Fatture</button><button onclick="setDocFilter('TD04')" id="fd-TD04" class="pill">Note Credito</button><button onclick="setDocFilter('DDT')" id="fd-DDT" class="pill">DDT</button><button onclick="setDocFilter('PREVENTIVO')" id="fd-PREVENTIVO" class="pill">Preventivi</button></div>
 <div id="docs-list"></div>
 </section>
+  <section id="tab-contab" class="hidden">
+<div class="fb" style="margin-bottom:12px"><h2>Partita Doppia</h2><div class="fg"><button onclick="exportPartitaDoppiaCSV()" class="btn bo sm">Esporta CSV</button><button onclick="openPdModal()" class="btn bp sm">+ Nuova Registrazione</button></div></div>
+<div class="pills"><button class="pill active" id="cp-movimenti" onclick="setContabView('movimenti')">Movimenti Contabili</button><button class="pill" id="cp-mastrini" onclick="setContabView('mastrini')">Schede Mastrino</button><button class="pill" id="cp-conti" onclick="setContabView('conti')">Piano dei Conti</button><button class="pill" id="cp-causali" onclick="setContabView('causali')">Causali</button></div>
+<div id="contab-movimenti"><div class="card"><div class="g3"><div class="fld"><label>Dal</label><input type="date" id="pd-dal" onchange="renderPartitaDoppia()" /></div><div class="fld"><label>Al</label><input type="date" id="pd-al" onchange="renderPartitaDoppia()" /></div><div class="fld"><label>Cerca (Causale, Doc, Descrizione, Cliente/Fornitore)</label><input id="pd-search" oninput="renderPartitaDoppia()" placeholder="Filtra registrazioni..." /></div></div></div><div id="pd-list"></div></div>
+<div id="contab-mastrini" class="hidden"><div class="card"><div class="g2"><div class="fld"><label>Filtra per Conto (es. 0101001, Unicredit, Clienti...)</label><input list="pd-conti-list" id="mast-conto" oninput="renderMastrini()" placeholder="Tutti i conti movimentati..." /></div><div class="fld"><label>Filtra per Cliente / Fornitore</label><input id="mast-anag" oninput="renderMastrini()" placeholder="Scrivi nome cliente/fornitore..." /></div></div></div><div id="mast-list"></div></div>
+<div id="contab-conti" class="hidden"><div class="card"><form id="conto-form" class="g3"><div class="fld"><label>Codice *</label><input id="c-cod" required placeholder="Es. 0501008" /></div><div class="fld"><label>Descrizione *</label><input id="c-desc" required placeholder="Nome conto..." /></div><div class="fld"><label>Sezione / Sottoconto</label><div class="fg"><select id="c-sez" style="width:auto"><option value="P">P (Patrimoniale)</option><option value="E">E (Economico)</option><option value="O">O (Ordine)</option></select><select id="c-sotto" style="width:auto"><option value="">Nessun sottoconto</option><option value="C">C (Clienti)</option><option value="F">F (Fornitori)</option></select><button type="submit" class="btn bp sm">+ Aggiungi</button></div></div></form></div><div id="conti-table"></div></div>
+<div id="contab-causali" class="hidden"><div id="causali-table"></div></div>
+</section>
 </main>
-<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Appuntamenti</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Fornitori</button><button onclick="switchTab('magazzino')" id="nav-magazzino" class="nb">Magazzino</button><button onclick="switchTab('documenti')" id="nav-documenti" class="nb">Documenti & XML</button></nav></div>
+<nav><button onclick="switchTab('planning')" id="nav-planning" class="nb active">Appuntamenti</button><button onclick="switchTab('clienti')" id="nav-clienti" class="nb">Clienti & Fornitori</button><button onclick="switchTab('magazzino')" id="nav-magazzino" class="nb">Magazzino</button><button onclick="switchTab('documenti')" id="nav-documenti" class="nb">Documenti & XML</button><button class="nb hidden" id="nav-contab" onclick="switchTab('contab')">Partita Doppia</button></nav></div>
 <div id="client-modal" class="mbg hidden"><div class="mb"><div class="fb" style="margin-bottom:12px"><h3 id="cm-title">Nuova Scheda Anagrafica</h3><button onclick="closeModal('client-modal')" class="btn bl sm">&times;</button></div><form id="client-form"><input type="hidden" id="c-id" />
 <div class="g2"><label class="chk-row"><input type="checkbox" id="c-attivo" /><span><b>Cliente Attivo</b> — Manutenzione attiva</span></label><label class="chk-row" style="background:#eff6ff;border-color:#bfdbfe"><input type="checkbox" id="c-fornitore" /><span><b>È un Fornitore</b> — Visibile in Magazzino</span></label></div>
 <div class="g2"><div class="fld"><label>Ragione Sociale (Azienda)</label><input id="c-ragione" /></div><div class="fld"><label>Nome e Cognome (Privato/Ref.)</label><input id="c-nome" /></div></div>
@@ -132,6 +140,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 <div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('mag-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Articolo</button></div></form></div></div>
 
 <div id="doc-modal" class="mbg hidden"><div class="mb" style="max-width:880px"><div class="fb" style="margin-bottom:12px"><h3>Nuovo Documento / XML Aruba</h3><button onclick="closeModal('doc-modal')" class="btn bl sm">&times;</button></div><form id="doc-form"><div class="g2"><div class="fld"><label>Tipo Documento *</label><select id="d-tipo" onchange="suggestDocNum()"><option value="TD01">Fattura (TD01 - XML)</option><option value="TD04">Nota di Credito (TD04 - XML)</option><option value="DDT">DDT (Documento Trasporto)</option><option value="PREVENTIVO">Preventivo</option></select></div><div class="fld"><label>Numero Documento *</label><input id="d-num" required /></div></div><div class="g2"><div class="fld"><label>Data Documento *</label><input type="date" id="d-data" required /></div><div class="fld"><label>Pagamento (FatturaPA)</label><select id="d-pag"><option value="MP05">MP05 - Bonifico (IBAN Tekno Servizi)</option><option value="MP01">MP01 - Contanti</option><option value="MP08">MP08 - Carta di Pagamento / POS</option><option value="MP12">MP12 - RIBA</option></select></div></div><div class="fld"><label>Cliente *</label><div style="display:flex;gap:6px"><input type="text" id="d-client-search" placeholder="Scrivi nome, via, cod. Edison/AMG, POD, PDR e premi Invio..." onkeydown="if(event.key==='Enter'){event.preventDefault();openAnagSearch('doc');}" /><button type="button" onclick="openAnagSearch('doc')" class="btn bp sm">Cerca</button></div><input type="hidden" id="d-client" /><div id="d-client-selected" style="font-size:12px;font-weight:700;color:var(--s);margin-top:4px"></div><div id="d-client-results" class="hidden" style="max-height:210px;overflow:auto;border:1px solid var(--b);border-radius:8px;margin-top:6px;background:#fff"></div></div><div class="sec-box"><div class="fb" style="margin-bottom:6px"><span class="sec-tit" style="margin:0">Voci / Articoli</span><button type="button" onclick="addDocRow()" class="btn bo sm">+ Aggiungi Voce</button></div><div style="font-size:10px;color:var(--m);display:grid;grid-template-columns:3fr 70px 90px 75px 32px;gap:6px;margin-bottom:4px"><span>Descrizione</span><span>Q.tà</span><span>Prezzo €</span><span>IVA %</span><span></span></div><div id="doc-rows"></div><div style="text-align:right;font-size:12px;margin-top:8px;border-top:1px solid var(--b);padding-top:6px">Imponibile: <b id="d-imp">0.00</b> € • IVA: <b id="d-iva">0.00</b> € • Totale: <b id="d-tot" style="color:var(--p);font-size:14px">0.00</b> €</div></div><div class="fld"><label>Causale / Note Documento</label><input id="d-note" placeholder="Es. Manutenzione ordinaria caldaia e prova fumi" /></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('doc-modal')" class="btn bl">Annulla</button><button type="submit" class="btn bp">Salva Documento</button></div></form></div></div>
+  <datalist id="pd-conti-list"></datalist>
+<div id="pd-modal" class="mbg hidden"><div class="mb" style="max-width:880px"><div class="fb" style="margin-bottom:12px"><h3>Nuova Registrazione Partita Doppia</h3><button onclick="closeModal('pd-modal')" class="btn bl sm">&times;</button></div><form id="pd-form"><div class="g3"><div class="fld"><label>Data Registrazione *</label><input type="date" id="pd-data" required /></div><div class="fld"><label>Causale *</label><select id="pd-causale" required onchange="onCausaleChange()"></select></div><div class="fld"><label>N. Documento / Rif.</label><input id="pd-num" placeholder="Es. Fatt. 12/2026" /></div></div><div class="g2"><div class="fld"><label>Descrizione Movimento *</label><input id="pd-desc" required placeholder="Es. Fattura manutenzione / Bonifico fornitore" /></div><div class="fld"><label>Sottoconto Cliente / Fornitore</label><div style="display:flex;gap:6px"><input type="text" id="pd-client-search" placeholder="Cerca anagrafica e premi Invio..." onkeydown="if(event.key==='Enter'){event.preventDefault();openPdAnagSearch();}" /><button type="button" onclick="openPdAnagSearch()" class="btn bo sm">Cerca</button></div><input type="hidden" id="pd-client" /><div id="pd-client-selected" style="font-size:11px;font-weight:700;color:var(--s);margin-top:3px"></div></div></div><div id="pd-client-results" class="hidden" style="max-height:170px;overflow:auto;border:1px solid var(--b);border-radius:8px;margin-bottom:8px;background:#fff"></div><div class="sec-box"><div class="fb" style="margin-bottom:6px"><span class="sec-tit" style="margin:0">Righe Dare / Avere (Totale Dare = Totale Avere)</span><button type="button" onclick="addPdRow()" class="btn bo sm">+ Aggiungi Riga</button></div><div style="font-size:10px;color:var(--m);display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:4px"><span>Conto (Codice o Descrizione)</span><span>Dare €</span><span>Avere €</span><span>Note Riga</span><span></span></div><div id="pd-rows"></div><div style="display:flex;justify-content:flex-end;gap:16px;font-size:13px;margin-top:8px;border-top:1px solid var(--b);padding-top:6px"><span>Totale Dare: <b id="pd-tot-d" style="color:var(--p)">0.00</b> €</span><span>Totale Avere: <b id="pd-tot-a" style="color:var(--p)">0.00</b> €</span><span>Sbilancio: <b id="pd-sbil" style="color:#dc2626">0.00</b> €</span></div></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="closeModal('pd-modal')" class="btn bl">Annulla</button><button type="submit" id="btn-spd" class="btn bp">Salva Registrazione</button></div></form></div></div>
 <script>
 const SUPABASE_URL='https:'+'//ahkokctgjnlibbelridq.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
@@ -168,18 +178,19 @@ async function initApp(u){
   currentProfile=(Array.isArray(pr)&&pr.at(0))||{email:u.email,ruolo:'negozio',nome_visualizzato:u.email.split('@').at(0)};
   document.getElementById('user-badge').textContent=currentProfile.nome_visualizzato+' • '+currentProfile.ruolo;
   document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-screen').classList.remove('hidden');
-  if(currentProfile.ruolo==='amministrazione')document.getElementById('btn-export-csv').classList.remove('hidden');
+    if(currentProfile.ruolo==='amministrazione'){document.getElementById('btn-export-csv').classList.remove('hidden');document.getElementById('nav-contab').classList.remove('hidden');loadContabilita();}
   if(currentProfile.ruolo==='tecnico'){document.querySelector('#tab-clienti .btn.bp').classList.add('hidden');document.querySelector('#tab-client-detail .btn.bp').classList.add('hidden');}
   if(currentProfile.ruolo==='tecnico')setTechFilter(currentUser.email);
   await loadClients();await loadPlanning();await loadDocs();await loadMag();
 }
 function switchTab(t){
-  new Array('planning','clienti','client-detail','magazzino','documenti').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+  new Array('planning','clienti','client-detail','magazzino','documenti','contab').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
   document.getElementById('tab-'+t).classList.remove('hidden');
   document.getElementById('nav-planning').classList.toggle('active',t==='planning');
   document.getElementById('nav-clienti').classList.toggle('active',t==='clienti'||t==='client-detail');
   document.getElementById('nav-magazzino').classList.toggle('active',t==='magazzino');
   document.getElementById('nav-documenti').classList.toggle('active',t==='documenti');
+  document.getElementById('nav-contab').classList.toggle('active',t==='contab');
 }
 function setAnagFilter(f){currentAnagFilter=f;document.querySelectorAll('#tab-clienti .pill').forEach(x=>x.classList.remove('active'));document.getElementById('fa-'+f).classList.add('active');renderClients();}
 async function loadClients(){
@@ -552,6 +563,147 @@ function printDoc(id){
   w.document.write(`<html><head><title>${lb[d.tipo]||d.tipo} ${d.numero}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;font-size:12px;text-align:left}th{background:#f1f5f9}.tot{text-align:right;margin-top:16px;font-size:14px}</style></head><body><div style="margin-bottom:8px"><img src="${location.origin}${location.pathname.replace(/\/[^/]*$/,'/')}logo.png" alt="Tekno Servizi SRL" style="height:56px;width:auto;object-fit:contain" /></div>
 <p style="font-size:12px">Piazza San Francesco d'Assisi, 2 - 90018 Termini Imerese (PA) • P.IVA 07317610827<br>IBAN: IT66W0200843641000107333845</p><hr><h3>${lb[d.tipo]||d.tipo} N. ${esc(d.numero)} del ${fmtD(d.data_documento)}</h3><p style="font-size:13px"><b>Cliente:</b> ${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))}<br><b>Indirizzo:</b> ${esc([c.indirizzo,c.cap,c.citta,c.provincia].filter(Boolean).join(' '))}<br><b>P.IVA/CF:</b> ${esc(c.partita_iva||c.codice_fiscale||'-')}</p><table><thead><tr><th>Descrizione</th><th>Q.tà</th><th>Prezzo</th><th>IVA</th><th>Totale</th></tr></thead><tbody>${righe.map(r=>`<tr><td>${esc(r.desc)}</td><td>${r.qty}</td><td>${Number(r.pr).toFixed(2)} €</td><td>${r.iva}%</td><td>${(r.qty*r.pr).toFixed(2)} €</td></tr>`).join('')}</tbody></table><div class="tot">Imponibile: <b>${Number(d.imponibile).toFixed(2)} €</b><br>IVA: <b>${Number(d.iva).toFixed(2)} €</b><br><span style="font-size:17px">Totale Documento: <b>${Number(d.totale).toFixed(2)} €</b></span></div>${d.note?`<p style="font-size:12px;margin-top:14px"><b>Note:</b> ${esc(d.note)}</p>`:''}<script>window.print()<\/script></body></html>`);
   w.document.close();
+}
+let allConti=[],allCausali=[],allPartitaDoppia=[];
+async function loadContabilita(){
+  [allConti,allCausali,allPartitaDoppia]=await Promise.all([
+    sbFetch('/rest/v1/piano_conti?select=*&order=codice.asc'),
+    sbFetch('/rest/v1/causali_contabili?select=*&order=codice.asc'),
+    sbFetch('/rest/v1/prima_nota?select=*&order=data_reg.desc,created_at.desc')
+  ]);
+  allConti=allConti||[];allCausali=allCausali||[];allPartitaDoppia=allPartitaDoppia||[];
+  document.getElementById('pd-conti-list').innerHTML=allConti.map(c=>`<option value="${esc(c.codice+' - '+c.descrizione)}">`).join('');
+  renderPartitaDoppia();renderMastrini();renderContiTable();renderCausaliTable();
+}
+function setContabView(v){
+  ['movimenti','mastrini','conti','causali'].forEach(k=>{
+    document.getElementById('contab-'+k).classList.toggle('hidden',k!==v);
+    document.getElementById('cp-'+k).classList.toggle('active',k===v);
+  });
+}
+function openPdAnagSearch(){
+  const raw=document.getElementById('pd-client-search').value.trim();
+  const box=document.getElementById('pd-client-results');
+  if(!raw){box.classList.add('hidden');return;}
+  box.classList.remove('hidden');
+  box.innerHTML=renderAnagTable(allClients.filter(c=>matchAnag(c,raw)),'pickPdClient');
+}
+function pickPdClient(id){
+  const c=allClients.find(x=>x.id===id);if(!c)return;
+  const nom=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');
+  document.getElementById('pd-client').value=c.id;
+  document.getElementById('pd-client-search').value=nom;
+  document.getElementById('pd-client-selected').textContent='Collegato: '+nom;
+  document.getElementById('pd-client-results').classList.add('hidden');
+  function openPdModal(){
+  document.getElementById('pd-form').reset();
+  document.getElementById('pd-data').value=todayStr;
+  document.getElementById('pd-client').value='';document.getElementById('pd-client-selected').textContent='';document.getElementById('pd-client-results').classList.add('hidden');
+  document.getElementById('pd-causale').innerHTML='<option value="">-- Seleziona Causale --</option>'+allCausali.map(c=>`<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
+  document.getElementById('pd-rows').innerHTML='';
+  addPdRow();addPdRow();calcPdTot();
+  document.getElementById('pd-modal').classList.remove('hidden');
+}
+function onCausaleChange(){
+  const cod=parseInt(document.getElementById('pd-causale').value,10);
+  const ca=allCausali.find(x=>x.codice===cod);
+  if(ca&&!document.getElementById('pd-desc').value)document.getElementById('pd-desc').value=ca.descrizione;
+  const rows=document.getElementById('pd-rows');
+  if(cod===20){rows.innerHTML='';addPdRow('0104001 - Clienti');addPdRow('0501002 - Manutenzione');addPdRow('0207004 - IVA c/vendite');}
+  else if(cod===10){rows.innerHTML='';addPdRow('0301001 - Ricambi e Raccorderia');addPdRow('0116002 - IVA c/acquisti');addPdRow('0201001 - Fornitori');}
+  else if(cod===63){rows.innerHTML='';addPdRow('0102001 - Banca Unicredit');addPdRow('0104001 - Clienti');}
+  else if(cod===53){rows.innerHTML='';addPdRow('0201001 - Fornitori');addPdRow('0102001 - Banca Unicredit');}
+  calcPdTot();
+}
+function addPdRow(defConto=''){
+  const d=document.createElement('div');
+  d.className='pd-r';d.style.cssText='display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
+  d.innerHTML=`<input list="pd-conti-list" class="pd-c" value="${esc(defConto)}" placeholder="Codice o nome conto..." required /><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
+  document.getElementById('pd-rows').appendChild(d);
+}
+function calcPdTot(){
+  let td=0,ta=0;
+  document.querySelectorAll('#pd-rows .pd-r').forEach(r=>{td+=parseFloat(r.querySelector('.pd-d').value)||0;ta+=parseFloat(r.querySelector('.pd-a').value)||0;});
+  const sb=Math.abs(td-ta);
+  document.getElementById('pd-tot-d').textContent=td.toFixed(2);
+  document.getElementById('pd-tot-a').textContent=ta.toFixed(2);
+  const el=document.getElementById('pd-sbil');el.textContent=sb.toFixed(2);el.style.color=sb<0.005&&td>0?'#166534':'#dc2626';
+}
+document.getElementById('pd-form').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const righe=[];let td=0,ta=0;
+  document.querySelectorAll('#pd-rows .pd-r').forEach(r=>{
+    const rawC=r.querySelector('.pd-c').value.trim();
+    const cod=rawC.split(' - ')[0].trim();
+    const cObj=allConti.find(x=>x.codice===cod)||allConti.find(x=>(x.codice+' - '+x.descrizione).toLowerCase()===rawC.toLowerCase());
+    const d=parseFloat(r.querySelector('.pd-d').value)||0,a=parseFloat(r.querySelector('.pd-a').value)||0;
+    if(d>0||a>0)righe.push({codice:cObj?cObj.codice:cod,descrizione:cObj?cObj.descrizione:rawC,dare:d,avere:a,note:r.querySelector('.pd-n').value.trim()});
+    td+=d;ta+=a;
+  });
+  if(righe.length<2)return alert('Inserisci almeno 2 righe movimentate (Dare e Avere)!');
+  if(Math.abs(td-ta)>=0.005)return alert('La scrittura non quadra! Totale Dare e Totale Avere devono essere uguali.');
+  const btn=document.getElementById('btn-spd');btn.disabled=true;btn.textContent='Salvataggio...';
+  const body={data_reg:document.getElementById('pd-data').value,causale_codice:parseInt(document.getElementById('pd-causale').value,10),numero_doc:document.getElementById('pd-num').value.trim(),cliente_id:document.getElementById('pd-client').value||null,descrizione:document.getElementById('pd-desc').value.trim(),righe,totale:Number(td.toFixed(2)),creato_da:currentUser.email};
+  await sbFetch('/rest/v1/prima_nota',{method:'POST',body:JSON.stringify(body)});
+  btn.disabled=false;btn.textContent='Salva Registrazione';closeModal('pd-modal');await loadContabilita();
+});
+async function deletePartitaDoppia(id){if(!confirm('Eliminare questa registrazione di Partita Doppia?'))return;await sbFetch('/rest/v1/prima_nota?id=eq.'+id,{method:'DELETE'});await loadContabilita();}
+function renderPartitaDoppia(){
+  const dal=document.getElementById('pd-dal').value,al=document.getElementById('pd-al').value,q=(document.getElementById('pd-search').value||'').toLowerCase().trim();
+  const list=allPartitaDoppia.filter(p=>{
+    if(dal&&p.data_reg<dal)return false;
+    if(al&&p.data_reg>al)return false;
+    if(!q)return true;
+    const cl=allClients.find(x=>x.id===p.cliente_id);
+    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' '):'';
+    return [p.descrizione,p.numero_doc,clN,String(p.causale_codice||''),JSON.stringify(p.righe||[])].some(v=>String(v).toLowerCase().includes(q));
+  });
+  document.getElementById('pd-list').innerHTML=list.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessuna registrazione trovata.</div>':list.map(p=>{
+    const ca=allCausali.find(x=>x.codice===p.causale_codice);
+    const cl=allClients.find(x=>x.id===p.cliente_id);
+    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
+    const rHtml=(p.righe||[]).map(r=>`<tr style="border-top:1px solid #f1f5f9"><td><b>${esc(r.codice)}</b> - ${esc(r.descrizione)} ${r.note?'<span style="color:var(--m)">('+esc(r.note)+')</span>':''}</td><td style="text-align:right;font-weight:600">${r.dare?Number(r.dare).toFixed(2)+' €':''}</td><td style="text-align:right;font-weight:600">${r.avere?Number(r.avere).toFixed(2)+' €':''}</td></tr>`).join('');
+    return`<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice||''} ${esc(ca?ca.descrizione:'')}</span>${p.numero_doc?`<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>`:''}${clN?`<span class="bdg bg-ok">${esc(clN)}</span>`:''}</div><div class="fg"><b>Totale: ${Number(p.totale||0).toFixed(2)} €</b><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
+  }).join('');
+}
+function renderMastrini(){
+  const fc=(document.getElementById('mast-conto').value||'').toLowerCase().trim();
+  const fa=(document.getElementById('mast-anag').value||'').toLowerCase().trim();
+  const map={};
+  allPartitaDoppia.forEach(p=>{
+    const cl=allClients.find(x=>x.id===p.cliente_id);
+    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
+    if(fa&&!clN.toLowerCase().includes(fa))return;
+    (p.righe||[]).forEach(r=>{
+      const key=r.codice+' - '+r.descrizione;
+      if(fc&&!key.toLowerCase().includes(fc))return;
+      if(!map[key])map[key]={dare:0,avere:0,mov:[]};
+      map[key].dare+=Number(r.dare)||0;map[key].avere+=Number(r.avere)||0;
+      map[key].mov.push({data:p.data_reg,doc:p.numero_doc,desc:p.descrizione,cl:clN,dare:Number(r.dare)||0,avere:Number(r.avere)||0});
+    });
+  });
+  const keys=Object.keys(map).sort();
+  document.getElementById('mast-list').innerHTML=keys.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun movimento per i filtri selezionati.</div>':keys.map(k=>{
+    const m=map[k],saldo=m.dare-m.avere,sLbl=saldo>=0?`Dare ${saldo.toFixed(2)} €`:`Avere ${Math.abs(saldo).toFixed(2)} €`;
+    return`<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo>=0?'bg-ok':'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>`+m.mov.map(x=>`<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc||'-')}</td><td>${esc(x.desc)} ${x.cl?'<b>('+esc(x.cl)+')</b>':''}</td><td style="text-align:right">${x.dare?x.dare.toFixed(2)+' €':''}</td><td style="text-align:right">${x.avere?x.avere.toFixed(2)+' €':''}</td></tr>`).join('')+'</tbody></table></div>';
+  }).join('');
+}
+function renderContiTable(){
+  document.getElementById('conti-table').innerHTML='<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th></tr></thead><tbody>'+allConti.map(c=>`<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto||'-')}</td></tr>`).join('')+'</tbody></table></div>';
+}
+function renderCausaliTable(){
+  document.getElementById('causali-table').innerHTML='<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>'+allCausali.map(c=>`<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro||'-')}</td></tr>`).join('')+'</tbody></table></div>';
+}
+document.getElementById('conto-form').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  await sbFetch('/rest/v1/piano_conti',{method:'POST',body:JSON.stringify({codice:document.getElementById('c-cod').value.trim(),descrizione:document.getElementById('c-desc').value.trim(),sezione:document.getElementById('c-sez').value,sottoconto:document.getElementById('c-sotto').value})});
+  document.getElementById('conto-form').reset();await loadContabilita();
+});
+function exportPartitaDoppiaCSV(){
+  const rows=[['Data','Causale','Documento','Cliente/Fornitore','Descrizione','Codice Conto','Conto','Dare','Avere']];
+  allPartitaDoppia.forEach(p=>{const cl=allClients.find(x=>x.id===p.cliente_id),clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';(p.righe||[]).forEach(r=>rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]));});
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`PartitaDoppia_TeknoServizi_${todayStr}.csv`;a.click();
 }
 </script>
 </body>
