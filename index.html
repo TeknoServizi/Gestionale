@@ -572,7 +572,7 @@ async function loadContabilita(){
     sbFetch('/rest/v1/prima_nota?select=*&order=data_reg.desc,created_at.desc')
   ]);
   allConti=allConti||[];allCausali=allCausali||[];allPartitaDoppia=allPartitaDoppia||[];
-  document.getElementById('pd-conti-list').innerHTML=allConti.map(c=>`<option value="${esc(c.codice+' - '+c.descrizione)}">`).join('');
+    document.getElementById('pd-conti-list').innerHTML=allConti.map(c=>`<option value="${esc(c.codice+' - '+c.descrizione)}">`).join('');
   renderPartitaDoppia();renderMastrini();renderContiTable();renderCausaliTable();
 }
 function setContabView(v){
