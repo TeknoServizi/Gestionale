@@ -8,7 +8,7 @@
 :root{--p:#0A2266;--p2:#061645;--s:#009B4D;--ok:#009B4D;--err:#dc2626;--bg:#f1f5f9;--c:#ffffff;--t:#0f172a;--m:#64748b;--b:#cbd5e1;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:var(--bg);color:var(--t);padding-bottom:80px;position:relative;min-height:100vh}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 200 200'%3E%3Cpath d='M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z' fill='%230A2266'/%3E%3Cpath d='M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z' fill='%23009B4D'/%3E%3C/svg%3E") center/340px no-repeat}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;background:url("logo.png") center/340px no-repeat}
 .hidden{display:none!important}
 .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;z-index:1}
 .box{background:var(--c);padding:28px;border-radius:16px;box-shadow:0 10px 25px rgba(10,34,102,.12);width:100%;max-width:400px;border:1px solid #e2e8f0;border-top:4px solid var(--s)}
@@ -49,15 +49,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 </head>
 <body>
 <div id="login-screen" class="wrap"><div class="box">
-<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px">
-<svg width="46" height="46" viewBox="0 0 200 200" xmlns="http://w3.org"><path d="M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z" fill="#0A2266"/><path d="M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z" fill="#009B4D"/></svg>
-<div><div style="font-size:26px;font-weight:900;color:#0A2266;line-height:1;letter-spacing:-.5px">Tekno</div><div style="font-size:11px;font-weight:800;color:#009B4D;letter-spacing:3.2px;margin-top:2px">SERVIZI</div></div>
-</div>
+<div style="text-align:center;margin-bottom:14px"><img src="logo.png" alt="Tekno Servizi" style="max-height:70px;width:auto;object-fit:contain" /></div>
 <p style="text-align:center;color:var(--m);font-size:13px;margin-bottom:18px">Accesso Gestionale Interno</p>
 <div id="login-error" class="err hidden"></div>
 <form id="login-form"><div class="fld"><label>Email</label><input type="email" id="login-email" required /></div><div class="fld"><label>Password</label><input type="password" id="login-password" required /></div><button type="submit" id="login-btn" class="btn bp bf">Accedi</button></form></div></div>
 <div id="app-screen" class="hidden">
-<header><div class="hi"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="brand-pill"><svg width="28" height="28" viewBox="0 0 200 200" xmlns="http://w3.org"><path d="M28 16h34l-36 74c-4 8-4 12 0 20l36 74H28c-8 0-12-4-12-12V28c0-8 4-12 12-12z" fill="#0A2266"/><path d="M88 16h84c8 0 12 4 12 12v144c0 8-4 12-12 12H88l-42-84z" fill="#009B4D"/></svg><div><div style="font-size:17px;font-weight:900;color:#0A2266;line-height:1">Tekno</div><div style="font-size:8.5px;font-weight:800;color:#009B4D;letter-spacing:2.4px">SERVIZI</div></div></div><div id="user-badge" style="font-size:12px;opacity:.95;text-transform:capitalize;font-weight:600"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">Esci</button></div></header>
+<header><div class="hi"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="brand-pill"><img src="logo.png" alt="Tekno Servizi" style="height:34px;width:auto;object-fit:contain;display:block" /></div><div id="user-badge" style="font-size:12px;opacity:.95;text-transform:capitalize;font-weight:600"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">Esci</button></div></header>
 <main class="cnt">
 <section id="tab-planning">
 <div class="card fb"><div><h2 style="font-size:17px">Appuntamenti & Lavori</h2><p style="font-size:12px;color:var(--m)">Agenda tecnici, lavori in coda e materiali</p></div><div class="fg"><input type="date" id="planning-date-filter" onchange="loadPlanning()" style="width:auto" /><button onclick="openPlanningModal()" class="btn bp">+ Nuovo</button></div></div>
