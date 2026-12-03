@@ -346,7 +346,7 @@ document.getElementById('intervento-form').addEventListener('submit',async(e)=>{
   else await sbFetch('/rest/v1/interventi',{method:'POST',body:JSON.stringify(body)});
   b.disabled=false;b.textContent='Salva';closeModal('intervento-modal');await loadInterventi(selectedClient.id);
 });
-async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sign/allegati-interventi/'+p,{method:'POST',body:JSON.stringify({expiresIn:300})});if(d&&d.signedURL)window.open(SUPABASE_URL+'/storage/v1'+d.signedURL,'_blank');}}
+async function downloadAllegato(p){const d=await sbFetch('/storage/v1/object/sign/allegati-interventi/'+p,{method:'POST',body:JSON.stringify({expiresIn:300})});if(d&&d.signedURL)window.open(SUPABASE_URL+'/storage/v1'+d.signedURL,'_blank');}
 function setTechFilter(t){
   currentTechFilter=t||'tutti';
   const map={tutti:'ft-tutti','alessandrorestivo@teknoservizisrl.com':'ft-ale','mauroscrimenti@teknoservizisrl.com':'ft-mauro',da_fare_box:'ft-dafare',standby:'ft-standby',materiali:'ft-materiali'};
