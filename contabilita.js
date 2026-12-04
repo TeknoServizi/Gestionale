@@ -1,4 +1,3 @@
-(function(){const m=document.getElementById('pd-modal');if(m)document.body.appendChild(m);})();
 let allConti=[],allCausali=[],allPartitaDoppia=[];
 async function loadContabilita(){
   [allConti,allCausali,allPartitaDoppia]=await Promise.all([
@@ -32,10 +31,13 @@ function pickPdClient(id){
   document.getElementById('pd-client-selected').textContent='Collegato: '+nom;
   document.getElementById('pd-client-results').classList.add('hidden');
 }
-function openPdModal(){
+async function openPdModal(){
+  if(!allCausali.length||!allConti.length)await loadContabilita();
   document.getElementById('pd-form').reset();
   document.getElementById('pd-data').value=todayStr;
-  document.getElementById('pd-client').value='';document.getElementById('pd-client-selected').textContent='';document.getElementById('pd-client-results').classList.add('hidden');
+  document.getElementById('pd-client').value='';
+  document.getElementById('pd-client-selected').textContent='';
+  document.getElementById('pd-client-results').classList.add('hidden');
   document.getElementById('pd-causale').innerHTML='<option value="">-- Seleziona Causale --</option>'+allCausali.map(c=>`<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
   document.getElementById('pd-rows').innerHTML='';
   addPdRow();addPdRow();calcPdTot();
@@ -54,7 +56,8 @@ function onCausaleChange(){
 }
 function addPdRow(defConto=''){
   const d=document.createElement('div');
-  d.className='pd-r';d.style.cssText='display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
+  d.className='pd-r';
+  d.style.cssText='display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
   d.innerHTML=`<input list="pd-conti-list" class="pd-c" value="${esc(defConto)}" placeholder="Codice o nome conto..." required /><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
@@ -84,7 +87,7 @@ document.getElementById('pd-form').addEventListener('submit',async(e)=>{
   await sbFetch('/rest/v1/prima_nota',{method:'POST',body:JSON.stringify(body)});
   btn.disabled=false;btn.textContent='Salva Registrazione';closeModal('pd-modal');await loadContabilita();
 });
-async function deletePartitaDoppia(id){if(!confirm('Eliminare questa registrazione di Partita Doppia?'))return;await sbFetch('/rest/v1/prima_nota?id=eq.'+id,{method:'DELETE'});await loadContabilita();}
+async function deletePartitaDoppia(id){if(!confirm('Eliminare questa registrazione?'))return;await sbFetch('/rest/v1/prima_nota?id=eq.'+id,{method:'DELETE'});await loadContabilita();}
 function renderPartitaDoppia(){
   const dal=document.getElementById('pd-dal').value,al=document.getElementById('pd-al').value,q=(document.getElementById('pd-search').value||'').toLowerCase().trim();
   const list=allPartitaDoppia.filter(p=>{
@@ -138,7 +141,14 @@ document.getElementById('conto-form').addEventListener('submit',async(e)=>{
 });
 function exportPartitaDoppiaCSV(){
   const rows=[['Data','Causale','Documento','Cliente/Fornitore','Descrizione','Codice Conto','Conto','Dare','Avere']];
-   allPartitaDoppia.forEach(p=>{const cl=allClients.find(x=>x.id===p.cliente_id),clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';(p.righe||new Array()).forEach(r=>rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]));});
+  allPartitaDoppia.forEach(p=>{
+    const cl=allClients.find(x=>x.id===p.cliente_id);
+    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
+    const rList=Array.isArray(p.righe)?p.righe:new Array();
+    rList.forEach(r=>{
+      rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]);
+    });
+  });
   const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`PartitaDoppia_TeknoServizi_${todayStr}.csv`;a.click();
 }
