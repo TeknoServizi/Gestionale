@@ -76,7 +76,10 @@ function pickPdClient(id) {
   document.getElementById('pd-client-selected').textContent = 'Collegato: ' + nom;
   document.getElementById('pd-client-results').classList.add('hidden');
 }
+var editPdId = null;
+
 async function openPdModal() {
+  editPdId = null;
   const m = document.getElementById('pd-modal');
   if (m) { document.body.appendChild(m); m.classList.remove('hidden'); }
   if (!allCausali.length || !allConti.length) await loadContabilita();
@@ -85,16 +88,47 @@ async function openPdModal() {
   document.getElementById('pd-client').value = '';
   document.getElementById('pd-client-selected').textContent = '';
   document.getElementById('pd-client-results').classList.add('hidden');
+  document.getElementById('pd-desc').removeAttribute('required');
   document.getElementById('pd-causale').innerHTML = '<option value="">-- Seleziona Causale --</option>' + allCausali.map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
   document.getElementById('pd-rows').innerHTML = '';
+  const gBox = document.getElementById('pd-guida-box');
+  if (gBox) gBox.classList.add('hidden');
   addPdRow();
   addPdRow();
   calcPdTot();
 }
+
+async function editPartitaDoppia(id) {
+  const p = allPartitaDoppia.find(x => x.id === id);
+  if (!p) return;
+  await openPdModal();
+  editPdId = id;
+  document.getElementById('pd-data').value = p.data_reg || todayStr;
+  document.getElementById('pd-causale').value = p.causale_codice || '';
+  document.getElementById('pd-num').value = p.numero_doc || '';
+  document.getElementById('pd-desc').value = p.descrizione || '';
+  if (p.cliente_id) pickPdClient(p.cliente_id);
+  const rows = document.getElementById('pd-rows');
+  rows.innerHTML = '';
+  const rList = Array.isArray(p.righe) ? p.righe : new Array();
+  rList.forEach(r => {
+    addPdRow(r.codice + ' - ' + r.descrizione, '', r.note || '');
+    const last = rows.lastElementChild;
+    if (r.dare) last.querySelector('.pd-d').value = r.dare;
+    if (r.avere) last.querySelector('.pd-a').value = r.avere;
+  });
+  calcPdTot();
+}
+
 function onCausaleChange() {
   const cod = parseInt(document.getElementById('pd-causale').value, 10);
   const ca = allCausali.find(x => x.codice === cod);
-  if (ca && !document.getElementById('pd-desc').value) document.getElementById('pd-desc').value = ca.descrizione;
+  const descEl = document.getElementById('pd-desc');
+  const prevAuto = descEl.dataset.autoDesc || '';
+  if (ca && (!descEl.value || descEl.value === prevAuto)) {
+    descEl.value = ca.descrizione;
+    descEl.dataset.autoDesc = ca.descrizione;
+  }
   const rows = document.getElementById('pd-rows');
   let guida = '';
   if (cod === 10) {
@@ -159,12 +193,14 @@ function openContoDrop(inp) {
   box.innerHTML = matches.map(c => `<div onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:var(--m);font-size:10px">${esc(c.sezione)}</span></div>`).join('');
   box.classList.remove('hidden');
 }
+
 function pickContoDrop(el, val) {
   const drop = el.parentElement;
   const inp = drop.previousElementSibling;
   if (inp) inp.value = val;
   drop.classList.add('hidden');
 }
+
 function addPdRow(defConto = '', lockSide = '', defNote = '') {
   const d = document.createElement('div');
   d.className = 'pd-r';
@@ -174,6 +210,7 @@ function addPdRow(defConto = '', lockSide = '', defNote = '') {
   d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),150)" required /><div class="pd-drop hidden" style="position:absolute;top:100%;left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:999"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="${lockSide==='A'?'---':'0.00'}" ${dDis} oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="${lockSide==='D'?'---':'0.00'}" ${aDis} oninput="calcPdTot()" /><input class="pd-n" value="${esc(defNote)}" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
+
 function calcPdTot() {
   let td = 0, ta = 0;
   document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
@@ -203,14 +240,19 @@ document.getElementById('pd-form').addEventListener('submit', async (e) => {
   });
   if (righe.length < 2) return alert('Inserisci almeno 2 righe movimentate (Dare e Avere)!');
   if (Math.abs(td - ta) >= 0.005) return alert('La scrittura non quadra! Totale Dare e Totale Avere devono essere uguali.');
+  const cod = parseInt(document.getElementById('pd-causale').value, 10);
+  const ca = allCausali.find(x => x.codice === cod);
+  const desc = document.getElementById('pd-desc').value.trim() || (ca ? ca.descrizione : 'Movimento contabile');
   const btn = document.getElementById('btn-spd');
   btn.disabled = true;
   btn.textContent = 'Salvataggio...';
-  const body = { data_reg: document.getElementById('pd-data').value, causale_codice: parseInt(document.getElementById('pd-causale').value, 10), numero_doc: document.getElementById('pd-num').value.trim(), cliente_id: document.getElementById('pd-client').value || null, descrizione: document.getElementById('pd-desc').value.trim(), righe: righe, totale: Number(td.toFixed(2)), creato_da: currentUser.email };
-   const res = await sbFetch('/rest/v1/prima_nota', { method: 'POST', body: JSON.stringify(body) });
+  const body = { data_reg: document.getElementById('pd-data').value, causale_codice: cod, numero_doc: document.getElementById('pd-num').value.trim(), cliente_id: document.getElementById('pd-client').value || null, descrizione: desc, righe: righe, totale: Number(td.toFixed(2)), creato_da: currentUser.email };
+  const url = editPdId ? '/rest/v1/prima_nota?id=eq.' + editPdId : '/rest/v1/prima_nota';
+  const res = await sbFetch(url, { method: editPdId ? 'PATCH' : 'POST', body: JSON.stringify(body) });
   btn.disabled = false;
   btn.textContent = 'Salva Registrazione';
   if (res && (res.message || res.error || res.code)) return alert('Errore salvataggio: ' + (res.message || res.error || res.details));
+  editPdId = null;
   closeModal('pd-modal');
   await loadContabilita();
 });
@@ -237,7 +279,7 @@ function renderPartitaDoppia() {
     const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' - ') : '';
     const rList = Array.isArray(p.righe) ? p.righe : new Array();
     const rHtml = rList.map(r => `<tr style="border-top:1px solid #f1f5f9"><td><b>${esc(r.codice)}</b> - ${esc(r.descrizione)} ${r.note ? '<span style="color:var(--m)">(' + esc(r.note) + ')</span>' : ''}</td><td style="text-align:right;font-weight:600">${r.dare ? Number(r.dare).toFixed(2) + ' €' : ''}</td><td style="text-align:right;font-weight:600">${r.avere ? Number(r.avere).toFixed(2) + ' €' : ''}</td></tr>`).join('');
-    return `<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice || ''} ${esc(ca ? ca.descrizione : '')}</span>${p.numero_doc ? `<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>` : ''}${clN ? `<span class="bdg bg-ok">${esc(clN)}</span>` : ''}</div><div class="fg"><b>Totale: ${Number(p.totale || 0).toFixed(2)} €</b><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
+    return `<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice || ''} ${esc(ca ? ca.descrizione : '')}</span>${p.numero_doc ? `<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>` : ''}${clN ? `<span class="bdg bg-ok">${esc(clN)}</span>` : ''}</div><div class="fg"><b>Totale: ${Number(p.totale || 0).toFixed(2)} €</b><button onclick="editPartitaDoppia('${p.id}')" class="btn bo sm" style="padding:3px 8px">Modifica</button><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
   }).join('');
 }
 function renderMastrini() {
