@@ -1,154 +1,206 @@
-let allConti=[],allCausali=[],allPartitaDoppia=[];
-async function loadContabilita(){
-  [allConti,allCausali,allPartitaDoppia]=await Promise.all([
-    sbFetch('/rest/v1/piano_conti?select=*&order=codice.asc'),
-    sbFetch('/rest/v1/causali_contabili?select=*&order=codice.asc'),
-    sbFetch('/rest/v1/prima_nota?select=*&order=data_reg.desc,created_at.desc')
-  ]);
-  allConti=allConti||[];allCausali=allCausali||[];allPartitaDoppia=allPartitaDoppia||[];
-  const dl=document.getElementById('pd-conti-list');
-  if(dl)dl.innerHTML=allConti.map(c=>`<option value="${esc(c.codice+' - '+c.descrizione)}">`).join('');
-  renderPartitaDoppia();renderMastrini();renderContiTable();renderCausaliTable();
+var allConti = new Array();
+var allCausali = new Array();
+var allPartitaDoppia = new Array();
+
+async function loadContabilita() {
+  const cRes = await sbFetch('/rest/v1/piano_conti?select=*&order=codice.asc');
+  const caRes = await sbFetch('/rest/v1/causali_contabili?select=*&order=codice.asc');
+  const pnRes = await sbFetch('/rest/v1/prima_nota?select=*&order=data_reg.desc,created_at.desc');
+  allConti = Array.isArray(cRes) ? cRes : new Array();
+  allCausali = Array.isArray(caRes) ? caRes : new Array();
+  allPartitaDoppia = Array.isArray(pnRes) ? pnRes : new Array();
+  const dl = document.getElementById('pd-conti-list');
+  if (dl) dl.innerHTML = allConti.map(c => `<option value="${esc(c.codice + ' - ' + c.descrizione)}">`).join('');
+  renderPartitaDoppia();
+  renderMastrini();
+  renderContiTable();
+  renderCausaliTable();
 }
-function setContabView(v){
-  ['movimenti','mastrini','conti','causali'].forEach(k=>{
-    document.getElementById('contab-'+k).classList.toggle('hidden',k!==v);
-    document.getElementById('cp-'+k).classList.toggle('active',k===v);
-  });
+
+function setContabView(v) {
+  document.getElementById('contab-movimenti').classList.toggle('hidden', v !== 'movimenti');
+  document.getElementById('contab-mastrini').classList.toggle('hidden', v !== 'mastrini');
+  document.getElementById('contab-conti').classList.toggle('hidden', v !== 'conti');
+  document.getElementById('contab-causali').classList.toggle('hidden', v !== 'causali');
+  document.getElementById('cp-movimenti').classList.toggle('active', v === 'movimenti');
+  document.getElementById('cp-mastrini').classList.toggle('active', v === 'mastrini');
+  document.getElementById('cp-conti').classList.toggle('active', v === 'conti');
+  document.getElementById('cp-causali').classList.toggle('active', v === 'causali');
 }
-function openPdAnagSearch(){
-  const raw=document.getElementById('pd-client-search').value.trim();
-  const box=document.getElementById('pd-client-results');
-  if(!raw){box.classList.add('hidden');return;}
+
+function openPdAnagSearch() {
+  const raw = document.getElementById('pd-client-search').value.trim();
+  const box = document.getElementById('pd-client-results');
+  if (!raw) { box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
-  box.innerHTML=renderAnagTable(allClients.filter(c=>matchAnag(c,raw)),'pickPdClient');
+  box.innerHTML = renderAnagTable(allClients.filter(c => matchAnag(c, raw)), 'pickPdClient');
 }
-function pickPdClient(id){
-  const c=allClients.find(x=>x.id===id);if(!c)return;
-  const nom=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ');
-  document.getElementById('pd-client').value=c.id;
-  document.getElementById('pd-client-search').value=nom;
-  document.getElementById('pd-client-selected').textContent='Collegato: '+nom;
+
+function pickPdClient(id) {
+  const c = allClients.find(x => x.id === id);
+  if (!c) return;
+  const nom = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' - ');
+  document.getElementById('pd-client').value = c.id;
+  document.getElementById('pd-client-search').value = nom;
+  document.getElementById('pd-client-selected').textContent = 'Collegato: ' + nom;
   document.getElementById('pd-client-results').classList.add('hidden');
 }
-async function openPdModal(){
-  if(!allCausali.length||!allConti.length)await loadContabilita();
+async function openPdModal() {
+  const m = document.getElementById('pd-modal');
+  if (m) { document.body.appendChild(m); m.classList.remove('hidden'); }
+  if (!allCausali.length || !allConti.length) await loadContabilita();
   document.getElementById('pd-form').reset();
-  document.getElementById('pd-data').value=todayStr;
-  document.getElementById('pd-client').value='';
-  document.getElementById('pd-client-selected').textContent='';
+  document.getElementById('pd-data').value = todayStr;
+  document.getElementById('pd-client').value = '';
+  document.getElementById('pd-client-selected').textContent = '';
   document.getElementById('pd-client-results').classList.add('hidden');
-  document.getElementById('pd-causale').innerHTML='<option value="">-- Seleziona Causale --</option>'+allCausali.map(c=>`<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
-  document.getElementById('pd-rows').innerHTML='';
-  addPdRow();addPdRow();calcPdTot();
-  document.getElementById('pd-modal').classList.remove('hidden');
-}
-function onCausaleChange(){
-  const cod=parseInt(document.getElementById('pd-causale').value,10);
-  const ca=allCausali.find(x=>x.codice===cod);
-  if(ca&&!document.getElementById('pd-desc').value)document.getElementById('pd-desc').value=ca.descrizione;
-  const rows=document.getElementById('pd-rows');
-  if(cod===20){rows.innerHTML='';addPdRow('0104001 - Clienti');addPdRow('0501002 - Manutenzione');addPdRow('0207004 - IVA c/vendite');}
-  else if(cod===10){rows.innerHTML='';addPdRow('0301001 - Ricambi e Raccorderia');addPdRow('0116002 - IVA c/acquisti');addPdRow('0201001 - Fornitori');}
-  else if(cod===63){rows.innerHTML='';addPdRow('0102001 - Banca Unicredit');addPdRow('0104001 - Clienti');}
-  else if(cod===53){rows.innerHTML='';addPdRow('0201001 - Fornitori');addPdRow('0102001 - Banca Unicredit');}
+  document.getElementById('pd-causale').innerHTML = '<option value="">-- Seleziona Causale --</option>' + allCausali.map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
+  document.getElementById('pd-rows').innerHTML = '';
+  addPdRow();
+  addPdRow();
   calcPdTot();
 }
-function addPdRow(defConto=''){
-  const d=document.createElement('div');
-  d.className='pd-r';
-  d.style.cssText='display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
-  d.innerHTML=`<input list="pd-conti-list" class="pd-c" value="${esc(defConto)}" placeholder="Codice o nome conto..." required /><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
+
+function onCausaleChange() {
+  const cod = parseInt(document.getElementById('pd-causale').value, 10);
+  const ca = allCausali.find(x => x.codice === cod);
+  if (ca && !document.getElementById('pd-desc').value) document.getElementById('pd-desc').value = ca.descrizione;
+  const rows = document.getElementById('pd-rows');
+  if (cod === 20) { rows.innerHTML = ''; addPdRow('0104001 - Clienti'); addPdRow('0501002 - Manutenzione'); addPdRow('0207004 - IVA c/vendite'); }
+  else if (cod === 10) { rows.innerHTML = ''; addPdRow('0301001 - Ricambi e Raccorderia'); addPdRow('0116002 - IVA c/acquisti'); addPdRow('0201001 - Fornitori'); }
+  else if (cod === 63) { rows.innerHTML = ''; addPdRow('0102001 - Banca Unicredit'); addPdRow('0104001 - Clienti'); }
+  else if (cod === 53) { rows.innerHTML = ''; addPdRow('0201001 - Fornitori'); addPdRow('0102001 - Banca Unicredit'); }
+  calcPdTot();
+}
+
+function addPdRow(defConto = '') {
+  const d = document.createElement('div');
+  d.className = 'pd-r';
+  d.style.cssText = 'display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
+  d.innerHTML = `<input list="pd-conti-list" class="pd-c" value="${esc(defConto)}" placeholder="Codice o nome conto..." required /><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
-function calcPdTot(){
-  let td=0,ta=0;
-  document.querySelectorAll('#pd-rows .pd-r').forEach(r=>{td+=parseFloat(r.querySelector('.pd-d').value)||0;ta+=parseFloat(r.querySelector('.pd-a').value)||0;});
-  const sb=Math.abs(td-ta);
-  document.getElementById('pd-tot-d').textContent=td.toFixed(2);
-  document.getElementById('pd-tot-a').textContent=ta.toFixed(2);
-  const el=document.getElementById('pd-sbil');el.textContent=sb.toFixed(2);el.style.color=sb<0.005&&td>0?'#166534':'#dc2626';
+
+function calcPdTot() {
+  let td = 0, ta = 0;
+  document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
+    td += parseFloat(r.querySelector('.pd-d').value) || 0;
+    ta += parseFloat(r.querySelector('.pd-a').value) || 0;
+  });
+  const sb = Math.abs(td - ta);
+  document.getElementById('pd-tot-d').textContent = td.toFixed(2);
+  document.getElementById('pd-tot-a').textContent = ta.toFixed(2);
+  const el = document.getElementById('pd-sbil');
+  el.textContent = sb.toFixed(2);
+  el.style.color = sb < 0.005 && td > 0 ? '#166534' : '#dc2626';
 }
-document.getElementById('pd-form').addEventListener('submit',async(e)=>{
+document.getElementById('pd-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const righe=[];let td=0,ta=0;
-  document.querySelectorAll('#pd-rows .pd-r').forEach(r=>{
-    const rawC=r.querySelector('.pd-c').value.trim();
-    const cod=rawC.split(' - ')[0].trim();
-    const cObj=allConti.find(x=>x.codice===cod)||allConti.find(x=>(x.codice+' - '+x.descrizione).toLowerCase()===rawC.toLowerCase());
-    const d=parseFloat(r.querySelector('.pd-d').value)||0,a=parseFloat(r.querySelector('.pd-a').value)||0;
-    if(d>0||a>0)righe.push({codice:cObj?cObj.codice:cod,descrizione:cObj?cObj.descrizione:rawC,dare:d,avere:a,note:r.querySelector('.pd-n').value.trim()});
-    td+=d;ta+=a;
+  const righe = new Array();
+  let td = 0, ta = 0;
+  document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
+    const rawC = r.querySelector('.pd-c').value.trim();
+    const cod = rawC.split(' - ')[0].trim();
+    const cObj = allConti.find(x => x.codice === cod) || allConti.find(x => (x.codice + ' - ' + x.descrizione).toLowerCase() === rawC.toLowerCase());
+    const d = parseFloat(r.querySelector('.pd-d').value) || 0;
+    const a = parseFloat(r.querySelector('.pd-a').value) || 0;
+    if (d > 0 || a > 0) righe.push({ codice: cObj ? cObj.codice : cod, descrizione: cObj ? cObj.descrizione : rawC, dare: d, avere: a, note: r.querySelector('.pd-n').value.trim() });
+    td += d;
+    ta += a;
   });
-  if(righe.length<2)return alert('Inserisci almeno 2 righe movimentate (Dare e Avere)!');
-  if(Math.abs(td-ta)>=0.005)return alert('La scrittura non quadra! Totale Dare e Totale Avere devono essere uguali.');
-  const btn=document.getElementById('btn-spd');btn.disabled=true;btn.textContent='Salvataggio...';
-  const body={data_reg:document.getElementById('pd-data').value,causale_codice:parseInt(document.getElementById('pd-causale').value,10),numero_doc:document.getElementById('pd-num').value.trim(),cliente_id:document.getElementById('pd-client').value||null,descrizione:document.getElementById('pd-desc').value.trim(),righe,totale:Number(td.toFixed(2)),creato_da:currentUser.email};
-  await sbFetch('/rest/v1/prima_nota',{method:'POST',body:JSON.stringify(body)});
-  btn.disabled=false;btn.textContent='Salva Registrazione';closeModal('pd-modal');await loadContabilita();
+  if (righe.length < 2) return alert('Inserisci almeno 2 righe movimentate (Dare e Avere)!');
+  if (Math.abs(td - ta) >= 0.005) return alert('La scrittura non quadra! Totale Dare e Totale Avere devono essere uguali.');
+  const btn = document.getElementById('btn-spd');
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio...';
+  const body = { data_reg: document.getElementById('pd-data').value, causale_codice: parseInt(document.getElementById('pd-causale').value, 10), numero_doc: document.getElementById('pd-num').value.trim(), cliente_id: document.getElementById('pd-client').value || null, descrizione: document.getElementById('pd-desc').value.trim(), righe: righe, totale: Number(td.toFixed(2)), creato_da: currentUser.email };
+  await sbFetch('/rest/v1/prima_nota', { method: 'POST', body: JSON.stringify(body) });
+  btn.disabled = false;
+  btn.textContent = 'Salva Registrazione';
+  closeModal('pd-modal');
+  await loadContabilita();
 });
-async function deletePartitaDoppia(id){if(!confirm('Eliminare questa registrazione?'))return;await sbFetch('/rest/v1/prima_nota?id=eq.'+id,{method:'DELETE'});await loadContabilita();}
-function renderPartitaDoppia(){
-  const dal=document.getElementById('pd-dal').value,al=document.getElementById('pd-al').value,q=(document.getElementById('pd-search').value||'').toLowerCase().trim();
-  const list=allPartitaDoppia.filter(p=>{
-    if(dal&&p.data_reg<dal)return false;
-    if(al&&p.data_reg>al)return false;
-    if(!q)return true;
-    const cl=allClients.find(x=>x.id===p.cliente_id);
-    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' '):'';
-    return [p.descrizione,p.numero_doc,clN,String(p.causale_codice||''),JSON.stringify(p.righe||[])].some(v=>String(v).toLowerCase().includes(q));
+
+async function deletePartitaDoppia(id) {
+  if (!confirm('Eliminare questa registrazione?')) return;
+  await sbFetch('/rest/v1/prima_nota?id=eq.' + id, { method: 'DELETE' });
+  await loadContabilita();
+}
+
+function renderPartitaDoppia() {
+  const dal = document.getElementById('pd-dal').value;
+  const al = document.getElementById('pd-al').value;
+  const q = (document.getElementById('pd-search').value || '').toLowerCase().trim();
+  const list = allPartitaDoppia.filter(p => {
+    if (dal && p.data_reg < dal) return false;
+    if (al && p.data_reg > al) return false;
+    if (!q) return true;
+    const cl = allClients.find(x => x.id === p.cliente_id);
+    const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' ') : '';
+    return new Array(p.descrizione, p.numero_doc, clN, String(p.causale_codice || ''), JSON.stringify(p.righe || new Array())).some(v => String(v).toLowerCase().includes(q));
   });
-  document.getElementById('pd-list').innerHTML=list.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessuna registrazione trovata.</div>':list.map(p=>{
-    const ca=allCausali.find(x=>x.codice===p.causale_codice);
-    const cl=allClients.find(x=>x.id===p.cliente_id);
-    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
-    const rHtml=(p.righe||[]).map(r=>`<tr style="border-top:1px solid #f1f5f9"><td><b>${esc(r.codice)}</b> - ${esc(r.descrizione)} ${r.note?'<span style="color:var(--m)">('+esc(r.note)+')</span>':''}</td><td style="text-align:right;font-weight:600">${r.dare?Number(r.dare).toFixed(2)+' €':''}</td><td style="text-align:right;font-weight:600">${r.avere?Number(r.avere).toFixed(2)+' €':''}</td></tr>`).join('');
-    return`<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice||''} ${esc(ca?ca.descrizione:'')}</span>${p.numero_doc?`<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>`:''}${clN?`<span class="bdg bg-ok">${esc(clN)}</span>`:''}</div><div class="fg"><b>Totale: ${Number(p.totale||0).toFixed(2)} €</b><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
+  document.getElementById('pd-list').innerHTML = list.length === 0 ? '<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessuna registrazione trovata.</div>' : list.map(p => {
+    const ca = allCausali.find(x => x.codice === p.causale_codice);
+    const cl = allClients.find(x => x.id === p.cliente_id);
+    const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' - ') : '';
+    const rList = Array.isArray(p.righe) ? p.righe : new Array();
+    const rHtml = rList.map(r => `<tr style="border-top:1px solid #f1f5f9"><td><b>${esc(r.codice)}</b> - ${esc(r.descrizione)} ${r.note ? '<span style="color:var(--m)">(' + esc(r.note) + ')</span>' : ''}</td><td style="text-align:right;font-weight:600">${r.dare ? Number(r.dare).toFixed(2) + ' €' : ''}</td><td style="text-align:right;font-weight:600">${r.avere ? Number(r.avere).toFixed(2) + ' €' : ''}</td></tr>`).join('');
+    return `<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice || ''} ${esc(ca ? ca.descrizione : '')}</span>${p.numero_doc ? `<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>` : ''}${clN ? `<span class="bdg bg-ok">${esc(clN)}</span>` : ''}</div><div class="fg"><b>Totale: ${Number(p.totale || 0).toFixed(2)} €</b><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
   }).join('');
 }
-function renderMastrini(){
-  const fc=(document.getElementById('mast-conto').value||'').toLowerCase().trim();
-  const fa=(document.getElementById('mast-anag').value||'').toLowerCase().trim();
-  const map={};
-  allPartitaDoppia.forEach(p=>{
-    const cl=allClients.find(x=>x.id===p.cliente_id);
-    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
-    if(fa&&!clN.toLowerCase().includes(fa))return;
-    (p.righe||[]).forEach(r=>{
-      const key=r.codice+' - '+r.descrizione;
-      if(fc&&!key.toLowerCase().includes(fc))return;
-      if(!map[key])map[key]={dare:0,avere:0,mov:[]};
-      map[key].dare+=Number(r.dare)||0;map[key].avere+=Number(r.avere)||0;
-      map[key].mov.push({data:p.data_reg,doc:p.numero_doc,desc:p.descrizione,cl:clN,dare:Number(r.dare)||0,avere:Number(r.avere)||0});
+function renderMastrini() {
+  const fc = (document.getElementById('mast-conto').value || '').toLowerCase().trim();
+  const fa = (document.getElementById('mast-anag').value || '').toLowerCase().trim();
+  const map = {};
+  allPartitaDoppia.forEach(p => {
+    const cl = allClients.find(x => x.id === p.cliente_id);
+    const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' - ') : '';
+    if (fa && !clN.toLowerCase().includes(fa)) return;
+    const rList = Array.isArray(p.righe) ? p.righe : new Array();
+    rList.forEach(r => {
+      const key = r.codice + ' - ' + r.descrizione;
+      if (fc && !key.toLowerCase().includes(fc)) return;
+      if (!map[key]) map[key] = { dare: 0, avere: 0, mov: new Array() };
+      map[key].dare += Number(r.dare) || 0;
+      map[key].avere += Number(r.avere) || 0;
+      map[key].mov.push({ data: p.data_reg, doc: p.numero_doc, desc: p.descrizione, cl: clN, dare: Number(r.dare) || 0, avere: Number(r.avere) || 0 });
     });
   });
-  const keys=Object.keys(map).sort();
-  document.getElementById('mast-list').innerHTML=keys.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun movimento per i filtri selezionati.</div>':keys.map(k=>{
-    const m=map[k],saldo=m.dare-m.avere,sLbl=saldo>=0?`Dare ${saldo.toFixed(2)} €`:`Avere ${Math.abs(saldo).toFixed(2)} €`;
-    return`<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo>=0?'bg-ok':'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>`+m.mov.map(x=>`<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc||'-')}</td><td>${esc(x.desc)} ${x.cl?'<b>('+esc(x.cl)+')</b>':''}</td><td style="text-align:right">${x.dare?x.dare.toFixed(2)+' €':''}</td><td style="text-align:right">${x.avere?x.avere.toFixed(2)+' €':''}</td></tr>`).join('')+'</tbody></table></div>';
+  const keys = Object.keys(map).sort();
+  document.getElementById('mast-list').innerHTML = keys.length === 0 ? '<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun movimento per i filtri selezionati.</div>' : keys.map(k => {
+    const m = map[k], saldo = m.dare - m.avere, sLbl = saldo >= 0 ? `Dare ${saldo.toFixed(2)} €` : `Avere ${Math.abs(saldo).toFixed(2)} €`;
+    return `<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo >= 0 ? 'bg-ok' : 'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>` + m.mov.map(x => `<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc || '-')}</td><td>${esc(x.desc)} ${x.cl ? '<b>(' + esc(x.cl) + ')</b>' : ''}</td><td style="text-align:right">${x.dare ? x.dare.toFixed(2) + ' €' : ''}</td><td style="text-align:right">${x.avere ? x.avere.toFixed(2) + ' €' : ''}</td></tr>`).join('') + '</tbody></table></div>';
   }).join('');
 }
-function renderContiTable(){
-  document.getElementById('conti-table').innerHTML='<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th></tr></thead><tbody>'+allConti.map(c=>`<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto||'-')}</td></tr>`).join('')+'</tbody></table></div>';
+
+function renderContiTable() {
+  document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th></tr></thead><tbody>' + allConti.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-function renderCausaliTable(){
-  document.getElementById('causali-table').innerHTML='<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>'+allCausali.map(c=>`<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro||'-')}</td></tr>`).join('')+'</tbody></table></div>';
+
+function renderCausaliTable() {
+  document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + allCausali.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-document.getElementById('conto-form').addEventListener('submit',async(e)=>{
+
+document.getElementById('conto-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await sbFetch('/rest/v1/piano_conti',{method:'POST',body:JSON.stringify({codice:document.getElementById('c-cod').value.trim(),descrizione:document.getElementById('c-desc').value.trim(),sezione:document.getElementById('c-sez').value,sottoconto:document.getElementById('c-sotto').value})});
-  document.getElementById('conto-form').reset();await loadContabilita();
+  await sbFetch('/rest/v1/piano_conti', { method: 'POST', body: JSON.stringify({ codice: document.getElementById('c-cod').value.trim(), descrizione: document.getElementById('c-desc').value.trim(), sezione: document.getElementById('c-sez').value, sottoconto: document.getElementById('c-sotto').value }) });
+  document.getElementById('conto-form').reset();
+  await loadContabilita();
 });
-function exportPartitaDoppiaCSV(){
-  const rows=[['Data','Causale','Documento','Cliente/Fornitore','Descrizione','Codice Conto','Conto','Dare','Avere']];
-  allPartitaDoppia.forEach(p=>{
-    const cl=allClients.find(x=>x.id===p.cliente_id);
-    const clN=cl?[cl.ragione_sociale,cl.nome_cognome].filter(Boolean).join(' - '):'';
-    const rList=Array.isArray(p.righe)?p.righe:new Array();
-    rList.forEach(r=>{
-      rows.push([p.data_reg,p.causale_codice||'',p.numero_doc||'',clN,p.descrizione,r.codice,r.descrizione,Number(r.dare||0).toFixed(2),Number(r.avere||0).toFixed(2)]);
+
+function exportPartitaDoppiaCSV() {
+  const rows = new Array(new Array('Data', 'Causale', 'Documento', 'Cliente/Fornitore', 'Descrizione', 'Codice Conto', 'Conto', 'Dare', 'Avere'));
+  allPartitaDoppia.forEach(p => {
+    const cl = allClients.find(x => x.id === p.cliente_id);
+    const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' - ') : '';
+    const rList = Array.isArray(p.righe) ? p.righe : new Array();
+    rList.forEach(r => {
+      rows.push(new Array(p.data_reg, p.causale_codice || '', p.numero_doc || '', clN, p.descrizione, r.codice, r.descrizione, Number(r.dare || 0).toFixed(2), Number(r.avere || 0).toFixed(2)));
     });
   });
-  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`PartitaDoppia_TeknoServizi_${todayStr}.csv`;a.click();
+  const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(new Array('\uFEFF' + csv), { type: 'text/csv;charset=utf-8;' }));
+  a.download = `PartitaDoppia_TeknoServizi_${todayStr}.csv`;
+  a.click();
 }
