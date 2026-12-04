@@ -113,9 +113,10 @@ function openContoDrop(inp) {
   box.classList.remove('hidden');
 }
 function pickContoDrop(el, val) {
-  const wrap = el.parentElement;
-  wrap.querySelector('.pd-c').value = val;
-  wrap.classList.add('hidden');
+  const drop = el.parentElement;
+  const inp = drop.previousElementSibling;
+  if (inp) inp.value = val;
+  drop.classList.add('hidden');
 }
 function addPdRow(defConto = '') {
   const d = document.createElement('div');
