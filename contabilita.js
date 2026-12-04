@@ -1,3 +1,4 @@
+(function(){const m=document.getElementById('pd-modal');if(m)document.body.appendChild(m);})();
 let allConti=[],allCausali=[],allPartitaDoppia=[];
 async function loadContabilita(){
   [allConti,allCausali,allPartitaDoppia]=await Promise.all([
