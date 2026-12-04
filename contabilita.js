@@ -1,13 +1,45 @@
-var allConti = new Array();
-var allCausali = new Array();
+var DEF_CONTI = [
+  {codice:'0101001',descrizione:'Cassa Contanti',sezione:'P',sottoconto:''},
+  {codice:'0102001',descrizione:'Banca Unicredit',sezione:'P',sottoconto:''},
+  {codice:'0104001',descrizione:'Clienti',sezione:'P',sottoconto:'C'},
+  {codice:'0116002',descrizione:'IVA c/acquisti',sezione:'P',sottoconto:''},
+  {codice:'0201001',descrizione:'Fornitori',sezione:'P',sottoconto:'F'},
+  {codice:'0207004',descrizione:'IVA c/vendite',sezione:'P',sottoconto:''},
+  {codice:'0207005',descrizione:'Erario c/IVA',sezione:'P',sottoconto:''},
+  {codice:'0301001',descrizione:'Ricambi e Raccorderia',sezione:'E',sottoconto:''},
+  {codice:'0301002',descrizione:'Materiali di Consumo',sezione:'E',sottoconto:''},
+  {codice:'0302001',descrizione:'Spese Bancarie e Commissioni',sezione:'E',sottoconto:''},
+  {codice:'0302002',descrizione:'Carburanti e Lubrificanti',sezione:'E',sottoconto:''},
+  {codice:'0302003',descrizione:'Utenze (Luce, Gas, Telefono)',sezione:'E',sottoconto:''},
+  {codice:'0302004',descrizione:'Consulenze e Commercialista',sezione:'E',sottoconto:''},
+  {codice:'0501001',descrizione:'Ricavi Vendita Merci',sezione:'E',sottoconto:''},
+  {codice:'0501002',descrizione:'Manutenzione',sezione:'E',sottoconto:''},
+  {codice:'0501003',descrizione:'Installazione Impianti',sezione:'E',sottoconto:''}
+];
+var DEF_CAUSALI = [
+  {codice:10,descrizione:"Fattura d'acquisto",registro:'Acquisti'},
+  {codice:11,descrizione:'Nota di credito da fornitore',registro:'Acquisti'},
+  {codice:20,descrizione:'Fattura emessa',registro:'Vendite'},
+  {codice:21,descrizione:'Nota di credito a cliente',registro:'Vendite'},
+  {codice:50,descrizione:'Pagamento a fornitore (Cassa)',registro:''},
+  {codice:53,descrizione:'Bonifico a fornitore',registro:''},
+  {codice:60,descrizione:'Incasso da cliente (Cassa)',registro:''},
+  {codice:63,descrizione:'Bonifico da cliente',registro:''},
+  {codice:70,descrizione:'Giroconto / Movimento bancario',registro:''},
+  {codice:80,descrizione:'Pagamento F24 / Tributi',registro:''},
+  {codice:90,descrizione:'Stipendi e Contributi',registro:''},
+  {codice:99,descrizione:'Scrittura generica di Partita Doppia',registro:''}
+];
+var allConti = DEF_CONTI.slice();
+var allCausali = DEF_CAUSALI.slice();
 var allPartitaDoppia = new Array();
 
 async function loadContabilita() {
   const cRes = await sbFetch('/rest/v1/piano_conti?select=*&order=codice.asc');
   const caRes = await sbFetch('/rest/v1/causali_contabili?select=*&order=codice.asc');
   const pnRes = await sbFetch('/rest/v1/prima_nota?select=*&order=data_reg.desc,created_at.desc');
-  allConti = Array.isArray(cRes) ? cRes : new Array();
-  allCausali = Array.isArray(caRes) ? caRes : new Array();
+  if (Array.isArray(cRes) && cRes.length) allConti = cRes;
+  if (Array.isArray(caRes) && caRes.length) allCausali = caRes;
   allPartitaDoppia = Array.isArray(pnRes) ? pnRes : new Array();
   const dl = document.getElementById('pd-conti-list');
   if (dl) dl.innerHTML = allConti.map(c => `<option value="${esc(c.codice + ' - ' + c.descrizione)}">`).join('');
@@ -16,7 +48,6 @@ async function loadContabilita() {
   renderContiTable();
   renderCausaliTable();
 }
-
 function setContabView(v) {
   document.getElementById('contab-movimenti').classList.toggle('hidden', v !== 'movimenti');
   document.getElementById('contab-mastrini').classList.toggle('hidden', v !== 'mastrini');
