@@ -103,15 +103,27 @@ function onCausaleChange() {
   else if (cod === 53) { rows.innerHTML = ''; addPdRow('0201001 - Fornitori'); addPdRow('0102001 - Banca Unicredit'); }
   calcPdTot();
 }
-
+function openContoDrop(inp) {
+  document.querySelectorAll('.pd-drop').forEach(el => { if (el !== inp.nextElementSibling) el.classList.add('hidden'); });
+  const box = inp.nextElementSibling;
+  const q = inp.value.toLowerCase().trim();
+  const matches = allConti.filter(c => !q || (c.codice + ' - ' + c.descrizione).toLowerCase().includes(q));
+  if (!matches.length) { box.classList.add('hidden'); return; }
+  box.innerHTML = matches.map(c => `<div onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:var(--m);font-size:10px">${esc(c.sezione)}</span></div>`).join('');
+  box.classList.remove('hidden');
+}
+function pickContoDrop(el, val) {
+  const wrap = el.parentElement;
+  wrap.querySelector('.pd-c').value = val;
+  wrap.classList.add('hidden');
+}
 function addPdRow(defConto = '') {
   const d = document.createElement('div');
   d.className = 'pd-r';
   d.style.cssText = 'display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
-  d.innerHTML = `<input list="pd-conti-list" class="pd-c" value="${esc(defConto)}" placeholder="Codice o nome conto..." required /><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
+  d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),150)" required /><div class="pd-drop hidden" style="position:absolute;top:100%;left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:999"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
-
 function calcPdTot() {
   let td = 0, ta = 0;
   document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
@@ -151,13 +163,11 @@ document.getElementById('pd-form').addEventListener('submit', async (e) => {
   closeModal('pd-modal');
   await loadContabilita();
 });
-
 async function deletePartitaDoppia(id) {
   if (!confirm('Eliminare questa registrazione?')) return;
   await sbFetch('/rest/v1/prima_nota?id=eq.' + id, { method: 'DELETE' });
   await loadContabilita();
 }
-
 function renderPartitaDoppia() {
   const dal = document.getElementById('pd-dal').value;
   const al = document.getElementById('pd-al').value;
@@ -203,22 +213,18 @@ function renderMastrini() {
     return `<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo >= 0 ? 'bg-ok' : 'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>` + m.mov.map(x => `<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc || '-')}</td><td>${esc(x.desc)} ${x.cl ? '<b>(' + esc(x.cl) + ')</b>' : ''}</td><td style="text-align:right">${x.dare ? x.dare.toFixed(2) + ' €' : ''}</td><td style="text-align:right">${x.avere ? x.avere.toFixed(2) + ' €' : ''}</td></tr>`).join('') + '</tbody></table></div>';
   }).join('');
 }
-
 function renderContiTable() {
   document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th></tr></thead><tbody>' + allConti.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-
 function renderCausaliTable() {
   document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + allCausali.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-
 document.getElementById('conto-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   await sbFetch('/rest/v1/piano_conti', { method: 'POST', body: JSON.stringify({ codice: document.getElementById('c-cod').value.trim(), descrizione: document.getElementById('c-desc').value.trim(), sezione: document.getElementById('c-sez').value, sottoconto: document.getElementById('c-sotto').value }) });
   document.getElementById('conto-form').reset();
   await loadContabilita();
 });
-
 function exportPartitaDoppiaCSV() {
   const rows = new Array(new Array('Data', 'Causale', 'Documento', 'Cliente/Fornitore', 'Descrizione', 'Codice Conto', 'Conto', 'Dare', 'Avere'));
   allPartitaDoppia.forEach(p => {
