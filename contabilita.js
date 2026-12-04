@@ -91,16 +91,63 @@ async function openPdModal() {
   addPdRow();
   calcPdTot();
 }
-
 function onCausaleChange() {
   const cod = parseInt(document.getElementById('pd-causale').value, 10);
   const ca = allCausali.find(x => x.codice === cod);
   if (ca && !document.getElementById('pd-desc').value) document.getElementById('pd-desc').value = ca.descrizione;
   const rows = document.getElementById('pd-rows');
-  if (cod === 20) { rows.innerHTML = ''; addPdRow('0104001 - Clienti'); addPdRow('0501002 - Manutenzione'); addPdRow('0207004 - IVA c/vendite'); }
-  else if (cod === 10) { rows.innerHTML = ''; addPdRow('0301001 - Ricambi e Raccorderia'); addPdRow('0116002 - IVA c/acquisti'); addPdRow('0201001 - Fornitori'); }
-  else if (cod === 63) { rows.innerHTML = ''; addPdRow('0102001 - Banca Unicredit'); addPdRow('0104001 - Clienti'); }
-  else if (cod === 53) { rows.innerHTML = ''; addPdRow('0201001 - Fornitori'); addPdRow('0102001 - Banca Unicredit'); }
+  let guida = '';
+  if (cod === 10) {
+    rows.innerHTML = '';
+    addPdRow('0301001 - Ricambi e Raccorderia', 'D', 'Imponibile acquisto');
+    addPdRow('0116002 - IVA c/acquisti', 'D', 'Importo IVA');
+    addPdRow('0201001 - Fornitori', 'A', 'Totale fattura fornitore');
+    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci Imponibile e IVA in <b>DARE</b>, e il Totale fattura in <b>AVERE</b> sul Fornitore.';
+  } else if (cod === 11) {
+    rows.innerHTML = '';
+    addPdRow('0201001 - Fornitori', 'D', 'Totale nota credito');
+    addPdRow('0301001 - Ricambi e Raccorderia', 'A', 'Imponibile stornato');
+    addPdRow('0116002 - IVA c/acquisti', 'A', 'IVA stornata');
+    guida = '<b>Guida Nota Credito da Fornitore:</b> inserisci il Totale in <b>DARE</b> sul Fornitore, e Imponibile + IVA in <b>AVERE</b>.';
+  } else if (cod === 20) {
+    rows.innerHTML = '';
+    addPdRow('0104001 - Clienti', 'D', 'Totale fattura cliente');
+    addPdRow('0501002 - Manutenzione', 'A', 'Imponibile ricavo');
+    addPdRow('0207004 - IVA c/vendite', 'A', 'Importo IVA');
+    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente, e Imponibile + IVA in <b>AVERE</b>.';
+  } else if (cod === 21) {
+    rows.innerHTML = '';
+    addPdRow('0501002 - Manutenzione', 'D', 'Imponibile stornato');
+    addPdRow('0207004 - IVA c/vendite', 'D', 'IVA stornata');
+    addPdRow('0104001 - Clienti', 'A', 'Totale nota credito');
+    guida = '<b>Guida Nota Credito a Cliente:</b> inserisci Imponibile + IVA in <b>DARE</b>, e il Totale in <b>AVERE</b> sul Cliente.';
+  } else if (cod === 63 || cod === 60) {
+    const cFin = cod === 60 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
+    rows.innerHTML = '';
+    addPdRow(cFin, 'D', 'Importo incassato');
+    addPdRow('0104001 - Clienti', 'A', 'Chiusura credito cliente');
+    guida = '<b>Guida Incasso da Cliente:</b> entra denaro in <b>DARE</b> (Banca/Cassa) e si chiude il Cliente in <b>AVERE</b>.';
+  } else if (cod === 53 || cod === 50) {
+    const cFin = cod === 50 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
+    rows.innerHTML = '';
+    addPdRow('0201001 - Fornitori', 'D', 'Chiusura debito fornitore');
+    addPdRow(cFin, 'A', 'Importo pagato');
+    guida = '<b>Guida Pagamento a Fornitore:</b> si chiude il Fornitore in <b>DARE</b> ed esce denaro in <b>AVERE</b> (Banca/Cassa).';
+  } else if (cod === 80) {
+    rows.innerHTML = '';
+    addPdRow('0207005 - Erario c/IVA', 'D', 'Importo tributo / F24');
+    addPdRow('0102001 - Banca Unicredit', 'A', 'Addebito banca F24');
+    guida = '<b>Guida Pagamento F24:</b> inserisci il tributo in <b>DARE</b> e l\'uscita Banca in <b>AVERE</b>.';
+  }
+  let gBox = document.getElementById('pd-guida-box');
+  if (!gBox) {
+    gBox = document.createElement('div');
+    gBox.id = 'pd-guida-box';
+    gBox.style.cssText = 'background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:8px';
+    document.getElementById('pd-rows').parentElement.insertBefore(gBox, document.getElementById('pd-rows'));
+  }
+  gBox.innerHTML = guida;
+  gBox.classList.toggle('hidden', !guida);
   calcPdTot();
 }
 function openContoDrop(inp) {
@@ -118,11 +165,13 @@ function pickContoDrop(el, val) {
   if (inp) inp.value = val;
   drop.classList.add('hidden');
 }
-function addPdRow(defConto = '') {
+function addPdRow(defConto = '', lockSide = '', defNote = '') {
   const d = document.createElement('div');
   d.className = 'pd-r';
   d.style.cssText = 'display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
-  d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),150)" required /><div class="pd-drop hidden" style="position:absolute;top:100%;left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:999"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="0.00" oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="0.00" oninput="calcPdTot()" /><input class="pd-n" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
+  const dDis = lockSide === 'A' ? 'disabled style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed"' : (lockSide === 'D' ? 'style="border:2px solid #16a34a;background:#f0fdf4;font-weight:700"' : '');
+  const aDis = lockSide === 'D' ? 'disabled style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed"' : (lockSide === 'A' ? 'style="border:2px solid #16a34a;background:#f0fdf4;font-weight:700"' : '');
+  d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),150)" required /><div class="pd-drop hidden" style="position:absolute;top:100%;left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:999"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="${lockSide==='A'?'---':'0.00'}" ${dDis} oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="${lockSide==='D'?'---':'0.00'}" ${aDis} oninput="calcPdTot()" /><input class="pd-n" value="${esc(defNote)}" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
 function calcPdTot() {
