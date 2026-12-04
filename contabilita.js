@@ -207,9 +207,10 @@ document.getElementById('pd-form').addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Salvataggio...';
   const body = { data_reg: document.getElementById('pd-data').value, causale_codice: parseInt(document.getElementById('pd-causale').value, 10), numero_doc: document.getElementById('pd-num').value.trim(), cliente_id: document.getElementById('pd-client').value || null, descrizione: document.getElementById('pd-desc').value.trim(), righe: righe, totale: Number(td.toFixed(2)), creato_da: currentUser.email };
-  await sbFetch('/rest/v1/prima_nota', { method: 'POST', body: JSON.stringify(body) });
+   const res = await sbFetch('/rest/v1/prima_nota', { method: 'POST', body: JSON.stringify(body) });
   btn.disabled = false;
   btn.textContent = 'Salva Registrazione';
+  if (res && (res.message || res.error || res.code)) return alert('Errore salvataggio: ' + (res.message || res.error || res.details));
   closeModal('pd-modal');
   await loadContabilita();
 });
@@ -291,3 +292,25 @@ function exportPartitaDoppiaCSV() {
   a.download = `PartitaDoppia_TeknoServizi_${todayStr}.csv`;
   a.click();
 }
+async function registraFatturaInPartitaDoppia(doc) {
+  if (!doc || (doc.tipo !== 'fattura' && doc.tipo !== 'nota_credito')) return;
+  const isNc = doc.tipo === 'nota_credito';
+  const tot = Number(doc.totale) || 0;
+  const imp = Number(doc.imponibile) || 0;
+  const iva = Number(doc.iva) || 0;
+  if (tot <= 0) return;
+  const righe = new Array();
+  if (!isNc) {
+    righe.push({ codice: '0104001', descrizione: 'Clienti', dare: tot, avere: 0, note: 'Fatt. ' + doc.numero });
+    if (imp > 0) righe.push({ codice: '0501002', descrizione: 'Manutenzione', dare: 0, avere: imp, note: '' });
+    if (iva > 0) righe.push({ codice: '0207004', descrizione: 'IVA c/vendite', dare: 0, avere: iva, note: '' });
+  } else {
+    if (imp > 0) righe.push({ codice: '0501002', descrizione: 'Manutenzione', dare: imp, avere: 0, note: '' });
+    if (iva > 0) righe.push({ codice: '0207004', descrizione: 'IVA c/vendite', dare: iva, avere: 0, note: '' });
+    righe.push({ codice: '0104001', descrizione: 'Clienti', dare: 0, avere: tot, note: 'Nota Credito ' + doc.numero });
+  }
+  const body = { data_reg: doc.data_documento || todayStr, causale_codice: isNc ? 21 : 20, numero_doc: doc.numero || '', cliente_id: doc.cliente_id || null, descrizione: (isNc ? 'Nota di credito n. ' : 'Fattura emessa n. ') + (doc.numero || ''), righe: righe, totale: Number(tot.toFixed(2)), creato_da: currentUser ? currentUser.email : 'auto' };
+  await sbFetch('/rest/v1/prima_nota', { method: 'POST', body: JSON.stringify(body) });
+  await loadContabilita();
+}
+setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita(); }, 1200);
