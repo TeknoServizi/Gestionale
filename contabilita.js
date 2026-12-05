@@ -489,3 +489,110 @@ async function registraFatturaInPartitaDoppia(doc) {
   await loadContabilita();
 }
 setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita(); }, 1200);
+/* === NAVIGAZIONE TASTIERA GLOBALE PER TUTTO IL GESTIONALE === */
+(function initGlobalKeyboard() {
+  let activeResIdx = -1;
+
+  function getVisibleResultsBox() {
+    const ids = ['pd-client-results', 'd-client-results', 'p-client-results'];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains('hidden')) return el;
+    }
+    return null;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    // 1. Navigazione con Frecce e Invio nelle tabelle di ricerca Anagrafica (Fatture, Planning, Partita Doppia)
+    const resBox = getVisibleResultsBox();
+    if (resBox) {
+      const rows = Array.from(resBox.querySelectorAll('tbody tr'));
+      if (rows.length) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeResIdx = (activeResIdx + 1) % rows.length;
+          rows.forEach((r, i) => {
+            r.style.background = i === activeResIdx ? '#dbeafe' : '';
+            if (i === activeResIdx) r.scrollIntoView({ block: 'nearest' });
+          });
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeResIdx = (activeResIdx - 1 + rows.length) % rows.length;
+          rows.forEach((r, i) => {
+            r.style.background = i === activeResIdx ? '#dbeafe' : '';
+            if (i === activeResIdx) r.scrollIntoView({ block: 'nearest' });
+          });
+          return;
+        }
+        if (e.key === 'Enter' && activeResIdx >= 0 && rows[activeResIdx]) {
+          e.preventDefault();
+          const btn = rows[activeResIdx].querySelector('button');
+          if (btn) btn.click();
+          else rows[activeResIdx].click();
+          activeResIdx = -1;
+          return;
+        }
+      }
+    } else {
+      activeResIdx = -1;
+    }
+
+    // 2. Tasto ESC: chiude tendine o l'ultima finestra modale aperta
+    if (e.key === 'Escape') {
+      const openDrops = Array.from(document.querySelectorAll('.pd-drop:not(.hidden), #pd-causale-drop:not(.hidden)'));
+      if (openDrops.length) {
+        openDrops.forEach(d => d.classList.add('hidden'));
+        return;
+      }
+      const modals = Array.from(document.querySelectorAll('.mbg:not(.hidden)'));
+      if (modals.length) {
+        modals[modals.length - 1].classList.add('hidden');
+        return;
+      }
+    }
+
+    // 3. Tasto F9: salva la finestra modale attualmente aperta (come nel vecchio gestionale)
+    if (e.key === 'F9') {
+      const openModal = Array.from(document.querySelectorAll('.mbg:not(.hidden)')).pop();
+      if (openModal) {
+        e.preventDefault();
+        const subBtn = openModal.querySelector('button[type="submit"]');
+        if (subBtn && !subBtn.disabled) subBtn.click();
+        return;
+      }
+    }
+
+    // 4. Tasto F2: apre "Nuovo" nella sezione attiva quando non si sta scrivendo
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === 'F2' && !isTyping) {
+      e.preventDefault();
+      const activeSec = document.querySelector('section:not(.hidden)');
+      if (activeSec) {
+        const newBtn = Array.from(activeSec.querySelectorAll('button')).find(b => b.textContent.trim().startsWith('+'));
+        if (newBtn) newBtn.click();
+      }
+      return;
+    }
+
+    // 5. Invio nei campi Input passa al campo successivo (stile gestionale desktop)
+    if (e.key === 'Enter' && (tag === 'INPUT' || tag === 'SELECT')) {
+      const inp = document.activeElement;
+      if (inp.type === 'submit' || inp.type === 'button') return;
+      if (inp.id === 'pd-client-search' || inp.id === 'd-client-search' || inp.id === 'p-client-search') return;
+      if (inp.id === 'pd-causale-inp' || inp.classList.contains('pd-c')) return;
+      const form = inp.closest('form');
+      if (form) {
+        e.preventDefault();
+        const fields = Array.from(form.querySelectorAll('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')).filter(el => el.offsetParent !== null);
+        const idx = fields.indexOf(inp);
+        if (idx >= 0 && idx + 1 < fields.length) {
+          fields[idx + 1].focus();
+          if (fields[idx + 1].select) fields[idx + 1].select();
+        }
+      }
+    }
+  });
+})();
