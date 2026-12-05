@@ -88,27 +88,67 @@ var editPdId = null;
 function getSortedCausali() {
   return allCausali.slice().sort((a, b) => String(a.descrizione || '').localeCompare(String(b.descrizione || ''), 'it'));
 }
+var causaleIdx = -1;
+
+function positionDropFixed(inp, box) {
+  const r = inp.getBoundingClientRect();
+  box.style.position = 'fixed';
+  box.style.top = (r.bottom + 2) + 'px';
+  box.style.left = r.left + 'px';
+  box.style.width = r.width + 'px';
+  box.style.zIndex = '99999';
+}
+
+function navDropKeys(e, boxId, itemSel) {
+  const box = document.getElementById(boxId);
+  if (!box || box.classList.contains('hidden')) return;
+  const items = Array.from(box.querySelectorAll(itemSel));
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    e.stopPropagation();
+    causaleIdx = (causaleIdx + 1) % items.length;
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopPropagation();
+    causaleIdx = (causaleIdx - 1 + items.length) % items.length;
+  } else if (e.key === 'Enter' && causaleIdx >= 0 && items[causaleIdx]) {
+    e.preventDefault();
+    e.stopPropagation();
+    items[causaleIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    return;
+  } else {
+    return;
+  }
+  items.forEach((el, i) => {
+    el.style.outline = i === causaleIdx ? '2px solid var(--p)' : 'none';
+    el.style.background = i === causaleIdx ? '#dbeafe' : (el.dataset.bg || '#fff');
+    if (i === causaleIdx) el.scrollIntoView({ block: 'nearest' });
+  });
+}
 
 function setupCausaleSearchBox() {
   const sel = document.getElementById('pd-causale');
   if (!sel || sel.tagName !== 'SELECT') return;
   const wrap = document.createElement('div');
   wrap.style.position = 'relative';
-  wrap.innerHTML = `<input type="hidden" id="pd-causale" /><input id="pd-causale-inp" placeholder="Clicca o scrivi causale..." autocomplete="off" onfocus="this.select();openCausaleDrop()" oninput="openCausaleDrop()" onblur="setTimeout(()=>{const d=document.getElementById('pd-causale-drop');if(d)d.classList.add('hidden');},150)" required /><div id="pd-causale-drop" class="hidden" style="position:absolute;top:100%;left:0;right:0;max-height:210px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:1000"></div>`;
+  wrap.innerHTML = `<input type="hidden" id="pd-causale" /><input id="pd-causale-inp" placeholder="Clicca o scrivi causale..." autocomplete="off" onfocus="this.select();openCausaleDrop()" oninput="openCausaleDrop()" onkeydown="navDropKeys(event,'pd-causale-drop','.ca-opt')" onblur="setTimeout(()=>{const d=document.getElementById('pd-causale-drop');if(d)d.classList.add('hidden');},180)" required /><div id="pd-causale-drop" class="hidden" style="max-height:210px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)"></div>`;
   sel.replaceWith(wrap);
+  document.body.appendChild(document.getElementById('pd-causale-drop'));
 }
 
 function openCausaleDrop() {
   const inp = document.getElementById('pd-causale-inp');
   const box = document.getElementById('pd-causale-drop');
   if (!inp || !box) return;
+  causaleIdx = -1;
   const q = inp.value.toLowerCase().trim();
   const matches = getSortedCausali().filter(c => !q || (c.codice + ' - ' + c.descrizione).toLowerCase().includes(q));
   if (!matches.length) { box.classList.add('hidden'); return; }
-  box.innerHTML = matches.map(c => `<div onmousedown="pickCausaleDrop(${c.codice})" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.descrizione)}</b> <span style="float:right;color:var(--m);font-size:11px">Cod. ${c.codice}</span></div>`).join('');
+  box.innerHTML = matches.map(c => `<div class="ca-opt" data-bg="#fff" onmousedown="pickCausaleDrop(${c.codice})" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.descrizione)}</b> <span style="float:right;color:var(--m);font-size:11px">Cod. ${c.codice}</span></div>`).join('');
+  positionDropFixed(inp, box);
   box.classList.remove('hidden');
 }
-
 function pickCausaleDrop(cod) {
   const ca = allCausali.find(x => x.codice === cod);
   const hid = document.getElementById('pd-causale');
@@ -244,16 +284,45 @@ function getContoCol(c) {
   if (c.codice.endsWith('000')) return 'giallo';
   return '';
 }
+var contoIdx = -1;
+function navContoKeys(e, inp) {
+  const box = inp.nextElementSibling;
+  if (!box || box.classList.contains('hidden')) return;
+  const items = Array.from(box.querySelectorAll('.co-opt'));
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    e.stopPropagation();
+    contoIdx = (contoIdx + 1) % items.length;
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopPropagation();
+    contoIdx = (contoIdx - 1 + items.length) % items.length;
+  } else if (e.key === 'Enter' && contoIdx >= 0 && items[contoIdx]) {
+    e.preventDefault();
+    e.stopPropagation();
+    items[contoIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    return;
+  } else {
+    return;
+  }
+  items.forEach((el, i) => {
+    el.style.outline = i === contoIdx ? '2px solid var(--p)' : 'none';
+    if (i === contoIdx) el.scrollIntoView({ block: 'nearest' });
+  });
+}
 function openContoDrop(inp) {
   document.querySelectorAll('.pd-drop').forEach(el => { if (el !== inp.nextElementSibling) el.classList.add('hidden'); });
   const box = inp.nextElementSibling;
+  contoIdx = -1;
   const q = inp.value.toLowerCase().trim();
   const matches = allConti.filter(c => !q || (c.codice + ' - ' + c.descrizione).toLowerCase().includes(q));
   if (!matches.length) { box.classList.add('hidden'); return; }
   box.innerHTML = matches.map(c => {
     const bg = CONTO_BG[getContoCol(c)] || '#fff';
-    return `<div onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #e2e8f0;background:${bg}"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:#334155;font-size:10px">${esc(c.sezione)}</span></div>`;
+    return `<div class="co-opt" onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #e2e8f0;background:${bg}"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:#334155;font-size:10px">${esc(c.sezione)}</span></div>`;
   }).join('');
+  positionDropFixed(inp, box);
   box.classList.remove('hidden');
 }
 function pickContoDrop(el, val) {
@@ -262,17 +331,15 @@ function pickContoDrop(el, val) {
   if (inp) inp.value = val;
   drop.classList.add('hidden');
 }
-
 function addPdRow(defConto = '', lockSide = '', defNote = '') {
   const d = document.createElement('div');
   d.className = 'pd-r';
   d.style.cssText = 'display:grid;grid-template-columns:2.4fr 1fr 1fr 1.6fr 32px;gap:6px;margin-bottom:6px;align-items:center';
   const dDis = lockSide === 'A' ? 'disabled style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed"' : (lockSide === 'D' ? 'style="border:2px solid #16a34a;background:#f0fdf4;font-weight:700"' : '');
   const aDis = lockSide === 'D' ? 'disabled style="background:#f1f5f9;color:#94a3b8;cursor:not-allowed"' : (lockSide === 'A' ? 'style="border:2px solid #16a34a;background:#f0fdf4;font-weight:700"' : '');
-  d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),150)" required /><div class="pd-drop hidden" style="position:absolute;top:100%;left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:999"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="${lockSide==='A'?'---':'0.00'}" ${dDis} oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="${lockSide==='D'?'---':'0.00'}" ${aDis} oninput="calcPdTot()" /><input class="pd-n" value="${esc(defNote)}" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
+  d.innerHTML = `<div style="position:relative"><input class="pd-c" value="${esc(defConto)}" placeholder="Clicca o scrivi codice/conto..." onfocus="this.select();openContoDrop(this)" oninput="openContoDrop(this)" onkeydown="navContoKeys(event,this)" onblur="setTimeout(()=>this.nextElementSibling.classList.add('hidden'),180)" required /><div class="pd-drop hidden" style="max-height:190px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)"></div></div><input type="number" step="0.01" min="0" class="pd-d" placeholder="${lockSide==='A'?'---':'0.00'}" ${dDis} oninput="calcPdTot()" /><input type="number" step="0.01" min="0" class="pd-a" placeholder="${lockSide==='D'?'---':'0.00'}" ${aDis} oninput="calcPdTot()" /><input class="pd-n" value="${esc(defNote)}" placeholder="Dettaglio..." /><button type="button" onclick="this.parentElement.remove();calcPdTot()" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:4px">&times;</button>`;
   document.getElementById('pd-rows').appendChild(d);
 }
-
 function calcPdTot() {
   let td = 0, ta = 0;
   document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
