@@ -83,18 +83,57 @@ function pickPdClient(id) {
   });
 }
 var editPdId = null;
+var editPdId = null;
+
+function getSortedCausali() {
+  return allCausali.slice().sort((a, b) => String(a.descrizione || '').localeCompare(String(b.descrizione || ''), 'it'));
+}
+
+function setupCausaleSearchBox() {
+  const sel = document.getElementById('pd-causale');
+  if (!sel || sel.tagName !== 'SELECT') return;
+  const wrap = document.createElement('div');
+  wrap.style.position = 'relative';
+  wrap.innerHTML = `<input type="hidden" id="pd-causale" /><input id="pd-causale-inp" placeholder="Clicca o scrivi causale..." autocomplete="off" onfocus="this.select();openCausaleDrop()" oninput="openCausaleDrop()" onblur="setTimeout(()=>{const d=document.getElementById('pd-causale-drop');if(d)d.classList.add('hidden');},150)" required /><div id="pd-causale-drop" class="hidden" style="position:absolute;top:100%;left:0;right:0;max-height:210px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:1000"></div>`;
+  sel.replaceWith(wrap);
+}
+
+function openCausaleDrop() {
+  const inp = document.getElementById('pd-causale-inp');
+  const box = document.getElementById('pd-causale-drop');
+  if (!inp || !box) return;
+  const q = inp.value.toLowerCase().trim();
+  const matches = getSortedCausali().filter(c => !q || (c.codice + ' - ' + c.descrizione).toLowerCase().includes(q));
+  if (!matches.length) { box.classList.add('hidden'); return; }
+  box.innerHTML = matches.map(c => `<div onmousedown="pickCausaleDrop(${c.codice})" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.descrizione)}</b> <span style="float:right;color:var(--m);font-size:11px">Cod. ${c.codice}</span></div>`).join('');
+  box.classList.remove('hidden');
+}
+
+function pickCausaleDrop(cod) {
+  const ca = allCausali.find(x => x.codice === cod);
+  const hid = document.getElementById('pd-causale');
+  const inp = document.getElementById('pd-causale-inp');
+  const box = document.getElementById('pd-causale-drop');
+  if (hid) hid.value = cod || '';
+  if (inp) inp.value = ca ? (ca.descrizione + ' (' + ca.codice + ')') : '';
+  if (box) box.classList.add('hidden');
+  onCausaleChange();
+}
+
 async function openPdModal() {
   editPdId = null;
   const m = document.getElementById('pd-modal');
   if (m) { document.body.appendChild(m); m.classList.remove('hidden'); }
   if (!allCausali.length || !allConti.length) await loadContabilita();
+  setupCausaleSearchBox();
   document.getElementById('pd-form').reset();
   document.getElementById('pd-data').value = todayStr;
+  document.getElementById('pd-causale').value = '';
+  if (document.getElementById('pd-causale-inp')) document.getElementById('pd-causale-inp').value = '';
   document.getElementById('pd-client').value = '';
   document.getElementById('pd-client-selected').textContent = '';
   document.getElementById('pd-client-results').classList.add('hidden');
   document.getElementById('pd-desc').removeAttribute('required');
-  document.getElementById('pd-causale').innerHTML = '<option value="">-- Seleziona Causale --</option>' + allCausali.map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
   document.getElementById('pd-rows').innerHTML = '';
   const gBox = document.getElementById('pd-guida-box');
   if (gBox) gBox.classList.add('hidden');
@@ -102,14 +141,17 @@ async function openPdModal() {
   addPdRow();
   calcPdTot();
 }
-
 async function editPartitaDoppia(id) {
   const p = allPartitaDoppia.find(x => x.id === id);
   if (!p) return;
   await openPdModal();
   editPdId = id;
   document.getElementById('pd-data').value = p.data_reg || todayStr;
+  const ca = allCausali.find(x => x.codice === p.causale_codice);
   document.getElementById('pd-causale').value = p.causale_codice || '';
+  if (document.getElementById('pd-causale-inp')) {
+    document.getElementById('pd-causale-inp').value = ca ? (ca.descrizione + ' (' + ca.codice + ')') : (p.causale_codice || '');
+  }
   document.getElementById('pd-num').value = p.numero_doc || '';
   document.getElementById('pd-desc').value = p.descrizione || '';
   if (p.cliente_id) pickPdClient(p.cliente_id);
@@ -284,7 +326,7 @@ async function deletePartitaDoppia(id) {
 function renderPartitaDoppia() {
   const selC = document.getElementById('pd-flt-causale');
   if (selC && selC.options.length <= 1) {
-    selC.innerHTML = '<option value="">Tutte le causali</option>' + allCausali.map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
+    selC.innerHTML = '<option value="">Tutte le causali</option>' + getSortedCausali().map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
   }
   const dal = document.getElementById('pd-dal').value;
   const al = document.getElementById('pd-al').value;
@@ -381,7 +423,7 @@ function renderContiTable() {
   }).join('') + '</tbody></table></div>';
 }
 function renderCausaliTable() {
-  document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + allCausali.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
+  document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + getSortedCausali().map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
 document.getElementById('conto-form').addEventListener('submit', async (e) => {
   e.preventDefault();
