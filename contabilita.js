@@ -324,7 +324,6 @@ function renderPartitaDoppia() {
     return `<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice || ''} ${esc(ca ? ca.descrizione : '')}</span>${p.numero_doc ? `<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>` : ''}${clN ? `<span class="bdg bg-ok">${esc(clN)}</span>` : ''}</div><div class="fg"><b>Totale: ${Number(p.totale || 0).toFixed(2)} €</b><button onclick="editPartitaDoppia('${p.id}')" class="btn bo sm" style="padding:3px 8px">Modifica</button><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
   }).join('');
 }
-
 function renderMastrini() {
   const dal = document.getElementById('mast-dal') ? document.getElementById('mast-dal').value : '';
   const al = document.getElementById('mast-al') ? document.getElementById('mast-al').value : '';
@@ -353,40 +352,60 @@ function renderMastrini() {
     return `<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo >= 0 ? 'bg-ok' : 'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>` + m.mov.map(x => `<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc || '-')}</td><td>${esc(x.desc)} ${x.cl ? '<b>(' + esc(x.cl) + ')</b>' : ''}</td><td style="text-align:right">${x.dare ? x.dare.toFixed(2) + ' €' : ''}</td><td style="text-align:right">${x.avere ? x.avere.toFixed(2) + ' €' : ''}</td></tr>`).join('') + '</tbody></table></div>';
   }).join('');
 }
-async function setContoColore(codice, colore) {
-  await sbFetch('/rest/v1/piano_conti?codice=eq.' + encodeURIComponent(codice), {
-    method: 'PATCH',
-    body: JSON.stringify({ colore: colore })
-  });
+var editContoOrig = null;
+function editConto(codice) {
   const c = allConti.find(x => x.codice === codice);
-  if (c) c.colore = colore;
-  renderContiTable();
+  if (!c) return;
+  editContoOrig = codice;
+  document.getElementById('c-cod').value = c.codice;
+  document.getElementById('c-desc').value = c.descrizione;
+  document.getElementById('c-sez').value = c.sezione || 'P';
+  document.getElementById('c-sotto').value = c.sottoconto || '';
+  if (document.getElementById('c-colore')) {
+    document.getElementById('c-colore').value = getContoCol(c) || 'bianco';
+  }
+  const btn = document.querySelector('#conto-form button[type="submit"]');
+  if (btn) btn.textContent = 'Salva Modifica';
+  document.getElementById('conto-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-
+async function deleteConto(codice) {
+  if (!confirm('Eliminare il conto ' + codice + '?')) return;
+  await sbFetch('/rest/v1/piano_conti?codice=eq.' + encodeURIComponent(codice), { method: 'DELETE' });
+  await loadContabilita();
+}
 function renderContiTable() {
-  document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th><th style="padding:8px">Colore</th></tr></thead><tbody>' + allConti.map(c => {
+  document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th><th style="padding:8px;text-align:right">Azioni</th></tr></thead><tbody>' + allConti.map(c => {
     const col = getContoCol(c);
     const bg = CONTO_BG[col] || '#fff';
-    return `<tr style="border-bottom:1px solid #cbd5e1;background:${bg}"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td><td style="padding:4px 8px"><select onchange="setContoColore('${esc(c.codice)}',this.value)" style="padding:2px 6px;font-size:11px;width:auto;background:#fff"><option value="" ${col===''?'selected':''}>Bianco</option><option value="verde" ${col==='verde'?'selected':''}>Verde</option><option value="giallo" ${col==='giallo'?'selected':''}>Giallo</option><option value="rosa" ${col==='rosa'?'selected':''}>Rosa</option><option value="azzurro" ${col==='azzurro'?'selected':''}>Azzurro</option></select></td></tr>`;
+    return `<tr style="border-bottom:1px solid #cbd5e1;background:${bg}"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td><td style="padding:4px 8px;text-align:right"><button type="button" onclick="editConto('${esc(c.codice)}')" class="btn bo sm" style="padding:2px 8px;background:#fff">Modifica</button> <button type="button" onclick="deleteConto('${esc(c.codice)}')" class="btn sm" style="padding:2px 8px;background:#fee2e2;color:#991b1b">Elimina</button></td></tr>`;
   }).join('') + '</tbody></table></div>';
 }
-
 function renderCausaliTable() {
   document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + allCausali.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-
 document.getElementById('conto-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await sbFetch('/rest/v1/piano_conti', {
-    method: 'POST',
-    body: JSON.stringify({
-      codice: document.getElementById('c-cod').value.trim(),
-      descrizione: document.getElementById('c-desc').value.trim(),
-      sezione: document.getElementById('c-sez').value,
-      sottoconto: document.getElementById('c-sotto').value,
-      colore: document.getElementById('c-colore') ? document.getElementById('c-colore').value : ''
-    })
-  });
+  const payload = {
+    codice: document.getElementById('c-cod').value.trim(),
+    descrizione: document.getElementById('c-desc').value.trim(),
+    sezione: document.getElementById('c-sez').value,
+    sottoconto: document.getElementById('c-sotto').value,
+    colore: document.getElementById('c-colore') ? (document.getElementById('c-colore').value || 'bianco') : ''
+  };
+  if (editContoOrig) {
+    await sbFetch('/rest/v1/piano_conti?codice=eq.' + encodeURIComponent(editContoOrig), {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    });
+    editContoOrig = null;
+    const btn = document.querySelector('#conto-form button[type="submit"]');
+    if (btn) btn.textContent = '+ Aggiungi';
+  } else {
+    await sbFetch('/rest/v1/piano_conti', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
   document.getElementById('conto-form').reset();
   await loadContabilita();
 });
