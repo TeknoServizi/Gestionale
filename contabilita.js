@@ -191,16 +191,28 @@ function onCausaleChange() {
   gBox.classList.toggle('hidden', !guida);
   calcPdTot();
 }
+const CONTO_BG = { verde: '#86efac', giallo: '#fef08a', rosa: '#f9a8d4', azzurro: '#7dd3fc' };
+const CONTO_VERDI_DEF = new Set(['0101001','0101004','0101008','0101009','0101016','0102001','0104001','0111005','0111007','0111008','0116002','0116099','0201001','0207003','0207004','0207006','0207008','0207009','0208014','0301001','0301002','0301003','0301004','0301101','0301102','0303002','0303005','0303008','0303012','0303030','0303031','0304004','0304013','0304014','0304015','0304016','0304030','0304031','0304032','0304033','0305002','0305004','0305008','0305009','0305032','0305100','0305101','0306001','0306002','0306004','0306006','0306008','0306009','0306099','0307002','0307003','0308001','0308004','0308006','0309001','0309002','0309012','0309013','0309014','0501001','0501002','0501003','0501004','0501007']);
+function getContoCol(c) {
+  if (c.colore) return c.colore;
+  if (CONTO_VERDI_DEF.has(c.codice)) return 'verde';
+  if (c.codice === '0100000') return 'azzurro';
+  if (['0200000','0300000','0500000','0600000','0700000'].includes(c.codice)) return 'rosa';
+  if (c.codice.endsWith('000')) return 'giallo';
+  return '';
+}
 function openContoDrop(inp) {
   document.querySelectorAll('.pd-drop').forEach(el => { if (el !== inp.nextElementSibling) el.classList.add('hidden'); });
   const box = inp.nextElementSibling;
   const q = inp.value.toLowerCase().trim();
   const matches = allConti.filter(c => !q || (c.codice + ' - ' + c.descrizione).toLowerCase().includes(q));
   if (!matches.length) { box.classList.add('hidden'); return; }
-  box.innerHTML = matches.map(c => `<div onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:var(--m);font-size:10px">${esc(c.sezione)}</span></div>`).join('');
+  box.innerHTML = matches.map(c => {
+    const bg = CONTO_BG[getContoCol(c)] || '#fff';
+    return `<div onmousedown="pickContoDrop(this,'${esc(c.codice + ' - ' + c.descrizione)}')" style="padding:6px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #e2e8f0;background:${bg}"><b>${esc(c.codice)}</b> - ${esc(c.descrizione)} <span style="float:right;color:#334155;font-size:10px">${esc(c.sezione)}</span></div>`;
+  }).join('');
   box.classList.remove('hidden');
 }
-
 function pickContoDrop(el, val) {
   const drop = el.parentElement;
   const inp = drop.previousElementSibling;
@@ -340,15 +352,40 @@ function renderMastrini() {
     return `<div class="card"><div class="fb" style="margin-bottom:8px"><b style="color:var(--p)">${esc(k)}</b><div class="fg" style="font-size:12px"><span>Dare: <b>${m.dare.toFixed(2)} €</b></span><span>Avere: <b>${m.avere.toFixed(2)} €</b></span><span class="bdg ${saldo >= 0 ? 'bg-ok' : 'bg-no'}">Saldo: ${sLbl}</span></div></div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Data</th><th>Doc</th><th>Descrizione / Anagrafica</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>` + m.mov.map(x => `<tr style="border-top:1px solid #f1f5f9"><td>${fmtD(x.data)}</td><td>${esc(x.doc || '-')}</td><td>${esc(x.desc)} ${x.cl ? '<b>(' + esc(x.cl) + ')</b>' : ''}</td><td style="text-align:right">${x.dare ? x.dare.toFixed(2) + ' €' : ''}</td><td style="text-align:right">${x.avere ? x.avere.toFixed(2) + ' €' : ''}</td></tr>`).join('') + '</tbody></table></div>';
   }).join('');
 }
-function renderContiTable() {
-  document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th></tr></thead><tbody>' + allConti.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td></tr>`).join('') + '</tbody></table></div>';
+async function setContoColore(codice, colore) {
+  await sbFetch('/rest/v1/piano_conti?codice=eq.' + encodeURIComponent(codice), {
+    method: 'PATCH',
+    body: JSON.stringify({ colore: colore })
+  });
+  const c = allConti.find(x => x.codice === codice);
+  if (c) c.colore = colore;
+  renderContiTable();
 }
+
+function renderContiTable() {
+  document.getElementById('conti-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione</th><th style="padding:8px">Sezione</th><th style="padding:8px">Sottoconto</th><th style="padding:8px">Colore</th></tr></thead><tbody>' + allConti.map(c => {
+    const col = getContoCol(c);
+    const bg = CONTO_BG[col] || '#fff';
+    return `<tr style="border-bottom:1px solid #cbd5e1;background:${bg}"><td style="padding:6px 8px;font-weight:700">${esc(c.codice)}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.sezione)}</td><td style="padding:6px 8px">${esc(c.sottoconto || '-')}</td><td style="padding:4px 8px"><select onchange="setContoColore('${esc(c.codice)}',this.value)" style="padding:2px 6px;font-size:11px;width:auto;background:#fff"><option value="" ${col===''?'selected':''}>Bianco</option><option value="verde" ${col==='verde'?'selected':''}>Verde</option><option value="giallo" ${col==='giallo'?'selected':''}>Giallo</option><option value="rosa" ${col==='rosa'?'selected':''}>Rosa</option><option value="azzurro" ${col==='azzurro'?'selected':''}>Azzurro</option></select></td></tr>`;
+  }).join('') + '</tbody></table></div>';
+}
+
 function renderCausaliTable() {
   document.getElementById('causali-table').innerHTML = '<div class="card" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--p);color:#fff;text-align:left"><th style="padding:8px">Codice</th><th style="padding:8px">Descrizione Causale</th><th style="padding:8px">Registro IVA</th></tr></thead><tbody>' + allCausali.map(c => `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;font-weight:700">${c.codice}</td><td style="padding:6px 8px">${esc(c.descrizione)}</td><td style="padding:6px 8px">${esc(c.registro || '-')}</td></tr>`).join('') + '</tbody></table></div>';
 }
+
 document.getElementById('conto-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await sbFetch('/rest/v1/piano_conti', { method: 'POST', body: JSON.stringify({ codice: document.getElementById('c-cod').value.trim(), descrizione: document.getElementById('c-desc').value.trim(), sezione: document.getElementById('c-sez').value, sottoconto: document.getElementById('c-sotto').value }) });
+  await sbFetch('/rest/v1/piano_conti', {
+    method: 'POST',
+    body: JSON.stringify({
+      codice: document.getElementById('c-cod').value.trim(),
+      descrizione: document.getElementById('c-desc').value.trim(),
+      sezione: document.getElementById('c-sez').value,
+      sottoconto: document.getElementById('c-sotto').value,
+      colore: document.getElementById('c-colore') ? document.getElementById('c-colore').value : ''
+    })
+  });
   document.getElementById('conto-form').reset();
   await loadContabilita();
 });
