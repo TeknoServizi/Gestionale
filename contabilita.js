@@ -66,18 +66,22 @@ function openPdAnagSearch() {
   box.classList.remove('hidden');
   box.innerHTML = renderAnagTable(allClients.filter(c => matchAnag(c, raw)), 'pickPdClient');
 }
-
 function pickPdClient(id) {
   const c = allClients.find(x => x.id === id);
   if (!c) return;
   const nom = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' - ');
   document.getElementById('pd-client').value = c.id;
   document.getElementById('pd-client-search').value = nom;
-  document.getElementById('pd-client-selected').textContent = 'Collegato: ' + nom;
+  document.getElementById('pd-client-selected').textContent = 'Sottoconto: ' + nom;
   document.getElementById('pd-client-results').classList.add('hidden');
+  document.querySelectorAll('#pd-rows .pd-r').forEach(r => {
+    const cVal = r.querySelector('.pd-c').value;
+    if (cVal.startsWith('0104001') || cVal.startsWith('0201001')) {
+      r.querySelector('.pd-n').value = nom;
+    }
+  });
 }
 var editPdId = null;
-
 async function openPdModal() {
   editPdId = null;
   const m = document.getElementById('pd-modal');
@@ -119,7 +123,6 @@ async function editPartitaDoppia(id) {
   });
   calcPdTot();
 }
-
 function onCausaleChange() {
   const cod = parseInt(document.getElementById('pd-causale').value, 10);
   const ca = allCausali.find(x => x.codice === cod);
@@ -129,42 +132,45 @@ function onCausaleChange() {
     descEl.value = ca.descrizione;
     descEl.dataset.autoDesc = ca.descrizione;
   }
+  const clId = document.getElementById('pd-client').value;
+  const clObj = clId ? allClients.find(x => x.id === clId) : null;
+  const clNom = clObj ? new Array(clObj.ragione_sociale, clObj.nome_cognome).filter(Boolean).join(' - ') : '';
   const rows = document.getElementById('pd-rows');
   let guida = '';
   if (cod === 10) {
     rows.innerHTML = '';
+    addPdRow('0201001 - Fornitori', 'A', clNom || 'Seleziona fornitore sopra');
     addPdRow('0301001 - Ricambi e Raccorderia', 'D', 'Imponibile acquisto');
     addPdRow('0116002 - IVA c/acquisti', 'D', 'Importo IVA');
-    addPdRow('0201001 - Fornitori', 'A', 'Totale fattura fornitore');
-    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci Imponibile e IVA in <b>DARE</b>, e il Totale fattura in <b>AVERE</b> sul Fornitore.';
+    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci il Totale fattura in <b>AVERE</b> sul Fornitore (' + esc(clNom || '0201001') + '), e Imponibile + IVA in <b>DARE</b>.';
   } else if (cod === 11) {
     rows.innerHTML = '';
-    addPdRow('0201001 - Fornitori', 'D', 'Totale nota credito');
+    addPdRow('0201001 - Fornitori', 'D', clNom || 'Seleziona fornitore sopra');
     addPdRow('0301001 - Ricambi e Raccorderia', 'A', 'Imponibile stornato');
     addPdRow('0116002 - IVA c/acquisti', 'A', 'IVA stornata');
     guida = '<b>Guida Nota Credito da Fornitore:</b> inserisci il Totale in <b>DARE</b> sul Fornitore, e Imponibile + IVA in <b>AVERE</b>.';
   } else if (cod === 20) {
     rows.innerHTML = '';
-    addPdRow('0104001 - Clienti', 'D', 'Totale fattura cliente');
+    addPdRow('0104001 - Clienti', 'D', clNom || 'Seleziona cliente sopra');
     addPdRow('0501002 - Manutenzione', 'A', 'Imponibile ricavo');
     addPdRow('0207004 - IVA c/vendite', 'A', 'Importo IVA');
-    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente, e Imponibile + IVA in <b>AVERE</b>.';
+    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente (' + esc(clNom || '0104001') + '), e Imponibile + IVA in <b>AVERE</b>.';
   } else if (cod === 21) {
     rows.innerHTML = '';
+    addPdRow('0104001 - Clienti', 'A', clNom || 'Seleziona cliente sopra');
     addPdRow('0501002 - Manutenzione', 'D', 'Imponibile stornato');
     addPdRow('0207004 - IVA c/vendite', 'D', 'IVA stornata');
-    addPdRow('0104001 - Clienti', 'A', 'Totale nota credito');
-    guida = '<b>Guida Nota Credito a Cliente:</b> inserisci Imponibile + IVA in <b>DARE</b>, e il Totale in <b>AVERE</b> sul Cliente.';
+    guida = '<b>Guida Nota Credito a Cliente:</b> inserisci il Totale in <b>AVERE</b> sul Cliente, e Imponibile + IVA in <b>DARE</b>.';
   } else if (cod === 63 || cod === 60) {
     const cFin = cod === 60 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
     rows.innerHTML = '';
     addPdRow(cFin, 'D', 'Importo incassato');
-    addPdRow('0104001 - Clienti', 'A', 'Chiusura credito cliente');
+    addPdRow('0104001 - Clienti', 'A', clNom || 'Chiusura credito cliente');
     guida = '<b>Guida Incasso da Cliente:</b> entra denaro in <b>DARE</b> (Banca/Cassa) e si chiude il Cliente in <b>AVERE</b>.';
   } else if (cod === 53 || cod === 50) {
     const cFin = cod === 50 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
     rows.innerHTML = '';
-    addPdRow('0201001 - Fornitori', 'D', 'Chiusura debito fornitore');
+    addPdRow('0201001 - Fornitori', 'D', clNom || 'Chiusura debito fornitore');
     addPdRow(cFin, 'A', 'Importo pagato');
     guida = '<b>Guida Pagamento a Fornitore:</b> si chiude il Fornitore in <b>DARE</b> ed esce denaro in <b>AVERE</b> (Banca/Cassa).';
   } else if (cod === 80) {
