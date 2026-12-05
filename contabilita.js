@@ -667,14 +667,14 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
 (function initMobileSandwichMenu() {
   const style = document.createElement('style');
   style.textContent = `
-    @media (max-width: 850px) {
-      #mob-menu-btn { display: inline-flex !important; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-right: 8px; }
+    @media (max-width: 1024px) {
+      #mob-menu-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.45); border-radius: 8px; padding: 8px 11px; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
       #mob-drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 99990; }
       #mob-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 265px; max-width: 82vw; background: #fff; z-index: 99991; padding: 18px 14px; box-shadow: 6px 0 24px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 8px; }
       #mob-drawer button.mob-nav-it { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-size: 15px; font-weight: 600; cursor: pointer; }
       #mob-drawer button.mob-nav-it.active { background: var(--p); color: #fff; border-color: var(--p); }
     }
-    @media (min-width: 851px) {
+    @media (min-width: 1025px) {
       #mob-menu-btn, #mob-drawer-bg, #mob-drawer { display: none !important; }
     }
   `;
@@ -687,10 +687,15 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
     if (!esciBtn || !appBtn || document.getElementById('mob-menu-btn')) return;
 
     const topbar = esciBtn.parentElement;
+    topbar.style.display = 'flex';
+    topbar.style.alignItems = 'center';
+    topbar.style.justifyContent = 'space-between';
+    topbar.style.gap = '8px';
+
     const navBar = appBtn.parentElement;
 
     function applyMobileLayout() {
-      if (window.innerWidth <= 850) {
+      if (window.innerWidth <= 1024) {
         navBar.style.setProperty('display', 'none', 'important');
       } else {
         navBar.style.removeProperty('display');
@@ -702,8 +707,17 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
     const btn = document.createElement('button');
     btn.id = 'mob-menu-btn';
     btn.type = 'button';
-    btn.innerHTML = '&#9776; Menu';
+    btn.innerHTML = '&#9776;';
     topbar.insertBefore(btn, topbar.firstChild);
+
+    const midBox = btn.nextElementSibling;
+    if (midBox && midBox !== esciBtn) {
+      midBox.style.flex = '1';
+      midBox.style.display = 'flex';
+      midBox.style.flexDirection = 'column';
+      midBox.style.alignItems = 'center';
+      midBox.style.textAlign = 'center';
+    }
 
     const bg = document.createElement('div');
     bg.id = 'mob-drawer-bg';
