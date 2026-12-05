@@ -269,17 +269,39 @@ async function deletePartitaDoppia(id) {
   await loadContabilita();
 }
 function renderPartitaDoppia() {
+  const selC = document.getElementById('pd-flt-causale');
+  if (selC && selC.options.length <= 1) {
+    selC.innerHTML = '<option value="">Tutte le causali</option>' + allCausali.map(c => `<option value="${c.codice}">${c.codice} - ${esc(c.descrizione)}</option>`).join('');
+  }
   const dal = document.getElementById('pd-dal').value;
   const al = document.getElementById('pd-al').value;
+  const fCaus = selC ? selC.value : '';
   const q = (document.getElementById('pd-search').value || '').toLowerCase().trim();
   const list = allPartitaDoppia.filter(p => {
     if (dal && p.data_reg < dal) return false;
     if (al && p.data_reg > al) return false;
+    if (fCaus && String(p.causale_codice) !== fCaus) return false;
     if (!q) return true;
     const cl = allClients.find(x => x.id === p.cliente_id);
     const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' ') : '';
     return new Array(p.descrizione, p.numero_doc, clN, String(p.causale_codice || ''), JSON.stringify(p.righe || new Array())).some(v => String(v).toLowerCase().includes(q));
   });
+  let ivaCred = 0, ivaDeb = 0;
+  list.forEach(p => {
+    const rList = Array.isArray(p.righe) ? p.righe : new Array();
+    rList.forEach(r => {
+      if (r.codice === '0207003' || r.codice === '0116002' || r.codice === '0207004') {
+        ivaCred += Number(r.dare) || 0;
+        ivaDeb += Number(r.avere) || 0;
+      }
+    });
+  });
+  const saldoIva = ivaDeb - ivaCred;
+  const ivaBox = document.getElementById('pd-iva-summary');
+  if (ivaBox) {
+    const lbl = saldoIva > 0 ? `<span class="bdg bg-no">IVA da Versare: ${saldoIva.toFixed(2)} €</span>` : `<span class="bdg bg-ok">IVA a Credito: ${Math.abs(saldoIva).toFixed(2)} €</span>`;
+    ivaBox.innerHTML = `<div class="fb" style="font-size:12px"><div><b>Riepilogo IVA (Movimenti filtrati: ${list.length})</b> — IVA Vendite (Avere): <b>${ivaDeb.toFixed(2)} €</b> | IVA Acquisti (Dare): <b>${ivaCred.toFixed(2)} €</b></div><div>${lbl}</div></div>`;
+  }
   document.getElementById('pd-list').innerHTML = list.length === 0 ? '<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessuna registrazione trovata.</div>' : list.map(p => {
     const ca = allCausali.find(x => x.codice === p.causale_codice);
     const cl = allClients.find(x => x.id === p.cliente_id);
@@ -289,11 +311,16 @@ function renderPartitaDoppia() {
     return `<div class="card"><div class="fb" style="margin-bottom:6px"><div class="fg"><b style="color:var(--p)">${fmtD(p.data_reg)}</b><span class="bdg">${p.causale_codice || ''} ${esc(ca ? ca.descrizione : '')}</span>${p.numero_doc ? `<span class="bdg bg-td">Doc: ${esc(p.numero_doc)}</span>` : ''}${clN ? `<span class="bdg bg-ok">${esc(clN)}</span>` : ''}</div><div class="fg"><b>Totale: ${Number(p.totale || 0).toFixed(2)} €</b><button onclick="editPartitaDoppia('${p.id}')" class="btn bo sm" style="padding:3px 8px">Modifica</button><button onclick="deletePartitaDoppia('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b;padding:3px 8px">Elimina</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(p.descrizione)}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="color:var(--m);text-align:left"><th>Conto</th><th style="text-align:right">Dare</th><th style="text-align:right">Avere</th></tr></thead><tbody>${rHtml}</tbody></table></div>`;
   }).join('');
 }
+
 function renderMastrini() {
+  const dal = document.getElementById('mast-dal') ? document.getElementById('mast-dal').value : '';
+  const al = document.getElementById('mast-al') ? document.getElementById('mast-al').value : '';
   const fc = (document.getElementById('mast-conto').value || '').toLowerCase().trim();
   const fa = (document.getElementById('mast-anag').value || '').toLowerCase().trim();
   const map = {};
   allPartitaDoppia.forEach(p => {
+    if (dal && p.data_reg < dal) return;
+    if (al && p.data_reg > al) return;
     const cl = allClients.find(x => x.id === p.cliente_id);
     const clN = cl ? new Array(cl.ragione_sociale, cl.nome_cognome).filter(Boolean).join(' - ') : '';
     if (fa && !clN.toLowerCase().includes(fa)) return;
