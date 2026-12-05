@@ -4,6 +4,7 @@ var DEF_CONTI = [
   {codice:'0104001',descrizione:'Clienti',sezione:'P',sottoconto:'C'},
   {codice:'0116002',descrizione:'IVA c/acquisti',sezione:'P',sottoconto:''},
   {codice:'0201001',descrizione:'Fornitori',sezione:'P',sottoconto:'F'},
+  {codice:'0207003',descrizione:'IVA c/Erario',sezione:'P',sottoconto:''},
   {codice:'0207004',descrizione:'IVA c/vendite',sezione:'P',sottoconto:''},
   {codice:'0207005',descrizione:'Erario c/IVA',sezione:'P',sottoconto:''},
   {codice:'0301001',descrizione:'Ricambi e Raccorderia',sezione:'E',sottoconto:''},
@@ -141,25 +142,25 @@ function onCausaleChange() {
     rows.innerHTML = '';
     addPdRow('0201001 - Fornitori', 'A', clNom || 'Seleziona fornitore sopra');
     addPdRow('0301001 - Ricambi e Raccorderia', 'D', 'Imponibile acquisto');
-    addPdRow('0116002 - IVA c/acquisti', 'D', 'Importo IVA');
-    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci il Totale fattura in <b>AVERE</b> sul Fornitore (' + esc(clNom || '0201001') + '), e Imponibile + IVA in <b>DARE</b>.';
+    addPdRow('0207003 - IVA c/Erario', 'D', 'Importo IVA');
+    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci il Totale fattura in <b>AVERE</b> sul Fornitore (' + esc(clNom || '0201001') + '), e Imponibile + IVA (0207003) in <b>DARE</b>.';
   } else if (cod === 11) {
     rows.innerHTML = '';
     addPdRow('0201001 - Fornitori', 'D', clNom || 'Seleziona fornitore sopra');
     addPdRow('0301001 - Ricambi e Raccorderia', 'A', 'Imponibile stornato');
-    addPdRow('0116002 - IVA c/acquisti', 'A', 'IVA stornata');
+    addPdRow('0207003 - IVA c/Erario', 'A', 'IVA stornata');
     guida = '<b>Guida Nota Credito da Fornitore:</b> inserisci il Totale in <b>DARE</b> sul Fornitore, e Imponibile + IVA in <b>AVERE</b>.';
   } else if (cod === 20) {
     rows.innerHTML = '';
     addPdRow('0104001 - Clienti', 'D', clNom || 'Seleziona cliente sopra');
     addPdRow('0501002 - Manutenzione', 'A', 'Imponibile ricavo');
-    addPdRow('0207004 - IVA c/vendite', 'A', 'Importo IVA');
-    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente (' + esc(clNom || '0104001') + '), e Imponibile + IVA in <b>AVERE</b>.';
+    addPdRow('0207003 - IVA c/Erario', 'A', 'Importo IVA');
+    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente (' + esc(clNom || '0104001') + '), e Imponibile + IVA (0207003) in <b>AVERE</b>.';
   } else if (cod === 21) {
     rows.innerHTML = '';
     addPdRow('0104001 - Clienti', 'A', clNom || 'Seleziona cliente sopra');
     addPdRow('0501002 - Manutenzione', 'D', 'Imponibile stornato');
-    addPdRow('0207004 - IVA c/vendite', 'D', 'IVA stornata');
+    addPdRow('0207003 - IVA c/Erario', 'D', 'IVA stornata');
     guida = '<b>Guida Nota Credito a Cliente:</b> inserisci il Totale in <b>AVERE</b> sul Cliente, e Imponibile + IVA in <b>DARE</b>.';
   } else if (cod === 63 || cod === 60) {
     const cFin = cod === 60 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
@@ -175,7 +176,7 @@ function onCausaleChange() {
     guida = '<b>Guida Pagamento a Fornitore:</b> si chiude il Fornitore in <b>DARE</b> ed esce denaro in <b>AVERE</b> (Banca/Cassa).';
   } else if (cod === 80) {
     rows.innerHTML = '';
-    addPdRow('0207005 - Erario c/IVA', 'D', 'Importo tributo / F24');
+    addPdRow('0207003 - IVA c/Erario', 'D', 'Importo tributo / F24');
     addPdRow('0102001 - Banca Unicredit', 'A', 'Addebito banca F24');
     guida = '<b>Guida Pagamento F24:</b> inserisci il tributo in <b>DARE</b> e l\'uscita Banca in <b>AVERE</b>.';
   }
