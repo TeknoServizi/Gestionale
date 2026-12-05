@@ -668,9 +668,7 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
   const style = document.createElement('style');
   style.textContent = `
     @media (max-width: 850px) {
-      .side, nav.side, aside.side { display: none !important; }
-      .main, main.main { margin-left: 0 !important; padding-bottom: 24px !important; width: 100% !important; }
-      #mob-menu-btn { display: inline-flex !important; align-items: center; gap: 6px; background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+      #mob-menu-btn { display: inline-flex !important; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-right: 8px; }
       #mob-drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 99990; }
       #mob-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 265px; max-width: 82vw; background: #fff; z-index: 99991; padding: 18px 14px; box-shadow: 6px 0 24px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 8px; }
       #mob-drawer button.mob-nav-it { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -683,9 +681,23 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
   document.head.appendChild(style);
 
   function buildMobileMenu() {
-    const topbar = document.querySelector('.top, header.top, .topbar');
-    const side = document.querySelector('.side, nav.side, aside.side');
-    if (!topbar || !side || document.getElementById('mob-menu-btn')) return;
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const esciBtn = allBtns.find(b => b.textContent.trim() === 'Esci');
+    const appBtn = allBtns.find(b => b.textContent.trim() === 'Appuntamenti');
+    if (!esciBtn || !appBtn || document.getElementById('mob-menu-btn')) return;
+
+    const topbar = esciBtn.parentElement;
+    const navBar = appBtn.parentElement;
+
+    function applyMobileLayout() {
+      if (window.innerWidth <= 850) {
+        navBar.style.setProperty('display', 'none', 'important');
+      } else {
+        navBar.style.removeProperty('display');
+      }
+    }
+    applyMobileLayout();
+    window.addEventListener('resize', applyMobileLayout);
 
     const btn = document.createElement('button');
     btn.id = 'mob-menu-btn';
@@ -710,7 +722,7 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
       drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e2e8f0;margin-bottom:4px"><b style="color:var(--p);font-size:16px">Menu Gestionale</b><button type="button" id="mob-close-x" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748b">&times;</button></div>';
       drawer.querySelector('#mob-close-x').onclick = closeDrawer;
 
-      const origBtns = Array.from(side.querySelectorAll('button')).filter(b => !b.classList.contains('hidden') && b.offsetStyle !== 'none');
+      const origBtns = Array.from(navBar.querySelectorAll('button')).filter(b => !b.classList.contains('hidden'));
       origBtns.forEach(ob => {
         const clone = document.createElement('button');
         clone.type = 'button';
@@ -732,5 +744,5 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
     document.body.appendChild(drawer);
   }
 
-  setInterval(buildMobileMenu, 800);
+  setInterval(buildMobileMenu, 600);
 })();
