@@ -673,11 +673,11 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
       #mob-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 265px; max-width: 82vw; background: #fff; z-index: 99991; padding: 18px 14px; box-shadow: 6px 0 24px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 8px; }
       #mob-drawer button.mob-nav-it { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-size: 15px; font-weight: 600; cursor: pointer; }
       #mob-drawer button.mob-nav-it.active { background: var(--p); color: #fff; border-color: var(--p); }
-      body::before, body::after, .wm, .watermark { left: 50% !important; transform: translate(-50%, -50%) !important; }
+            body::before, body::after, .wm, .watermark { background-position: center center !important; }
     }
     @media (min-width: 1025px) {
       #mob-menu-btn, #mob-drawer-bg, #mob-drawer { display: none !important; }
-      body::before, body::after, .wm, .watermark { left: calc(50% + 105px) !important; transform: translate(-50%, -50%) !important; }
+            body::before, body::after, .wm, .watermark { background-position: calc(50% + 105px) center !important; }
     }
   `;
   document.head.appendChild(style);
