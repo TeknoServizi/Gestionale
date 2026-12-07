@@ -401,6 +401,7 @@ function openAnagSearch(mode){
 function pickPlanClient(id){selectAnagFor('plan',id);}
 function pickDocClient(id){selectAnagFor('doc',id);}
 function openPlanningModal(cid=null,p=null){
+  const pm=document.getElementById('planning-modal');if(pm){document.body.appendChild(pm);pm.classList.remove('hidden');}
   const soloCli=allClients.filter(c=>!c.is_fornitore);
   if(soloCli.length===0)return alert('Inserisci prima almeno un cliente!');
   document.getElementById('planning-form').reset();
@@ -564,5 +565,5 @@ function printDoc(id){
   w.document.close();
 }
 </script>
-<script src="contabilita.js?v=8"></script>
+<script src="contabilita.js?v=9"></script>
 </body></html>
