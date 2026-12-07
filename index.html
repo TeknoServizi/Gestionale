@@ -425,7 +425,7 @@ function openPlanningModal(cid=null,p=null){
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{
     e.preventDefault();if(!document.getElementById('p-client').value)return alert('Cerca e seleziona un cliente dalla tabella!');const id=document.getElementById('p-id').value,sez=document.getElementById('p-sez').value,isApp=sez==='appuntamento';
     const mVal=document.getElementById('p-mag').value.trim(),mCode=mVal.split(' - ')[0].trim();
-    const mCodeEnd=(mVal.match(/\((\d+)\)\s*$/)||[])[1]||mCode;
+    const mParts=mVal.split('('),mCodeEnd=mParts.length>1?mParts[mParts.length-1].replace(')','').trim():mCode;
   const mObj=(typeof allMag!=='undefined'?allMag:new Array()).find(m=>magLabel(m).toLowerCase()===mVal.toLowerCase()||(m.codice_interno&&(m.codice_interno===mCode||m.codice_interno===mCodeEnd))||(m.codice_fornitore&&m.codice_fornitore.toLowerCase()===mVal.toLowerCase())||(m.nome&&m.nome.toLowerCase()===mVal.toLowerCase()));
    const oldP = id ? (window.allPlan || window.allPlanning || new Array()).find(x => x.id === id) : null;
   const keepMagId = mObj ? mObj.id : (mVal && oldP && oldP.magazzino_id ? oldP.magazzino_id : null);
