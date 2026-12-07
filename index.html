@@ -366,7 +366,7 @@ function setTechFilter(t){
   });
   loadPlanning();
 }
-function togglePlanFields(){const isApp=document.getElementById('p-sez').value==='appuntamento';document.getElementById('p-tech-row').classList.toggle('hidden',!isApp);document.getElementById('p-mag-row').classList.toggle('hidden',document.getElementById('p-sez').value!=='materiali');}
+function togglePlanFields(){const isApp=document.getElementById('p-sez').value==='appuntamento';const r=document.getElementById('p-tech-row');if(r)r.classList.toggle('hidden',!isApp);}
 async function loadPlanning(){
   const dv=document.getElementById('planning-date-filter').value;
   const isBox=currentTechFilter==='da_fare_box'||currentTechFilter==='standby'||currentTechFilter==='materiali';
