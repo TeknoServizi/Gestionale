@@ -425,7 +425,8 @@ function openPlanningModal(cid=null,p=null){
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{
     e.preventDefault();if(!document.getElementById('p-client').value)return alert('Cerca e seleziona un cliente dalla tabella!');const id=document.getElementById('p-id').value,sez=document.getElementById('p-sez').value,isApp=sez==='appuntamento';
     const mVal=document.getElementById('p-mag').value.trim(),mCode=mVal.split(' - ')[0].trim();
-  const mObj=allMag.find(m=>magLabel(m).toLowerCase()===mVal.toLowerCase()||(m.codice_interno&&m.codice_interno===mCode)||(m.codice_fornitore&&m.codice_fornitore.toLowerCase()===mVal.toLowerCase())||(m.nome&&m.nome.toLowerCase()===mVal.toLowerCase()));
+    const mCodeEnd=(mVal.match(/\((\d+)\)\s*$/)||[])[1]||mCode;
+  const mObj=(typeof allMag!=='undefined'?allMag:new Array()).find(m=>magLabel(m).toLowerCase()===mVal.toLowerCase()||(m.codice_interno&&(m.codice_interno===mCode||m.codice_interno===mCodeEnd))||(m.codice_fornitore&&m.codice_fornitore.toLowerCase()===mVal.toLowerCase())||(m.nome&&m.nome.toLowerCase()===mVal.toLowerCase()));
    const oldP = id ? (window.allPlan || window.allPlanning || new Array()).find(x => x.id === id) : null;
   const keepMagId = mObj ? mObj.id : (mVal && oldP && oldP.magazzino_id ? oldP.magazzino_id : null);
   const body={sezione:sez,cliente_id:document.getElementById('p-client').value,data_appuntamento:isApp?document.getElementById('p-data').value:null,ora_appuntamento:isApp?document.getElementById('p-ora').value:null,tecnico_email:isApp?document.getElementById('p-tecnico').value:null,tipologia:document.getElementById('p-tipo').value,magazzino_id:keepMagId,magazzino_qty:keepMagId?(parseInt(document.getElementById('p-mag-qty').value,10)||1):1,descrizione_lavoro:document.getElementById('p-desc').value.trim()};
