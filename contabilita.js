@@ -769,3 +769,103 @@ setTimeout(() => {
     if (m) document.body.appendChild(m);
   });
 }, 800);
+/* === TENDINE INTERATTIVE MAGAZZINO E FORNITORI (CON FRECCE + INVIO) === */
+(function initMagAndFornDrops() {
+  function attachSmartDrop(inpId, getItemsFn, onPickFn) {
+    const inp = document.getElementById(inpId);
+    if (!inp || inp.dataset.smartDrop) return;
+    inp.dataset.smartDrop = '1';
+    inp.removeAttribute('list');
+    inp.setAttribute('autocomplete', 'off');
+
+    const box = document.createElement('div');
+    box.className = 'smart-drop hidden';
+    box.style.cssText = 'max-height:200px;overflow-y:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22)';
+    document.body.appendChild(box);
+
+    let idx = -1;
+
+    function renderDrop() {
+      idx = -1;
+      const q = inp.value.toLowerCase().trim();
+      const items = getItemsFn(q);
+      if (!items.length) { box.classList.add('hidden'); return; }
+      box.innerHTML = items.map(it => `<div class="sd-opt" data-val="${esc(it.val)}" style="padding:7px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">${it.html}</div>`).join('');
+      const r = inp.getBoundingClientRect();
+      box.style.position = 'fixed';
+      box.style.top = (r.bottom + 2) + 'px';
+      box.style.left = r.left + 'px';
+      box.style.width = r.width + 'px';
+      box.style.zIndex = '99999';
+      box.classList.remove('hidden');
+      box.querySelectorAll('.sd-opt').forEach(opt => {
+        opt.addEventListener('mousedown', e => {
+          e.preventDefault();
+          inp.value = opt.dataset.val;
+          if (onPickFn) onPickFn(opt.dataset.val);
+          box.classList.add('hidden');
+        });
+      });
+    }
+
+    inp.addEventListener('focus', () => { inp.select(); renderDrop(); });
+    inp.addEventListener('input', renderDrop);
+    inp.addEventListener('blur', () => setTimeout(() => box.classList.add('hidden'), 180));
+    inp.addEventListener('keydown', e => {
+      if (box.classList.contains('hidden')) return;
+      const opts = Array.from(box.querySelectorAll('.sd-opt'));
+      if (!opts.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault(); e.stopPropagation();
+        idx = (idx + 1) % opts.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault(); e.stopPropagation();
+        idx = (idx - 1 + opts.length) % opts.length;
+      } else if (e.key === 'Enter' && idx >= 0 && opts[idx]) {
+        e.preventDefault(); e.stopPropagation();
+        opts[idx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        return;
+      } else {
+        return;
+      }
+      opts.forEach((el, i) => {
+        el.style.outline = i === idx ? '2px solid var(--p)' : 'none';
+        el.style.background = i === idx ? '#dbeafe' : '#fff';
+        if (i === idx) el.scrollIntoView({ block: 'nearest' });
+      });
+    });
+  }
+
+  setInterval(() => {
+    // 1. Ricambio negli Appuntamenti / Lavori
+    attachSmartDrop('p-mag', q => {
+      const list = Array.isArray(window.allMag) ? window.allMag : new Array();
+      return list.filter(m => {
+        const txt = `${m.codice_interno || ''} ${m.codice_fornitore || ''} ${m.nome || ''} ${m.fornitore_nome || ''}`.toLowerCase();
+        return !q || txt.includes(q);
+      }).map(m => {
+        const lbl = typeof magLabel === 'function' ? magLabel(m) : `${m.codice_interno} - ${m.nome}`;
+        return {
+          val: lbl,
+          html: `<b>${esc(lbl)}</b> <span style="float:right;color:var(--m);font-size:11px">Giac: ${Number(m.giacenza || 0)} pz</span>`
+        };
+      });
+    });
+
+    // 2. Fornitore nel Magazzino
+    attachSmartDrop('m-forn', q => {
+      const cli = Array.isArray(window.allClients) ? window.allClients : new Array();
+      const forns = cli.filter(c => c.is_fornitore);
+      return forns.filter(f => {
+        const nom = new Array(f.ragione_sociale, f.nome_cognome, f.partita_iva).filter(Boolean).join(' ').toLowerCase();
+        return !q || nom.includes(q);
+      }).map(f => {
+        const nom = new Array(f.ragione_sociale, f.nome_cognome).filter(Boolean).join(' - ');
+        return {
+          val: nom,
+          html: `<b>${esc(nom)}</b>${f.citta ? ` <span style="float:right;color:var(--m);font-size:11px">${esc(f.citta)}</span>` : ''}`
+        };
+      });
+    });
+  }, 700);
+})();
