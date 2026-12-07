@@ -839,7 +839,7 @@ setTimeout(() => {
   setInterval(() => {
     // 1. Ricambio negli Appuntamenti / Lavori
     attachSmartDrop('p-mag', q => {
-      const list = Array.isArray(window.allMag) ? window.allMag : new Array();
+      const list = typeof allMag !== 'undefined' && Array.isArray(allMag) ? allMag : new Array();
       return list.filter(m => {
         const txt = `${m.codice_interno || ''} ${m.codice_fornitore || ''} ${m.nome || ''} ${m.fornitore_nome || ''}`.toLowerCase();
         return !q || txt.includes(q);
@@ -854,7 +854,7 @@ setTimeout(() => {
 
     // 2. Fornitore nel Magazzino
     attachSmartDrop('m-forn', q => {
-      const cli = Array.isArray(window.allClients) ? window.allClients : new Array();
+      const cli = typeof allClients !== 'undefined' && Array.isArray(allClients) ? allClients : new Array();
       const forns = cli.filter(c => c.is_fornitore);
       return forns.filter(f => {
         const nom = new Array(f.ragione_sociale, f.nome_cognome, f.partita_iva).filter(Boolean).join(' ').toLowerCase();
