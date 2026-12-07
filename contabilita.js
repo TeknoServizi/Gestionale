@@ -762,3 +762,10 @@ setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita();
 
   setInterval(buildMobileMenu, 600);
 })();
+/* === FIX FINESTRE MODALI === */
+setTimeout(() => {
+  new Array('planning-modal', 'client-modal', 'mag-modal', 'doc-modal', 'intervento-modal').forEach(id => {
+    const m = document.getElementById(id);
+    if (m) document.body.appendChild(m);
+  });
+}, 800);
