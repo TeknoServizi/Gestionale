@@ -882,11 +882,13 @@ setTimeout(() => {
     });
   }, 700);
 })();
-/* === CARICAMENTO AUTOMATICO MAGAZZINO ALL'AVVIO E AL CLIC === */
-setTimeout(() => { if (typeof loadMag === 'function') loadMag(); }, 1600);
+/* === CARICAMENTO AUTOMATICO MAGAZZINO E SALVATAGGIO RICAMBIO === */
+setTimeout(() => { if (typeof loadMag === 'function') loadMag(); }, 1000);
 document.addEventListener('click', (e) => {
   const btn = e.target && e.target.closest('button');
-  if (btn && btn.textContent.trim() === 'Magazzino' && typeof loadMag === 'function') {
+  if (!btn) return;
+  if (btn.textContent.trim() === 'Magazzino' && typeof loadMag === 'function') loadMag();
+  if (btn.type === 'submit' && btn.closest('#planning-modal') && typeof loadMag === 'function' && (!typeof allMag === 'undefined' || !allMag.length)) {
     loadMag();
   }
 });
