@@ -57,7 +57,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 <header><div class="hi"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="brand-pill"><img src="logo.png" alt="Tekno Servizi" style="height:34px;width:auto;object-fit:contain;display:block" /></div><div id="user-badge" style="font-size:12px;opacity:.95;text-transform:capitalize;font-weight:600"></div></div><button onclick="logout()" class="btn sm" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">Esci</button></div></header>
 <main class="cnt">
 <section id="tab-planning">
-<div class="card fb"><div><h2 style="font-size:17px">Appuntamenti & Lavori</h2><p style="font-size:12px;color:var(--m)">Agenda tecnici, lavori in coda e materiali</p></div><div class="fg"><input type="date" id="planning-date-filter" onchange="loadPlanning()" style="width:auto" /><button onclick="openPlanningModal()" class="btn bp">+ Nuovo</button></div></div>
+<div class="card fb"><div><h2 style="font-size:17px">Appuntamenti & Lavori</h2><p style="font-size:12px;color:var(--m)">Agenda tecnici, lavori in coda e materiali</p></div><div class="fg"><input type="date" id="planning-date-filter" onchange="loadPlanning()" style="width:auto" /><button onclick="const m=document.getElementById('planning-modal');if(m){document.body.appendChild(m);m.classList.remove('hidden');}if(typeof openPlanningModal==='function')openPlanningModal();" class="btn bp">+ Nuovo</button></div></div>
 <div class="pills">
 <button onclick="setTechFilter('tutti')" id="ft-tutti" class="pill active">Tutti</button>
 <button onclick="setTechFilter('alessandrorestivo@teknoservizisrl.com')" id="ft-ale" class="pill">Alessandro Restivo</button>
