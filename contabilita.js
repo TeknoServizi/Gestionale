@@ -769,9 +769,26 @@ setTimeout(() => {
     if (m) document.body.appendChild(m);
   });
 }, 800);
-/* === TENDINE INTERATTIVE MAGAZZINO E FORNITORI (CON FRECCE + INVIO) === */
+/* === TENDINE INTERATTIVE MAGAZZINO E FORNITORI (AUTOSUFFICIENTI) === */
 (function initMagAndFornDrops() {
-  function attachSmartDrop(inpId, getItemsFn, onPickFn) {
+  var cacheMag = new Array();
+  var cacheCli = new Array();
+
+  async function syncMagAndCli() {
+    if (typeof allMag !== 'undefined' && Array.isArray(allMag) && allMag.length) cacheMag = allMag;
+    else if (typeof sbFetch === 'function') {
+      const m = await sbFetch('/rest/v1/magazzino?select=*&order=codice_interno.asc');
+      if (Array.isArray(m)) cacheMag = m;
+    }
+    if (typeof allClients !== 'undefined' && Array.isArray(allClients) && allClients.length) cacheCli = allClients;
+    else if (typeof sbFetch === 'function') {
+      const c = await sbFetch('/rest/v1/clienti?select=*&order=ragione_sociale.asc');
+      if (Array.isArray(c)) cacheCli = c;
+    }
+  }
+  setTimeout(syncMagAndCli, 1500);
+
+  function attachSmartDrop(inpId, getItemsFn) {
     const inp = document.getElementById(inpId);
     if (!inp || inp.dataset.smartDrop) return;
     inp.dataset.smartDrop = '1';
@@ -785,7 +802,8 @@ setTimeout(() => {
 
     let idx = -1;
 
-    function renderDrop() {
+    async function renderDrop() {
+      if (!cacheMag.length || !cacheCli.length) await syncMagAndCli();
       idx = -1;
       const q = inp.value.toLowerCase().trim();
       const items = getItemsFn(q);
@@ -802,7 +820,6 @@ setTimeout(() => {
         opt.addEventListener('mousedown', e => {
           e.preventDefault();
           inp.value = opt.dataset.val;
-          if (onPickFn) onPickFn(opt.dataset.val);
           box.classList.add('hidden');
         });
       });
@@ -837,14 +854,12 @@ setTimeout(() => {
   }
 
   setInterval(() => {
-    // 1. Ricambio negli Appuntamenti / Lavori
     attachSmartDrop('p-mag', q => {
-      const list = typeof allMag !== 'undefined' && Array.isArray(allMag) ? allMag : new Array();
-      return list.filter(m => {
+      return cacheMag.filter(m => {
         const txt = `${m.codice_interno || ''} ${m.codice_fornitore || ''} ${m.nome || ''} ${m.fornitore_nome || ''}`.toLowerCase();
         return !q || txt.includes(q);
       }).map(m => {
-        const lbl = typeof magLabel === 'function' ? magLabel(m) : `${m.codice_interno} - ${m.nome}`;
+        const lbl = `${m.codice_fornitore ? '[' + m.codice_fornitore + '] ' : ''}${m.nome} (${m.codice_interno})`;
         return {
           val: lbl,
           html: `<b>${esc(lbl)}</b> <span style="float:right;color:var(--m);font-size:11px">Giac: ${Number(m.giacenza || 0)} pz</span>`
@@ -852,10 +867,8 @@ setTimeout(() => {
       });
     });
 
-    // 2. Fornitore nel Magazzino
     attachSmartDrop('m-forn', q => {
-      const cli = typeof allClients !== 'undefined' && Array.isArray(allClients) ? allClients : new Array();
-      const forns = cli.filter(c => c.is_fornitore);
+      const forns = cacheCli.filter(c => c.is_fornitore);
       return forns.filter(f => {
         const nom = new Array(f.ragione_sociale, f.nome_cognome, f.partita_iva).filter(Boolean).join(' ').toLowerCase();
         return !q || nom.includes(q);
