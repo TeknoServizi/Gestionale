@@ -15,18 +15,30 @@
   let currentPlanObj = null;
   let currentClientObj = null;
 
-  async function loadModuliFromGitHub() {
-    if (moduliList.length) return moduliList;
-    try {
-      const r = await fetch('https://github.com');
-      const data = await r.json();
-      if (Array.isArray(data)) {
-        moduliList = data.filter(f => f.name.toLowerCase().endsWith('.pdf'));
-      }
-    } catch (e) { console.error(e); }
-    return moduliList;
-  }
+const MODULI_PDF = new Array(
+    'IMPIANTO.pdf',
+    'INSTALLAZIONE.pdf',
+    'INT. A PAGAMENTO.pdf',
+    'INT. ASSIS. CASA IMPIANTI.pdf',
+    'INT. ELETTR. EXTRA.pdf',
+    'INT. IN GAR. TEKNO.pdf',
+    'INT. TECNICO 24.7.pdf',
+    'MODULO 1 ACC RIELLO.pdf',
+    'MODULO VERBALE INTERVENTO RIELLO.pdf',
+    'MPO TEKNO.pdf',
+    'MPO.pdf',
+    'MS.pdf',
+    'PAG BOLLETTA.pdf',
+    'RITORNO.pdf',
+    'SOPRALLUOGO.pdf'
+  );
 
+  async function loadModuliFromGitHub() {
+    return MODULI_PDF.map(name => ({
+      name: name,
+      download_url: 'moduli/' + encodeURIComponent(name)
+    }));
+  }
   function buildAllegatoModal() {
     if (document.getElementById('allegato-modal')) return;
     const m = document.createElement('div');
