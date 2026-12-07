@@ -1,1 +1,291 @@
+/* === MODULO ALLEGATI PDF EDITABILI E DOPPIA FIRMA === */
+(function initAllegatiModule() {
+  const sLib = document.createElement('script');
+  sLib.src = 'https://unpkg.com';
+  document.head.appendChild(sLib);
 
+  const TEC_MAP = {
+    'alessandrorestivo@teknoservizisrl.com': 'Alessandro Restivo',
+    'mauroscrimenti@teknoservizisrl.com': 'Mauro Scrimenti'
+  };
+
+  let moduliList = new Array();
+  let currentPdfBytes = null;
+  let currentFields = new Array();
+  let currentPlanObj = null;
+  let currentClientObj = null;
+
+  async function loadModuliFromGitHub() {
+    if (moduliList.length) return moduliList;
+    try {
+      const r = await fetch('https://github.com');
+      const data = await r.json();
+      if (Array.isArray(data)) {
+        moduliList = data.filter(f => f.name.toLowerCase().endsWith('.pdf'));
+      }
+    } catch (e) { console.error(e); }
+    return moduliList;
+  }
+
+  function buildAllegatoModal() {
+    if (document.getElementById('allegato-modal')) return;
+    const m = document.createElement('div');
+    m.id = 'allegato-modal';
+    m.className = 'mbg hidden';
+    m.innerHTML = `<div class="mb" style="max-width:780px;width:96%"><div class="fb" style="margin-bottom:10px"><h3 style="font-size:16px">Compila e Firma Allegato PDF</h3><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo sm">&times;</button></div><div class="fld" style="margin-bottom:10px"><label>Seleziona Modulo Allegato *</label><select id="all-mod-sel" onchange="onSelectModuloPdf()"><option value="">-- Caricamento moduli PDF... --</option></select></div><div id="all-fields-box" style="max-height:42vh;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc;margin-bottom:10px"><p style="font-size:12px;color:var(--m);text-align:center">Seleziona un modulo PDF sopra per caricare i campi precompilati.</p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Cliente *</label><button type="button" onclick="clearSigPad('sig-cli')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-cli" width="340" height="120" style="width:100%;height:110px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Tecnico *</label><button type="button" onclick="clearSigPad('sig-tec')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-tec" width="340" height="120" style="width:100%;height:110px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo">Annulla</button><button type="button" id="btn-save-allegato" onclick="salvaAllegatoFirmato()" class="btn bp">Salva PDF Firmato e Concludi</button></div></div>`;
+    document.body.appendChild(m);
+    setupSigPad('sig-cli');
+    setupSigPad('sig-tec');
+  }
+
+  function setupSigPad(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#0f172a';
+    let drawing = false;
+    cv.dataset.signed = '';
+    function getPos(e) {
+      const r = cv.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) };
+    }
+    function start(e) { e.preventDefault(); drawing = true; cv.dataset.signed = '1'; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function move(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    function end() { drawing = false; }
+    cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+    cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', end);
+  }
+
+  window.clearSigPad = function (id) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    cv.dataset.signed = '';
+  };
+function autoValueForField(fieldName, c, p) {
+    const n = fieldName.toLowerCase();
+    const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
+    const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
+    const dataIt = (p && p.data_appuntamento ? p.data_appuntamento : todayStr).split('-').reverse().join('/');
+
+    if (n.includes('manutent') || n.includes('installat') || n.includes('societ') || n.includes('impresa')) {
+      if (n.includes('piva') || n.includes('p_iva') || n.includes('iva')) return '07317610827';
+      if (n.includes('indiriz') || n.includes('via')) return "Piazza San Francesco d'Assisi, 2";
+      if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return 'Termini Imerese';
+      if (n.includes('prov')) return 'PA';
+      if (n.includes('cap')) return '90018';
+      return 'TEKNO SERVIZI SRL';
+    }
+
+    if (n.includes('foglio')) return c.foglio || '';
+    if (n.includes('particella') || n.includes('mappale')) return c.particella || '';
+    if (n.includes('subalterno') || n.includes('sub')) return c.subalterno || '';
+    if (n.includes('catast')) return c.codice_catasto || '';
+
+    if (n.includes('ragione') || n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n.includes('cliente')) {
+      if (n.includes('cognome') && !n.includes('nome')) return (c.ragione_sociale || (c.nome_cognome || '').split(' ').slice(1).join(' ') || c.nome_cognome || '');
+      if (n.includes('nome') && !n.includes('cognome')) return c.ragione_sociale ? '' : ((c.nome_cognome || '').split(' ')[0] || '');
+      return fullName;
+    }
+    if (n.includes('cognome')) return c.ragione_sociale || (c.nome_cognome || '').split(' ').slice(1).join(' ') || c.nome_cognome || '';
+    if (n.includes('nome') && !n.includes('tecnic')) return c.ragione_sociale ? '' : ((c.nome_cognome || '').split(' ')[0] || '');
+    if (n.includes('cf') || n.includes('fiscale')) return c.codice_fiscale || c.partita_iva || '';
+    if (n.includes('piva') || n.includes('p_iva') || n.includes('partita_iva')) return c.partita_iva || '';
+    if (n.includes('sdi') || n.includes('univoco')) return c.codice_sdi || '';
+    if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
+    if (n.includes('civico') || n === 'n' || n.endsWith('_n')) return c.civico || '';
+    if (n.includes('cap')) return c.cap || '';
+    if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return c.citta || '';
+    if (n.includes('prov')) return (c.provincia || '').toUpperCase();
+    if (n.includes('tel') || n.includes('cell') || n.includes('mobile')) return c.telefono || '';
+    if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
+
+    if (n.includes('tecnic') || n.includes('operatore')) return tecName;
+    if (n.includes('luogo') && n.includes('data')) return (c.citta || 'Termini Imerese') + ', ' + dataIt;
+    if (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad')) return dataIt;
+    if (n.includes('ora') && n.includes('iniz')) return (p && p.ora_appuntamento) ? p.ora_appuntamento.slice(0, 5) : '';
+    if (n.includes('tipo') && n.includes('interv')) return (p && p.tipologia) ? p.tipologia : '';
+    if (n.includes('descriz') || n.includes('dettaglio')) return (p && p.descrizione_lavoro) ? p.descrizione_lavoro : '';
+    if (n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || '';
+    if (n.includes('modello')) return c.modello_caldaia || '';
+    if (n.includes('matricola')) return c.matricola_caldaia || '';
+    return '';
+  }
+
+  window.openAllegatoModal = async function (planId = null, clientId = null) {
+    buildAllegatoModal();
+    clearSigPad('sig-cli');
+    clearSigPad('sig-tec');
+    const pList = typeof allPlan !== 'undefined' ? allPlan : (window.allPlan || new Array());
+    currentPlanObj = planId ? pList.find(x => x.id === planId) : null;
+    const cid = clientId || (currentPlanObj ? currentPlanObj.cliente_id : (typeof selectedClientId !== 'undefined' ? selectedClientId : null));
+    const cList = typeof allClients !== 'undefined' ? allClients : new Array();
+    currentClientObj = cList.find(x => x.id === cid) || {};
+
+    const m = document.getElementById('allegato-modal');
+    document.body.appendChild(m);
+    m.classList.remove('hidden');
+
+    const sel = document.getElementById('all-mod-sel');
+    const list = await loadModuliFromGitHub();
+    sel.innerHTML = '<option value="">-- Seleziona Allegato PDF (' + list.length + ' disponibili) --</option>' +
+      list.map(f => `<option value="${esc(f.download_url)}">${esc(f.name.replace(/\.pdf$/i, ''))}</option>`).join('');
+  };
+
+  window.onSelectModuloPdf = async function () {
+    const url = document.getElementById('all-mod-sel').value;
+    const box = document.getElementById('all-fields-box');
+    if (!url) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p style="font-size:12px;color:var(--m)">Lettura campi del PDF in corso...</p>';
+    try {
+      const resp = await fetch(url);
+      currentPdfBytes = await resp.arrayBuffer();
+      const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
+      const form = pdfDoc.getForm();
+      const fields = form.getFields();
+      currentFields = new Array();
+      if (!fields.length) {
+        box.innerHTML = '<p style="font-size:12px;color:#0f172a">Questo PDF non ha campi AcroForm editabili: verranno comunque applicate le due firme in fondo alla pagina.</p>';
+        return;
+      }
+      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">' + fields.map((f, idx) => {
+        const name = f.getName();
+        const type = f.constructor.name;
+        currentFields.push({ name, type });
+        if (type === 'PDFCheckBox') {
+          return `<label style="display:flex;align-items:center;gap:6px;font-size:12px;background:#fff;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px"><input type="checkbox" class="all-f-inp" data-idx="${idx}" /> <span>${esc(name)}</span></label>`;
+        }
+        const pre = autoValueForField(name, currentClientObj, currentPlanObj);
+        return `<div class="fld" style="margin:0"><label style="font-size:11px">${esc(name)}</label><input class="all-f-inp" data-idx="${idx}" value="${esc(pre)}" style="padding:5px 8px;font-size:12px" /></div>`;
+      }).join('') + '</div>';
+    } catch (err) {
+      box.innerHTML = '<p style="font-size:12px;color:#dc2626">Errore caricamento PDF: ' + esc(err.message) + '</p>';
+    }
+  };
+  window.salvaAllegatoFirmato = async function () {
+    if (!currentPdfBytes) return alert('Seleziona prima un modulo allegato!');
+    const cvCli = document.getElementById('sig-cli');
+    const cvTec = document.getElementById('sig-tec');
+    if (!cvCli.dataset.signed || !cvTec.dataset.signed) {
+      return alert('Inserisci sia la Firma del Cliente sia la Firma del Tecnico prima di salvare!');
+    }
+    const btn = document.getElementById('btn-save-allegato');
+    btn.disabled = true;
+    btn.textContent = 'Generazione PDF firmato...';
+
+    try {
+      const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
+      const form = pdfDoc.getForm();
+      document.querySelectorAll('.all-f-inp').forEach(inp => {
+        const meta = currentFields[parseInt(inp.dataset.idx, 10)];
+        if (!meta) return;
+        try {
+          if (meta.type === 'PDFCheckBox') {
+            const cb = form.getCheckBox(meta.name);
+            if (inp.checked) cb.check(); else cb.uncheck();
+          } else {
+            const tf = form.getTextField(meta.name);
+            tf.setText(inp.value || '');
+          }
+        } catch (e) {}
+      });
+
+      const cliPng = await pdfDoc.embedPng(cvCli.toDataURL('image/png'));
+      const tecPng = await pdfDoc.embedPng(cvTec.toDataURL('image/png'));
+      const pages = pdfDoc.getPages();
+      const lastPage = pages[pages.length - 1];
+      const { width } = lastPage.getSize();
+      lastPage.drawImage(cliPng, { x: width * 0.14, y: 38, width: 135, height: 42 });
+      lastPage.drawImage(tecPng, { x: width * 0.62, y: 38, width: 135, height: 42 });
+      try { form.flatten(); } catch (e) {}
+
+      const finalBytes = await pdfDoc.save();
+      const blob = new Blob([finalBytes], { type: 'application/pdf' });
+      const selEl = document.getElementById('all-mod-sel');
+      const modTitle = selEl.options[selEl.selectedIndex].text.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cid = currentClientObj.id || 'generico';
+      const fileName = `${modTitle}_${Date.now()}.pdf`;
+      const storagePath = `${cid}/${fileName}`;
+
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${storagePath}`, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/pdf' },
+        body: blob
+      });
+      if (!upRes.ok) throw new Error('Errore upload PDF su Storage');
+
+      document.getElementById('allegato-modal').classList.add('hidden');
+
+      if (currentPlanObj && currentPlanObj.id) {
+        await sbFetch('/rest/v1/planning?id=eq.' + currentPlanObj.id, {
+          method: 'PATCH',
+          body: JSON.stringify({ stato: 'completato' })
+        });
+        if (typeof loadPlanning === 'function') loadPlanning();
+      }
+
+      if (cid && cid !== 'generico') {
+        window.selectedClientId = cid;
+        const mInt = document.getElementById('intervento-modal');
+        if (mInt) {
+          document.body.appendChild(mInt);
+          document.getElementById('intervento-form').reset();
+          document.getElementById('i-id').value = '';
+          document.getElementById('i-data').value = (currentPlanObj && currentPlanObj.data_appuntamento) || todayStr;
+          const tecMail = (currentPlanObj && currentPlanObj.tecnico_email) || (currentUser ? currentUser.email : '');
+          if (document.getElementById('i-tecnico')) document.getElementById('i-tecnico').value = TEC_MAP[tecMail] || tecMail;
+          if (document.getElementById('i-desc')) document.getElementById('i-desc').value = (currentPlanObj && currentPlanObj.descrizione_lavoro) || selEl.options[selEl.selectedIndex].text;
+          window._pendingSignedAllegato = { url: storagePath, nome: fileName };
+          mInt.classList.remove('hidden');
+        }
+      }
+    } catch (err) {
+      alert('Errore: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Salva PDF Firmato e Concludi';
+    }
+  };
+
+  document.addEventListener('submit', async function (e) {
+    if (e.target && e.target.id === 'intervento-form' && window._pendingSignedAllegato) {
+      const att = window._pendingSignedAllegato;
+      window._pendingSignedAllegato = null;
+      setTimeout(async () => {
+        if (typeof selectedClientId !== 'undefined' && selectedClientId) {
+          const rows = await sbFetch(`/rest/v1/interventi?cliente_id=eq.${selectedClientId}&order=created_at.desc&limit=1`);
+          if (Array.isArray(rows) && rows[0] && !rows[0].allegato_url) {
+            await sbFetch('/rest/v1/interventi?id=eq.' + rows[0].id, {
+              method: 'PATCH',
+              body: JSON.stringify({ allegato_url: att.url, allegato_nome: att.nome })
+            });
+            if (typeof loadInterventi === 'function') loadInterventi(selectedClientId);
+          }
+        }
+      }, 1200);
+    }
+  }, true);
+
+  setInterval(() => {
+    document.querySelectorAll('#planning-list .card, #planning-list .item').forEach(card => {
+      if (card.dataset.hasAllBtn) return;
+      const editBtn = Array.from(card.querySelectorAll('button')).find(b => (b.getAttribute('onclick') || '').includes('openPlanningModal'));
+      if (!editBtn) return;
+      const m = (editBtn.getAttribute('onclick') || '').match(/openPlanningModal\([^,]+,\s*'([^']+)'/);
+      card.dataset.hasAllBtn = '1';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn bp sm';
+      btn.style.marginLeft = '4px';
+      btn.textContent = 'Compila e Firma Allegato';
+      btn.onclick = () => {
+        const pid = m ? m[1] : null;
+        openAllegatoModal(pid, null);
+      };
+      editBtn.parentElement.appendChild(btn);
+    });
+  }, 900);
+})();
