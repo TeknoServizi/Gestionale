@@ -882,3 +882,11 @@ setTimeout(() => {
     });
   }, 700);
 })();
+/* === CARICAMENTO AUTOMATICO MAGAZZINO ALL'AVVIO E AL CLIC === */
+setTimeout(() => { if (typeof loadMag === 'function') loadMag(); }, 1600);
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest('button');
+  if (btn && btn.textContent.trim() === 'Magazzino' && typeof loadMag === 'function') {
+    loadMag();
+  }
+});
