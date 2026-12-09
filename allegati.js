@@ -141,42 +141,112 @@
   };
 
   window.onSelectModuloPdf = async function () {
-    if (!window.PDFLib) {
-  await new Promise((ok, ko) => {
-    const s = document.createElement('script');
-    s.src = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/');
-    s.onload = ok;
-    s.onerror = ko;
-    document.head.appendChild(s);
-  });
-}
     const url = document.getElementById('all-mod-sel').value;
     const box = document.getElementById('all-fields-box');
     if (!url) { box.innerHTML = ''; return; }
-    box.innerHTML = '<p style="font-size:12px;color:var(--m)">Lettura campi del PDF in corso...</p>';
+    box.innerHTML = '<p style="font-size:12px;color:var(--m);padding:20px">Caricamento foglio PDF in corso...</p>';
     try {
+      if (!window.PDFLib) {
+        await new Promise((ok, ko) => {
+          const s = document.createElement('script');
+          s.src = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/');
+          s.onload = ok; s.onerror = ko;
+          document.head.appendChild(s);
+        });
+      }
+      if (!window.pdfjsLib) {
+        await new Promise((ok, ko) => {
+          const s = document.createElement('script');
+          s.src = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf.js', '3.11.174', 'pdf.min.js'].join('/');
+          s.onload = ok; s.onerror = ko;
+          document.head.appendChild(s);
+        });
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf.js', '3.11.174', 'pdf.worker.min.js'].join('/');
+      }
+
       const resp = await fetch(url);
       currentPdfBytes = await resp.arrayBuffer();
       const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
       const form = pdfDoc.getForm();
       const fields = form.getFields();
+      const pages = pdfDoc.getPages();
       currentFields = new Array();
-      if (!fields.length) {
-        box.innerHTML = '<p style="font-size:12px;color:#0f172a">Questo PDF non ha campi AcroForm editabili: verranno comunque applicate le due firme in fondo alla pagina.</p>';
-        return;
-      }
-      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">' + fields.map((f, idx) => {
+
+      const widgetMap = new Array();
+      fields.forEach((f, idx) => {
         const name = f.getName();
         const type = f.constructor.name;
         currentFields.push({ name, type });
-        if (type === 'PDFCheckBox') {
-          return `<label style="display:flex;align-items:center;gap:6px;font-size:12px;background:#fff;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px"><input type="checkbox" class="all-f-inp" data-idx="${idx}" /> <span>${esc(name)}</span></label>`;
-        }
-        const pre = autoValueForField(name, currentClientObj, currentPlanObj);
-        return `<div class="fld" style="margin:0"><label style="font-size:11px">${esc(name)}</label><input class="all-f-inp" data-idx="${idx}" value="${esc(pre)}" style="padding:5px 8px;font-size:12px" /></div>`;
-      }).join('') + '</div>';
+        const widgets = f.acroField.getWidgets();
+        widgets.forEach(w => {
+          const rect = w.getRectangle();
+          const pRef = w.P();
+          let pIdx = 0;
+          if (pRef) {
+            const found = pages.findIndex(pg => pg.ref === pRef);
+            if (found >= 0) pIdx = found;
+          }
+          widgetMap.push({ idx, name, type, pIdx, rect });
+        });
+      });
+
+      const pdfJsDoc = await window.pdfjsLib.getDocument({ data: currentPdfBytes.slice(0) }).promise;
+      box.innerHTML = '';
+
+      for (let p = 1; p <= pdfJsDoc.numPages; p++) {
+        const page = await pdfJsDoc.getPage(p);
+        const baseVp = page.getViewport({ scale: 1 });
+        const targetW = Math.min(860, Math.max(320, box.clientWidth - 20));
+        const scale = targetW / baseVp.width;
+        const vp = page.getViewport({ scale });
+
+        const pageWrap = document.createElement('div');
+        pageWrap.style.cssText = `position:relative;width:${vp.width}px;height:${vp.height}px;margin:0 auto 14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)`;
+
+        const cv = document.createElement('canvas');
+        cv.width = vp.width;
+        cv.height = vp.height;
+        cv.style.cssText = 'display:block;width:100%;height:100%';
+        pageWrap.appendChild(cv);
+        box.appendChild(pageWrap);
+
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+
+        const pageWidgets = widgetMap.filter(w => w.pIdx === p - 1);
+        pageWidgets.forEach(w => {
+          const left = w.rect.x * scale;
+          const top = (baseVp.height - w.rect.y - w.rect.height) * scale;
+          const width = Math.max(14, w.rect.width * scale);
+          const height = Math.max(14, w.rect.height * scale);
+
+          if (w.type === 'PDFCheckBox') {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'all-f-inp';
+            cb.dataset.idx = w.idx;
+            cb.title = w.name;
+            cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#1d4ed8;z-index:10`;
+            pageWrap.appendChild(cb);
+          } else {
+            const pre = autoValueForField(w.name, currentClientObj, currentPlanObj);
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'all-f-inp';
+            inp.dataset.idx = w.idx;
+            inp.dataset.fname = w.name;
+            inp.value = pre;
+            inp.title = w.name;
+            inp.oninput = function () {
+              document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
+            };
+            const fSize = Math.max(9, Math.min(13, height * 0.72));
+            inp.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;padding:0 3px;margin:0;border:1px solid rgba(37,99,235,0.45);background:rgba(239,246,255,0.72);color:#0f172a;font-size:${fSize}px;font-weight:600;border-radius:2px;box-sizing:border-box;z-index:10`;
+            pageWrap.appendChild(inp);
+          }
+        });
+      }
     } catch (err) {
-      box.innerHTML = '<p style="font-size:12px;color:#dc2626">Errore caricamento PDF: ' + esc(err.message) + '</p>';
+      box.innerHTML = '<p style="font-size:12px;color:#dc2626;padding:12px">Errore caricamento PDF: ' + esc(err.message) + '</p>';
     }
   };
   window.salvaAllegatoFirmato = async function () {
