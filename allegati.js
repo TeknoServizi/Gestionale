@@ -76,13 +76,16 @@
   };
 
   function autoValueForField(fieldName, c, p) {
-    const n = fieldName.toLowerCase();
+    const n = fieldName.toLowerCase().replace(/[^a-z0-9àèéìòù.]/g, '');
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
     const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
     const dataIt = (p && p.data_appuntamento ? p.data_appuntamento : todayStr).split('-').reverse().join('/');
+    const partsNome = (c.nome_cognome || '').trim().split(/\s+/);
+    const cognome = c.ragione_sociale ? '' : (partsNome.slice(1).join(' ') || partsNome[0] || '');
+    const nome = c.ragione_sociale ? '' : (partsNome.length > 1 ? partsNome[0] : '');
 
     if (n.includes('manutent') || n.includes('installat') || n.includes('societ') || n.includes('impresa')) {
-      if (n.includes('piva') || n.includes('p_iva') || n.includes('iva')) return '07317610827';
+      if (n.includes('piva') || n.includes('iva')) return '07317610827';
       if (n.includes('indiriz') || n.includes('via')) return "Piazza San Francesco d'Assisi, 2";
       if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return 'Termini Imerese';
       if (n.includes('prov')) return 'PA';
@@ -92,23 +95,24 @@
 
     if (n.includes('foglio')) return c.foglio || '';
     if (n.includes('particella') || n.includes('mappale')) return c.particella || '';
-    if (n.includes('subalterno') || n.includes('sub')) return c.subalterno || '';
+    if (n.includes('subalterno') || n === 'sub') return c.subalterno || '';
     if (n.includes('catast')) return c.codice_catasto || '';
 
-    if (n.includes('cognome')) return c.ragione_sociale || (c.nome_cognome || '').split(' ').slice(1).join(' ') || c.nome_cognome || '';
-    if (n.includes('nome') && !n.includes('tecnic')) return c.ragione_sociale ? '' : ((c.nome_cognome || '').split(' ')[0] || '');
+    if (n.includes('ragione')) return c.ragione_sociale || '';
+    if (n.includes('cognome')) return cognome;
+    if (n.includes('nome') && !n.includes('tecnic')) return nome;
     if (n.includes('cf') || n.includes('fiscale')) return c.codice_fiscale || c.partita_iva || '';
-    if (n.includes('piva') || n.includes('p_iva') || n.includes('partita_iva')) return c.partita_iva || '';
+    if (n.includes('piva') || n.includes('partitaiva')) return c.partita_iva || '';
     if (n.includes('sdi') || n.includes('univoco')) return c.codice_sdi || '';
     if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
-    if (n.includes('civico') || n === 'n' || n.endsWith('_n')) return c.civico || '';
+    if (n.includes('civico') || n === 'n' || n.endsWith('.n') || n.endsWith('_n')) return c.civico || '';
     if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
     if (n.includes('cap')) return c.cap || '';
     if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return c.citta || '';
     if (n.includes('prov')) return (c.provincia || '').toUpperCase();
     if (n.includes('tel') || n.includes('cell') || n.includes('mobile')) return c.telefono || '';
 
-    if (n.includes('ragione') || n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n === 'cliente') return fullName;
+    if (n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n === 'cliente') return fullName;
     if (n.includes('tecnic') || n.includes('operatore')) return tecName;
     if (n.includes('luogo') && n.includes('data')) return (c.citta || 'Termini Imerese') + ', ' + dataIt;
     if (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad')) return dataIt;
@@ -124,22 +128,28 @@
     buildAllegatoModal();
     clearSigPad('sig-cli');
     clearSigPad('sig-tec');
-    const pList = typeof allPlan !== 'undefined' ? allPlan : (window.allPlan || new Array());
-    currentPlanObj = planId ? pList.find(x => x.id === planId) : null;
-    const cid = clientId || (currentPlanObj ? currentPlanObj.cliente_id : (typeof selectedClientId !== 'undefined' ? selectedClientId : null));
-    const cList = typeof allClients !== 'undefined' ? allClients : new Array();
-    currentClientObj = cList.find(x => x.id === cid) || {};
+    currentPlanObj = null;
+    currentClientObj = {};
 
     const m = document.getElementById('allegato-modal');
     document.body.appendChild(m);
     m.classList.remove('hidden');
+
+    if (planId && typeof sbFetch === 'function') {
+      const pRows = await sbFetch('/rest/v1/planning?id=eq.' + encodeURIComponent(planId) + '&limit=1');
+      if (Array.isArray(pRows) && pRows[0]) currentPlanObj = pRows[0];
+    }
+    const cid = clientId || (currentPlanObj ? currentPlanObj.cliente_id : (typeof selectedClientId !== 'undefined' ? selectedClientId : null));
+    if (cid && typeof sbFetch === 'function') {
+      const cRows = await sbFetch('/rest/v1/clienti?id=eq.' + encodeURIComponent(cid) + '&limit=1');
+      if (Array.isArray(cRows) && cRows[0]) currentClientObj = cRows[0];
+    }
 
     const sel = document.getElementById('all-mod-sel');
     const list = await loadModuliFromGitHub();
     sel.innerHTML = '<option value="">-- Seleziona Allegato PDF (' + list.length + ' disponibili) --</option>' +
       list.map(f => `<option value="${esc(f.download_url)}">${esc(f.name.replace(/\.pdf$/i, ''))}</option>`).join('');
   };
-
   window.onSelectModuloPdf = async function () {
     const url = document.getElementById('all-mod-sel').value;
     const box = document.getElementById('all-fields-box');
