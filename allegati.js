@@ -145,6 +145,15 @@ function autoValueForField(fieldName, c, p) {
   };
 
   window.onSelectModuloPdf = async function () {
+    if (!window.PDFLib) {
+  await new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/');
+    s.onload = ok;
+    s.onerror = ko;
+    document.head.appendChild(s);
+  });
+}
     const url = document.getElementById('all-mod-sel').value;
     const box = document.getElementById('all-fields-box');
     if (!url) { box.innerHTML = ''; return; }
