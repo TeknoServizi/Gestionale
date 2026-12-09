@@ -1,21 +1,16 @@
 /* === MODULO ALLEGATI PDF EDITABILI E DOPPIA FIRMA === */
 (function initAllegatiModule() {
-  const sLib = document.createElement('script');
-  sLib.src = 'https://unpkg.com';
-  document.head.appendChild(sLib);
-
   const TEC_MAP = {
     'alessandrorestivo@teknoservizisrl.com': 'Alessandro Restivo',
     'mauroscrimenti@teknoservizisrl.com': 'Mauro Scrimenti'
   };
 
-  let moduliList = new Array();
   let currentPdfBytes = null;
   let currentFields = new Array();
   let currentPlanObj = null;
   let currentClientObj = null;
 
-const MODULI_PDF = new Array(
+  const MODULI_PDF = new Array(
     'IMPIANTO.pdf',
     'INSTALLAZIONE.pdf',
     'INT. A PAGAMENTO.pdf',
@@ -30,7 +25,9 @@ const MODULI_PDF = new Array(
     'MS.pdf',
     'PAG BOLLETTA.pdf',
     'RITORNO.pdf',
-    'SOPRALLUOGO.pdf'
+    'SOPRALLUOGO.pdf',
+    'TI PROTEGGE LUCE.pdf',
+    'TI PROTEGGE LUCE LIGHT.pdf'
   );
 
   async function loadModuliFromGitHub() {
