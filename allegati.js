@@ -173,7 +173,6 @@
         });
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = ['https:/', 'cdnjs' + '.cloudflare.com', 'ajax', 'libs', 'pdf.js', '3.11.174', 'pdf.worker.min.js'].join('/');
       }
-
       const resp = await fetch(url);
       currentPdfBytes = await resp.arrayBuffer();
       const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
@@ -181,7 +180,6 @@
       const fields = form.getFields();
       const pages = pdfDoc.getPages();
       currentFields = new Array();
-
       const widgetMap = new Array();
       fields.forEach((f, idx) => {
         const name = f.getName();
@@ -199,29 +197,38 @@
           widgetMap.push({ idx, name, type, pIdx, rect });
         });
       });
-
       const pdfJsDoc = await window.pdfjsLib.getDocument({ data: currentPdfBytes.slice(0) }).promise;
       box.innerHTML = '';
-
       for (let p = 1; p <= pdfJsDoc.numPages; p++) {
         const page = await pdfJsDoc.getPage(p);
         const baseVp = page.getViewport({ scale: 1 });
         const targetW = Math.min(860, Math.max(320, box.clientWidth - 20));
         const scale = targetW / baseVp.width;
         const vp = page.getViewport({ scale });
-
         const pageWrap = document.createElement('div');
         pageWrap.style.cssText = `position:relative;width:${vp.width}px;height:${vp.height}px;margin:0 auto 14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)`;
-
         const cv = document.createElement('canvas');
         cv.width = vp.width;
         cv.height = vp.height;
         cv.style.cssText = 'display:block;width:100%;height:100%';
         pageWrap.appendChild(cv);
         box.appendChild(pageWrap);
-
         await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        const textContent = await page.getTextContent();
+        const labels = textContent.items.map(it => ({
+          str: (it.str || '').trim(),
+          x: it.transform[4],
+          y: it.transform[5]
+        })).filter(it => it.str.length > 0);
 
+        function detectLabelNearRect(rect) {
+          const cx = rect.x;
+          const cy = rect.y + rect.height / 2;
+          const nearLeft = labels
+            .filter(l => Math.abs(l.y - cy) < 14 && l.x <= cx + 6 && cx - l.x < 190)
+            .sort((a, b) => (cx - a.x) - (cx - b.x));
+          return nearLeft.slice(0, 3).map(l => l.str).reverse().join(' ');
+        }
         const pageWidgets = widgetMap.filter(w => w.pIdx === p - 1);
         pageWidgets.forEach(w => {
           const left = w.rect.x * scale;
@@ -238,14 +245,16 @@
             cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#1d4ed8;z-index:10`;
             pageWrap.appendChild(cb);
           } else {
-            const pre = autoValueForField(w.name, currentClientObj, currentPlanObj);
+            const nearTxt = detectLabelNearRect(w.rect);
+            let pre = autoValueForField(w.name, currentClientObj, currentPlanObj);
+            if (!pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj);
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.className = 'all-f-inp';
             inp.dataset.idx = w.idx;
             inp.dataset.fname = w.name;
             inp.value = pre;
-            inp.title = w.name;
+            inp.title = nearTxt || w.name;
             inp.oninput = function () {
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
