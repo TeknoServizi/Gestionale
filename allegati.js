@@ -36,12 +36,12 @@
       download_url: 'moduli/' + encodeURIComponent(name)
     }));
   }
-  function buildAllegatoModal() {
+    function buildAllegatoModal() {
     if (document.getElementById('allegato-modal')) return;
     const m = document.createElement('div');
     m.id = 'allegato-modal';
     m.className = 'mbg hidden';
-    m.innerHTML = `<div class="mb" style="max-width:780px;width:96%"><div class="fb" style="margin-bottom:10px"><h3 style="font-size:16px">Compila e Firma Allegato PDF</h3><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo sm">&times;</button></div><div class="fld" style="margin-bottom:10px"><label>Seleziona Modulo Allegato *</label><select id="all-mod-sel" onchange="onSelectModuloPdf()"><option value="">-- Caricamento moduli PDF... --</option></select></div><div id="all-fields-box" style="max-height:42vh;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc;margin-bottom:10px"><p style="font-size:12px;color:var(--m);text-align:center">Seleziona un modulo PDF sopra per caricare i campi precompilati.</p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Cliente *</label><button type="button" onclick="clearSigPad('sig-cli')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-cli" width="340" height="120" style="width:100%;height:110px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Tecnico *</label><button type="button" onclick="clearSigPad('sig-tec')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-tec" width="340" height="120" style="width:100%;height:110px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo">Annulla</button><button type="button" id="btn-save-allegato" onclick="salvaAllegatoFirmato()" class="btn bp">Salva PDF Firmato e Concludi</button></div></div>`;
+    m.innerHTML = `<div class="mb" style="max-width:960px;width:98%"><div class="fb" style="margin-bottom:8px"><h3 style="font-size:16px">Compila e Firma Allegato PDF</h3><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo sm">&times;</button></div><div class="fld" style="margin-bottom:8px"><label>Seleziona Modulo Allegato *</label><select id="all-mod-sel" onchange="onSelectModuloPdf()"><option value="">-- Caricamento moduli PDF... --</option></select></div><div id="all-fields-box" style="max-height:54vh;overflow:auto;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#e2e8f0;margin-bottom:10px;text-align:center"><p style="font-size:12px;color:var(--m);padding:20px">Seleziona un modulo PDF sopra per visualizzare e compilare il documento.</p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Cliente *</label><button type="button" onclick="clearSigPad('sig-cli')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-cli" width="340" height="110" style="width:100%;height:95px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div><div><div class="fb" style="margin-bottom:4px"><label style="font-size:12px;font-weight:700">Firma Tecnico *</label><button type="button" onclick="clearSigPad('sig-tec')" class="btn bo sm" style="padding:2px 6px;font-size:11px">Pulisci</button></div><canvas id="sig-tec" width="340" height="110" style="width:100%;height:95px;border:1px dashed #64748b;border-radius:8px;background:#fff;touch-action:none"></canvas></div></div><div class="fg" style="justify-content:flex-end"><button type="button" onclick="document.getElementById('allegato-modal').classList.add('hidden')" class="btn bo">Annulla</button><button type="button" id="btn-save-allegato" onclick="salvaAllegatoFirmato()" class="btn bp">Salva PDF Firmato e Concludi</button></div></div>`;
     document.body.appendChild(m);
     setupSigPad('sig-cli');
     setupSigPad('sig-tec');
@@ -74,7 +74,8 @@
     cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
     cv.dataset.signed = '';
   };
-function autoValueForField(fieldName, c, p) {
+
+  function autoValueForField(fieldName, c, p) {
     const n = fieldName.toLowerCase();
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
     const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
@@ -94,24 +95,20 @@ function autoValueForField(fieldName, c, p) {
     if (n.includes('subalterno') || n.includes('sub')) return c.subalterno || '';
     if (n.includes('catast')) return c.codice_catasto || '';
 
-    if (n.includes('ragione') || n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n.includes('cliente')) {
-      if (n.includes('cognome') && !n.includes('nome')) return (c.ragione_sociale || (c.nome_cognome || '').split(' ').slice(1).join(' ') || c.nome_cognome || '');
-      if (n.includes('nome') && !n.includes('cognome')) return c.ragione_sociale ? '' : ((c.nome_cognome || '').split(' ')[0] || '');
-      return fullName;
-    }
     if (n.includes('cognome')) return c.ragione_sociale || (c.nome_cognome || '').split(' ').slice(1).join(' ') || c.nome_cognome || '';
     if (n.includes('nome') && !n.includes('tecnic')) return c.ragione_sociale ? '' : ((c.nome_cognome || '').split(' ')[0] || '');
     if (n.includes('cf') || n.includes('fiscale')) return c.codice_fiscale || c.partita_iva || '';
     if (n.includes('piva') || n.includes('p_iva') || n.includes('partita_iva')) return c.partita_iva || '';
     if (n.includes('sdi') || n.includes('univoco')) return c.codice_sdi || '';
-    if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
+    if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
     if (n.includes('civico') || n === 'n' || n.endsWith('_n')) return c.civico || '';
+    if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
     if (n.includes('cap')) return c.cap || '';
     if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return c.citta || '';
     if (n.includes('prov')) return (c.provincia || '').toUpperCase();
     if (n.includes('tel') || n.includes('cell') || n.includes('mobile')) return c.telefono || '';
-    if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
 
+    if (n.includes('ragione') || n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n === 'cliente') return fullName;
     if (n.includes('tecnic') || n.includes('operatore')) return tecName;
     if (n.includes('luogo') && n.includes('data')) return (c.citta || 'Termini Imerese') + ', ' + dataIt;
     if (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad')) return dataIt;
@@ -123,7 +120,6 @@ function autoValueForField(fieldName, c, p) {
     if (n.includes('matricola')) return c.matricola_caldaia || '';
     return '';
   }
-
   window.openAllegatoModal = async function (planId = null, clientId = null) {
     buildAllegatoModal();
     clearSigPad('sig-cli');
