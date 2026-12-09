@@ -11,23 +11,23 @@
   let currentClientObj = null;
 
   const MODULI_PDF = new Array(
+    'MPO.pdf',
+    'MPO TEKNO.pdf',
+    'MS.pdf',
+    'PAG BOLLETTA.pdf',
     'IMPIANTO.pdf',
     'INSTALLAZIONE.pdf',
     'INT. A PAGAMENTO.pdf',
-    'INT. ASSIS. CASA IMPIANTI.pdf',
-    'INT. ELETTR. EXTRA.pdf',
     'INT. IN GAR. TEKNO.pdf',
-    'INT. TECNICO 24.7.pdf',
-    'MODULO 1 ACC RIELLO.pdf',
-    'MODULO VERBALE INTERVENTO RIELLO.pdf',
-    'MPO TEKNO.pdf',
-    'MPO.pdf',
-    'MS.pdf',
-    'PAG BOLLETTA.pdf',
     'RITORNO.pdf',
     'SOPRALLUOGO.pdf',
-    'TI PROTEGGE LUCE.pdf',
-    'TI PROTEGGE LUCE LIGHT.pdf'
+    'INTERV. TIPROTEGGE LUCE LIGHT.pdf',
+    'INTERV. TIPROTEGGE LUCE.pdf',
+    'INT. ASSIS. CASA IMPIANTI.pdf',
+    'INT. TECNICO 24.7.pdf',
+    'INT. ELETTR. EXTRA.pdf',
+    'MODULO 1 ACC RIELLO.pdf',
+    'MODULO VERBALE INTERVENTO RIELLO.pdf'
   );
 
   async function loadModuliFromGitHub() {
