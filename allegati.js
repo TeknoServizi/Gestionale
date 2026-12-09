@@ -371,22 +371,30 @@
       }, 1200);
     }
   }, true);
-
   setInterval(() => {
     document.querySelectorAll('#planning-list .card, #planning-list .item').forEach(card => {
       if (card.dataset.hasAllBtn) return;
       const editBtn = Array.from(card.querySelectorAll('button')).find(b => (b.getAttribute('onclick') || '').includes('openPlanningModal'));
       if (!editBtn) return;
-      const m = (editBtn.getAttribute('onclick') || '').match(/openPlanningModal\([^,]+,\s*'([^']+)'/);
+      const onc = editBtn.getAttribute('onclick') || '';
+      const uuidMatch = onc.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
       card.dataset.hasAllBtn = '1';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn bp sm';
       btn.style.marginLeft = '4px';
       btn.textContent = 'Compila e Firma Allegato';
-      btn.onclick = () => {
-        const pid = m ? m[1] : null;
-        openAllegatoModal(pid, null);
+      btn.onclick = async () => {
+        const pid = uuidMatch ? uuidMatch[0] : null;
+        await openAllegatoModal(pid, null);
+        if (!currentClientObj || !currentClientObj.id) {
+          const txt = card.innerText.toLowerCase();
+          const cList = await sbFetch('/rest/v1/clienti?select=*');
+          if (Array.isArray(cList)) {
+            const found = cList.find(c => (c.ragione_sociale && txt.includes(c.ragione_sociale.toLowerCase())) || (c.nome_cognome && txt.includes(c.nome_cognome.toLowerCase())));
+            if (found) currentClientObj = found;
+          }
+        }
       };
       editBtn.parentElement.appendChild(btn);
     });
