@@ -78,46 +78,48 @@
   function autoValueForField(fieldName, c, p, zone = '') {
     const n = fieldName.toLowerCase().replace(/[^a-z0-9àèéìòù.]/g, '');
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
-    const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : '';
+    const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
     const rawDate = (p && p.data_appuntamento) ? p.data_appuntamento : todayStr;
     const dParts = rawDate.split('-');
-    const dataShort = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0].slice(-2)}` : rawDate;
+    const gg = dParts[2] || '', mm = dParts[1] || '', aa = dParts[0] ? dParts[0].slice(-2) : '';
+    const dataShort = dParts.length === 3 ? `${gg}/${mm}/${aa}` : rawDate;
     const partsNome = (c.nome_cognome || '').trim().split(/\s+/);
     const cognome = c.ragione_sociale ? '' : (partsNome.slice(1).join(' ') || partsNome[0] || '');
     const nome = c.ragione_sociale ? '' : (partsNome.length > 1 ? partsNome[0] : '');
 
-    // Esclusioni assolute (mai compilare questi campi in automatico)
-    if (n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('orainiz') || n.includes('orafin') || n === 'ora' || n.includes('durezza') || n.includes('potenza')) return '';
+    if (n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza')) return '';
+    if (zone === 'orario' || n.includes('orainiz') || n.includes('orafin') || n === 'ora') return '';
+    if (zone === 'durezza' || n.includes('durezza')) return '';
 
-    // Zona Impresa Manutentrice (dati Tekno Servizi)
+    if (zone === 'gt' || n === 'gt' || n.includes('gruppotermico')) return '1';
+
+    if (zone === 'data_gg') return gg;
+    if (zone === 'data_mm') return mm;
+    if (zone === 'data_aa') return aa;
+
     if (zone === 'impresa' || n.includes('manutent') || n.includes('installat') || n.includes('impresa')) {
       if (n.includes('piva') || n.includes('iva')) return '07317610827';
       if (n.includes('indiriz') || n.includes('via')) return "Piazza San Francesco d'Assisi, 2";
       if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return 'Termini Imerese';
       if (n.includes('prov')) return 'PA';
       if (n.includes('cap')) return '90018';
-      if (n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico')) return '';
+      if (n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico') || n.length <= 2) return '';
       return 'TEKNO SERVIZI SRL';
     }
 
-    // Dati Catastali (solo nei campi valore, mai sopra le etichette)
-    if (n.includes('foglio')) return c.foglio || c.dati_catastali_foglio || '';
-    if (n.includes('particella') || n.includes('mappale')) return c.particella || c.dati_catastali_particella || '';
-    if (n.includes('subalterno') || n === 'sub') return c.subalterno || c.dati_catastali_subalterno || '';
+    if (zone === 'foglio' || n.includes('foglio')) return c.foglio || c.catasto_foglio || c.dati_catastali_foglio || '';
+    if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.particella || c.catasto_particella || c.dati_catastali_particella || '';
+    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.subalterno || c.catasto_subalterno || c.dati_catastali_subalterno || '';
     if (n.includes('catast') && !n.includes('dati')) return c.codice_catasto || '';
 
-    // Tecnico che ha effettuato il controllo
     if (zone === 'tecnico' || n.includes('tecnic') || n.includes('operatore')) return tecName;
 
-    // Data presente controllo (GG/MM/AA)
     if (n.includes('controllo') || (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad'))) return dataShort;
 
-    // Dati Caldaia / Generatore
-    if (n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || c.marca || c.fabbricante || '';
-    if (n.includes('modello')) return c.modello_caldaia || c.modello || '';
-    if (n.includes('matricola')) return c.matricola_caldaia || c.matricola || '';
+    if (zone === 'fabbricante' || n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || c.marca || c.fabbricante || c.caldaia_marca || '';
+    if (zone === 'modello' || n.includes('modello')) return c.modello_caldaia || c.modello || c.caldaia_modello || '';
+    if (zone === 'matricola' || n.includes('matricola')) return c.matricola_caldaia || c.matricola || c.caldaia_matricola || '';
 
-    // Dati Cliente / Responsabile Impianto
     if (n.includes('ragione')) return c.ragione_sociale || '';
     if (n.includes('cognome')) return cognome;
     if (n.includes('nome')) return nome;
@@ -125,6 +127,7 @@
     if (n.includes('piva') || n.includes('partitaiva')) return c.partita_iva || '';
     if (n.includes('sdi') || n.includes('univoco')) return c.codice_sdi || '';
     if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
+    if (n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico')) return '';
     if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
     if (n.includes('cap')) return c.cap || '';
     if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return c.citta || '';
@@ -232,12 +235,32 @@
 
         const impresaLbl = labels.find(l => l.str.toLowerCase().includes('impresa manutentrice'));
         const docTecLbl = labels.find(l => l.str.toLowerCase().includes('documentazione tecnica'));
-        const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
+        const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato') || l.str.toLowerCase().includes('firma leggibile del tecnico'));
+        const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('data presente controllo'));
+        const oraLbl = labels.find(l => l.str.toLowerCase().includes('ora inizio') || l.str.toLowerCase().includes('ora fine'));
+        const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico'));
+        const fabLbl = labels.find(l => l.str.toLowerCase().includes('fabbricante'));
+        const modLbl = labels.find(l => l.str.toLowerCase().includes('modello'));
+        const matLbl = labels.find(l => l.str.toLowerCase().includes('matricola'));
 
-        function detectZone(rect) {
+        const dateBoxes = dataCtrlLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - dataCtrlLbl.y) < 16 && w.rect.x > dataCtrlLbl.x && w.rect.x < dataCtrlLbl.x + 170).sort((a, b) => a.rect.x - b.rect.x) : new Array();
+        const hourBoxes = oraLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - oraLbl.y) < 16 && w.rect.x >= oraLbl.x - 10).sort((a, b) => a.rect.x - b.rect.x) : new Array();
+
+        function detectZone(w) {
+          const rect = w.rect;
+          const cx = rect.x + rect.width / 2;
           const cy = rect.y + rect.height / 2;
+          const dIdx = dateBoxes.indexOf(w);
+          if (dIdx === 0) return 'data_gg';
+          if (dIdx === 1) return 'data_mm';
+          if (dIdx === 2) return 'data_aa';
+          if (hourBoxes.includes(w)) return 'orario';
+          if (gtLbl && Math.abs(cy - gtLbl.y) < 14 && rect.x >= gtLbl.x) return 'gt';
+          if (fabLbl && Math.abs(cy - fabLbl.y) < 22 && Math.abs(cx - (fabLbl.x + 35)) < 85) return 'fabbricante';
+          if (modLbl && Math.abs(cy - modLbl.y) < 22 && Math.abs(cx - (modLbl.x + 35)) < 85) return 'modello';
+          if (matLbl && Math.abs(cy - matLbl.y) < 22 && Math.abs(cx - (matLbl.x + 35)) < 85) return 'matricola';
           if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
-          if (tecLbl && Math.abs(cy - tecLbl.y) < 35) return 'tecnico';
+          if (tecLbl && cy <= tecLbl.y + 15) return 'tecnico';
           return '';
         }
 
@@ -256,7 +279,15 @@
           const top = (baseVp.height - w.rect.y - w.rect.height) * scale;
           const width = Math.max(13, w.rect.width * scale);
           const height = Math.max(13, w.rect.height * scale);
-          const isSmallBox = w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19);
+          const zone = detectZone(w);
+          const nearTxt = detectLabelNearRect(w.rect);
+
+          // Elimina le 3 etichette-casella grigie che coprono FOGLIO / PART / SUB nella Sezione F
+          const curTxt = (w.initialText || w.name || '').toUpperCase();
+          if ((curTxt.includes('FOGLIO') || curTxt.includes('PART') || curTxt.includes('SUB')) && w.rect.x < 140) return;
+
+          const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
+          const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
 
           if (isSmallBox) {
             const cb = document.createElement('input');
@@ -264,18 +295,22 @@
             cb.className = 'all-f-inp';
             cb.dataset.idx = w.idx;
             cb.dataset.isBox = '1';
-            cb.title = detectLabelNearRect(w.rect) || w.name;
+            cb.title = nearTxt || w.name;
             cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#0f172a;z-index:12`;
             pageWrap.appendChild(cb);
           } else {
-            const nearTxt = detectLabelNearRect(w.rect);
-            const zone = detectZone(w.rect);
-            // Salta eventuali caselle fantasma che coprono esattamente la parola Foglio/Particella/Subalterno
-            const lowName = w.name.toLowerCase();
-            if ((lowName.includes('foglio') || lowName.includes('particella') || lowName.includes('subalterno')) && w.rect.width < 55) return;
+            let zFinal = zone;
+            if (!zFinal && w.rect.x >= 135 && w.rect.x <= 260) {
+              const fLbl = labels.find(l => l.str.toUpperCase() === 'FOGLIO' && Math.abs(l.y - (w.rect.y + w.rect.height / 2)) < 12);
+              const pLbl = labels.find(l => l.str.toUpperCase().startsWith('PART') && Math.abs(l.y - (w.rect.y + w.rect.height / 2)) < 12);
+              const sLbl = labels.find(l => l.str.toUpperCase() === 'SUB' && Math.abs(l.y - (w.rect.y + w.rect.height / 2)) < 12);
+              if (fLbl) zFinal = 'foglio';
+              else if (pLbl) zFinal = 'particella';
+              else if (sLbl) zFinal = 'subalterno';
+            }
 
-            let pre = autoValueForField(w.name, currentClientObj, currentPlanObj, zone);
-            if (!pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj, zone);
+            let pre = autoValueForField(w.name, currentClientObj, currentPlanObj, zFinal);
+            if (!pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj, zFinal);
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.className = 'all-f-inp';
@@ -287,7 +322,7 @@
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
             const fSize = Math.max(9, Math.min(12.5, height * 0.72));
-            inp.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;padding:0 3px;margin:0;border:1px solid rgba(37,99,235,0.45);background:rgba(239,246,255,0.72);color:#0f172a;font-size:${fSize}px;font-weight:600;border-radius:2px;box-sizing:border-box;z-index:10`;
+            inp.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;padding:0 2px;margin:0;border:1px solid rgba(37,99,235,0.45);background:rgba(239,246,255,0.75);color:#0f172a;font-size:${fSize}px;font-weight:600;border-radius:2px;box-sizing:border-box;text-align:${isTextSmall ? 'center' : 'left'};z-index:10`;
             pageWrap.appendChild(inp);
           }
         });
