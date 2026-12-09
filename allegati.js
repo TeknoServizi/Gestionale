@@ -75,53 +75,62 @@
     cv.dataset.signed = '';
   };
 
-  function autoValueForField(fieldName, c, p) {
+  function autoValueForField(fieldName, c, p, zone = '') {
     const n = fieldName.toLowerCase().replace(/[^a-z0-9àèéìòù.]/g, '');
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
-    const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
-    const dataIt = (p && p.data_appuntamento ? p.data_appuntamento : todayStr).split('-').reverse().join('/');
+    const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : '';
+    const rawDate = (p && p.data_appuntamento) ? p.data_appuntamento : todayStr;
+    const dParts = rawDate.split('-');
+    const dataShort = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0].slice(-2)}` : rawDate;
     const partsNome = (c.nome_cognome || '').trim().split(/\s+/);
     const cognome = c.ragione_sociale ? '' : (partsNome.slice(1).join(' ') || partsNome[0] || '');
     const nome = c.ragione_sociale ? '' : (partsNome.length > 1 ? partsNome[0] : '');
 
-    if (n.includes('manutent') || n.includes('installat') || n.includes('societ') || n.includes('impresa')) {
+    // Esclusioni assolute (mai compilare questi campi in automatico)
+    if (n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('orainiz') || n.includes('orafin') || n === 'ora' || n.includes('durezza') || n.includes('potenza')) return '';
+
+    // Zona Impresa Manutentrice (dati Tekno Servizi)
+    if (zone === 'impresa' || n.includes('manutent') || n.includes('installat') || n.includes('impresa')) {
       if (n.includes('piva') || n.includes('iva')) return '07317610827';
       if (n.includes('indiriz') || n.includes('via')) return "Piazza San Francesco d'Assisi, 2";
       if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return 'Termini Imerese';
       if (n.includes('prov')) return 'PA';
       if (n.includes('cap')) return '90018';
+      if (n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico')) return '';
       return 'TEKNO SERVIZI SRL';
     }
 
-    if (n.includes('foglio')) return c.foglio || '';
-    if (n.includes('particella') || n.includes('mappale')) return c.particella || '';
-    if (n.includes('subalterno') || n === 'sub') return c.subalterno || '';
-    if (n.includes('catast')) return c.codice_catasto || '';
+    // Dati Catastali (solo nei campi valore, mai sopra le etichette)
+    if (n.includes('foglio')) return c.foglio || c.dati_catastali_foglio || '';
+    if (n.includes('particella') || n.includes('mappale')) return c.particella || c.dati_catastali_particella || '';
+    if (n.includes('subalterno') || n === 'sub') return c.subalterno || c.dati_catastali_subalterno || '';
+    if (n.includes('catast') && !n.includes('dati')) return c.codice_catasto || '';
 
+    // Tecnico che ha effettuato il controllo
+    if (zone === 'tecnico' || n.includes('tecnic') || n.includes('operatore')) return tecName;
+
+    // Data presente controllo (GG/MM/AA)
+    if (n.includes('controllo') || (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad'))) return dataShort;
+
+    // Dati Caldaia / Generatore
+    if (n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || c.marca || c.fabbricante || '';
+    if (n.includes('modello')) return c.modello_caldaia || c.modello || '';
+    if (n.includes('matricola')) return c.matricola_caldaia || c.matricola || '';
+
+    // Dati Cliente / Responsabile Impianto
     if (n.includes('ragione')) return c.ragione_sociale || '';
     if (n.includes('cognome')) return cognome;
-    if (n.includes('nome') && !n.includes('tecnic')) return nome;
+    if (n.includes('nome')) return nome;
     if (n.includes('cf') || n.includes('fiscale')) return c.codice_fiscale || c.partita_iva || '';
     if (n.includes('piva') || n.includes('partitaiva')) return c.partita_iva || '';
     if (n.includes('sdi') || n.includes('univoco')) return c.codice_sdi || '';
     if (n.includes('mail') || n.includes('pec')) return c.email || c.pec || '';
-    if (n.includes('civico') || n === 'n' || n.endsWith('.n') || n.endsWith('_n')) return c.civico || '';
     if (n.includes('indiriz') || n.includes('via')) return c.indirizzo || '';
     if (n.includes('cap')) return c.cap || '';
     if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return c.citta || '';
-    if (n.includes('prov')) return (c.provincia || '').toUpperCase();
+    if (n.includes('prov') && !n.includes('prova')) return (c.provincia || '').toUpperCase();
     if (n.includes('tel') || n.includes('cell') || n.includes('mobile')) return c.telefono || '';
-
     if (n.includes('utente') || n.includes('responsabil') || n.includes('sottoscritt') || n === 'cliente') return fullName;
-    if (n.includes('tecnic') || n.includes('operatore')) return tecName;
-    if (n.includes('luogo') && n.includes('data')) return (c.citta || 'Termini Imerese') + ', ' + dataIt;
-    if (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad')) return dataIt;
-    if (n.includes('ora') && n.includes('iniz')) return (p && p.ora_appuntamento) ? p.ora_appuntamento.slice(0, 5) : '';
-    if (n.includes('tipo') && n.includes('interv')) return (p && p.tipologia) ? p.tipologia : '';
-    if (n.includes('descriz') || n.includes('dettaglio')) return (p && p.descrizione_lavoro) ? p.descrizione_lavoro : '';
-    if (n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || '';
-    if (n.includes('modello')) return c.modello_caldaia || '';
-    if (n.includes('matricola')) return c.matricola_caldaia || '';
     return '';
   }
   window.openAllegatoModal = async function (planId = null, clientId = null) {
@@ -221,33 +230,52 @@
           y: it.transform[5]
         })).filter(it => it.str.length > 0);
 
+        const impresaLbl = labels.find(l => l.str.toLowerCase().includes('impresa manutentrice'));
+        const docTecLbl = labels.find(l => l.str.toLowerCase().includes('documentazione tecnica'));
+        const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
+
+        function detectZone(rect) {
+          const cy = rect.y + rect.height / 2;
+          if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
+          if (tecLbl && Math.abs(cy - tecLbl.y) < 35) return 'tecnico';
+          return '';
+        }
+
         function detectLabelNearRect(rect) {
           const cx = rect.x;
           const cy = rect.y + rect.height / 2;
           const nearLeft = labels
-            .filter(l => Math.abs(l.y - cy) < 14 && l.x <= cx + 6 && cx - l.x < 190)
+            .filter(l => Math.abs(l.y - cy) < 12 && l.x <= cx + 4 && cx - l.x < 175)
             .sort((a, b) => (cx - a.x) - (cx - b.x));
-          return nearLeft.slice(0, 3).map(l => l.str).reverse().join(' ');
+          return nearLeft.slice(0, 2).map(l => l.str).reverse().join(' ');
         }
+
         const pageWidgets = widgetMap.filter(w => w.pIdx === p - 1);
         pageWidgets.forEach(w => {
           const left = w.rect.x * scale;
           const top = (baseVp.height - w.rect.y - w.rect.height) * scale;
-          const width = Math.max(14, w.rect.width * scale);
-          const height = Math.max(14, w.rect.height * scale);
+          const width = Math.max(13, w.rect.width * scale);
+          const height = Math.max(13, w.rect.height * scale);
+          const isSmallBox = w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19);
 
-          if (w.type === 'PDFCheckBox') {
+          if (isSmallBox) {
             const cb = document.createElement('input');
             cb.type = 'checkbox';
             cb.className = 'all-f-inp';
             cb.dataset.idx = w.idx;
-            cb.title = w.name;
-            cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#1d4ed8;z-index:10`;
+            cb.dataset.isBox = '1';
+            cb.title = detectLabelNearRect(w.rect) || w.name;
+            cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#0f172a;z-index:12`;
             pageWrap.appendChild(cb);
           } else {
             const nearTxt = detectLabelNearRect(w.rect);
-            let pre = autoValueForField(w.name, currentClientObj, currentPlanObj);
-            if (!pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj);
+            const zone = detectZone(w.rect);
+            // Salta eventuali caselle fantasma che coprono esattamente la parola Foglio/Particella/Subalterno
+            const lowName = w.name.toLowerCase();
+            if ((lowName.includes('foglio') || lowName.includes('particella') || lowName.includes('subalterno')) && w.rect.width < 55) return;
+
+            let pre = autoValueForField(w.name, currentClientObj, currentPlanObj, zone);
+            if (!pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj, zone);
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.className = 'all-f-inp';
@@ -258,7 +286,7 @@
             inp.oninput = function () {
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
-            const fSize = Math.max(9, Math.min(13, height * 0.72));
+            const fSize = Math.max(9, Math.min(12.5, height * 0.72));
             inp.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;padding:0 3px;margin:0;border:1px solid rgba(37,99,235,0.45);background:rgba(239,246,255,0.72);color:#0f172a;font-size:${fSize}px;font-weight:600;border-radius:2px;box-sizing:border-box;z-index:10`;
             pageWrap.appendChild(inp);
           }
@@ -286,12 +314,12 @@
         const meta = currentFields[parseInt(inp.dataset.idx, 10)];
         if (!meta) return;
         try {
-          if (meta.type === 'PDFCheckBox') {
+                  if (meta.type === 'PDFCheckBox') {
             const cb = form.getCheckBox(meta.name);
             if (inp.checked) cb.check(); else cb.uncheck();
           } else {
             const tf = form.getTextField(meta.name);
-            tf.setText(inp.value || '');
+            tf.setText(inp.dataset.isBox === '1' ? (inp.checked ? 'X' : '') : (inp.value || ''));
           }
         } catch (e) {}
       });
