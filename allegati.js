@@ -86,6 +86,9 @@
     const partsNome = (c.nome_cognome || '').trim().split(/\s+/);
     const cognome = c.ragione_sociale ? '' : (partsNome.slice(1).join(' ') || partsNome[0] || '');
     const nome = c.ragione_sociale ? '' : (partsNome.length > 1 ? partsNome[0] : '');
+    const upField = fieldName.toUpperCase().trim();
+    if (upField === 'DATA MANUTENZIONE') return '';
+    if (upField === 'SQUADRA.NOMECOMPLETO') return tecName;
     if (zone === 'orario' || zone === 'durezza' || zone === 'data_inst' || zone === 'raccomanda' || n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza') || n.includes('orainiz') || n.includes('orafin') || n.includes('arrivo') || n.includes('partenza') || n === 'ora' || n.includes('durezza') || n.includes('install') || n.includes('raccomand') || n.includes('entro') || n.includes('prossim') || n.includes('scad')) return '';
     if (zone === 'gt' || n === 'gt' || n.includes('gruppotermico')) return '1';
     if (zone === 'data_gg') return gg;
