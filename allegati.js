@@ -279,7 +279,7 @@
           if (gtLbl && Math.abs(cy - gtLbl.y) < 8 && rect.x > gtLbl.x && rect.width < 32) return 'gt';
           if (foglioLbl && Math.abs(cy - foglioLbl.y) < 9 && rect.x > foglioLbl.x + 25) return 'foglio';
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
-          if (partLbl && (partLbl.y - cy) > 8 && (partLbl.y - cy) < 42 && rect.x > partLbl.x + 25 && rect.x < partLbl.x + 150) return 'subalterno';
+          if (partLbl && (partLbl.y - cy) > 6 && (partLbl.y - cy) < 55 && rect.x > partLbl.x + 10 && rect.x < partLbl.x + 160) return 'subalterno';
           if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
           if (tecLbl && Math.abs(cy - tecLbl.y) < 14) return 'tecnico';
           return '';
