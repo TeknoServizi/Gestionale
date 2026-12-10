@@ -248,8 +248,9 @@
         })).filter(it => it.str.length > 0);
 
         const impresaLbl = labels.find(l => l.str.toLowerCase().includes('impresa manutentrice'));
-        const docTecLbl = labels.find(l => l.str.toLowerCase().includes('documentazione tecnica'));
-        const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
+                const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('presente controllo') || l.str.toLowerCase().includes('data del presente'));
+        const raccLbl = labels.find(l => l.str.toLowerCase().includes('raccomanda') || l.str.toLowerCase().includes('manutentivo entro'));
+        const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('arrivo/partenza'));
         const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('data presente controllo'));
         const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('ora inizio'));
         const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico gt'));
