@@ -301,7 +301,8 @@
           // Esclude le 5 caselle-etichetta con testo grigio interno (FOGLIO, PART, SUB, N.INTERVENTO, EMAIL)
           const upN = (w.name || '').toUpperCase();
           if (upN === 'TEXTBOX1' || upN === 'TEXTBOX2' || upN === 'TEXTBOX146' || upN === 'TEXTBOX147' || upN === 'TEXTBOX148' || upN === 'TEXTBOX149' || upN === 'TEXTBOX151' || upN === 'TEXTBOX152' || upN === 'TEXTBOX153' || upN === 'APPUNTAMENTO.ID' || upN === 'IDINTERVENTO' || upN === 'PAG' || upN === 'PAG_2') return;
-          const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
+                    const isDurezzaBox = nearTxt.toLowerCase().includes('durezza') || upN.includes('DUREZZA');
+          const isTextSmall = isDurezzaBox || zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
           const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
           if (isSmallBox) {
             const cb = document.createElement('input');
