@@ -46,12 +46,22 @@
     setupSigPad('sig-cli');
     setupSigPad('sig-tec');
   }
-
-  function setupSigPad(id) {
+  function buildFullscreenSigModal() {
+    if (document.getElementById('fs-sig-modal')) return;
+    const fm = document.createElement('div');
+    fm.id = 'fs-sig-modal';
+    fm.className = 'mbg hidden';
+    fm.style.zIndex = '99999';
+    fm.innerHTML = `<div class="mb" style="max-width:98vw;width:98vw;padding:12px;background:#fff"><div class="fb" style="margin-bottom:8px"><h3 id="fs-sig-title" style="font-size:16px">Firma</h3><button type="button" onclick="document.getElementById('fs-sig-modal').classList.add('hidden')" class="btn bo sm">&times;</button></div><p style="font-size:12px;color:var(--m);margin-bottom:8px">Ruota lo smartphone in orizzontale (o firma comodamente nello spazio qui sotto con il dito):</p><canvas id="fs-sig-canvas" width="760" height="280" style="width:100%;height:48vh;border:2px dashed #2563eb;border-radius:10px;background:#f8fafc;touch-action:none;display:block;margin-bottom:10px"></canvas><div class="fg" style="justify-content:space-between"><button type="button" onclick="clearSigPad('fs-sig-canvas')" class="btn bo">Pulisci</button><div class="fg"><button type="button" onclick="document.getElementById('fs-sig-modal').classList.add('hidden')" class="btn bo">Annulla</button><button type="button" onclick="confirmFullscreenSig()" class="btn bp">Conferma Firma</button></div></div></div>`;
+    document.body.appendChild(fm);
+    bindCanvasDraw('fs-sig-canvas');
+  }
+  function bindCanvasDraw(id) {
     const cv = document.getElementById(id);
-    if (!cv) return;
+    if (!cv || cv.dataset.bound) return;
+    cv.dataset.bound = '1';
     const ctx = cv.getContext('2d');
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = id === 'fs-sig-canvas' ? 3.2 : 2.2;
     ctx.lineCap = 'round';
     ctx.strokeStyle = '#0f172a';
     let drawing = false;
@@ -67,14 +77,42 @@
     cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
     cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', end);
   }
-
+  window.openFullscreenSig = function (targetId, label) {
+    buildFullscreenSigModal();
+    window._fsTargetSigId = targetId;
+    document.getElementById('fs-sig-title').textContent = label || 'Inserisci Firma';
+    clearSigPad('fs-sig-canvas');
+    const fm = document.getElementById('fs-sig-modal');
+    document.body.appendChild(fm);
+    fm.classList.remove('hidden');
+  };
+  window.confirmFullscreenSig = function () {
+    const src = document.getElementById('fs-sig-canvas');
+    const dst = document.getElementById(window._fsTargetSigId);
+    if (!src || !dst || !src.dataset.signed) return alert('Disegna prima la firma nello spazio bianco!');
+    const ctx = dst.getContext('2d');
+    ctx.clearRect(0, 0, dst.width, dst.height);
+    ctx.drawImage(src, 0, 0, dst.width, dst.height);
+    dst.dataset.signed = '1';
+    document.getElementById('fs-sig-modal').classList.add('hidden');
+  };
+  function setupSigPad(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    bindCanvasDraw(id);
+    cv.style.cursor = 'pointer';
+    cv.title = 'Clicca per firmare a schermo intero';
+    cv.addEventListener('click', function () {
+      const label = id === 'sig-cli' ? 'Firma del Cliente' : 'Firma del Tecnico';
+      openFullscreenSig(id, label);
+    });
+  }
   window.clearSigPad = function (id) {
     const cv = document.getElementById(id);
     if (!cv) return;
     cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
     cv.dataset.signed = '';
   };
-
   function autoValueForField(fieldName, c, p, zone = '', rectWidth = 999) {
     const n = fieldName.toLowerCase().replace(/[^a-z0-9àèéìòù.]/g, '');
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
