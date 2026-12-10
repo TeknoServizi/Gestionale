@@ -94,16 +94,15 @@
     if (zone === 'data_mm') return mm;
     if (zone === 'data_aa') return aa;
 
-    if (zone === 'impresa' || n.includes('manutent') || n.includes('installat') || n.includes('impresa')) {
+        if (zone === 'impresa' || n.includes('manutent') || n.includes('installat') || n.includes('impresa')) {
       if (n.includes('piva') || n.includes('iva')) return '07317610827';
       if (n.includes('indiriz') || n.includes('via')) return "Piazza San Francesco d'Assisi, 2";
       if (n.includes('comun') || n.includes('citt') || n.includes('localit')) return 'Termini Imerese';
       if (n.includes('prov')) return 'PA';
       if (n.includes('cap')) return '90018';
-      if (n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico') || n.length <= 2) return '';
+      if (rectWidth < 65 || n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico') || n.length <= 2) return '';
       return 'TEKNO SERVIZI SRL';
     }
-
     if (zone === 'foglio' || n.includes('foglio')) return c.foglio || c.catasto_foglio || c.dati_catastali_foglio || '';
     if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.particella || c.catasto_particella || c.dati_catastali_particella || '';
     if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.subalterno || c.catasto_subalterno || c.dati_catastali_subalterno || '';
