@@ -305,7 +305,13 @@
                                  (partLbl && Math.abs(cy - partLbl.y) < 9 && Math.abs(w.rect.x - partLbl.x) < 25) ||
                                  (subLbl && Math.abs(cy - subLbl.y) < 9 && Math.abs(w.rect.x - subLbl.x) < 25);
           if (coversCatLabel) return;
-
+          // Se il riquadro del PDF contiene già testo stampato fisso (es. N.INTERVENTO, EMAIL, FOGLIO, PART, SUB), non coprirlo
+          const hasPrintedTextInside = labels.some(l => {
+            const lx = l.x + 2;
+            const ly = l.y + 2;
+            return lx >= w.rect.x - 2 && lx <= w.rect.x + w.rect.width - 4 && ly >= w.rect.y - 2 && ly <= w.rect.y + w.rect.height;
+          });
+          if (hasPrintedTextInside) return;
           const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
           const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
 
