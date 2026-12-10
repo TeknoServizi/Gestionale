@@ -248,7 +248,7 @@
         const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
         const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('data presente controllo'));
         const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('ora inizio'));
-        const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico gt') || l.str.toLowerCase().includes('del gruppo termico'));
+        const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico gt'));
         const dataInstLbl = labels.find(l => l.str.toLowerCase().includes('data installazione'));
         const fabLbl = labels.find(l => l.str.toLowerCase() === 'fabbricante');
         const modLbl = labels.find(l => l.str.toLowerCase() === 'modello');
@@ -269,10 +269,10 @@
           if (dIdx === 2) return 'data_aa';
           if (hourBoxes.includes(w)) return 'orario';
           if (dataInstLbl && Math.abs(cy - dataInstLbl.y) < 9 && rect.x > dataInstLbl.x) return 'data_inst';
-                   if (fabLbl && Math.abs(cy - fabLbl.y) < 10 && rect.x > fabLbl.x && rect.x < fabLbl.x + 210) return 'fabbricante';
-          if (modLbl && Math.abs(cy - modLbl.y) < 10 && rect.x > modLbl.x && rect.x < modLbl.x + 210) return 'modello';
-          if (matLbl && Math.abs(cy - matLbl.y) < 10 && rect.x > matLbl.x && rect.x < matLbl.x + 210) return 'matricola';
-          if (gtLbl && Math.abs(cy - gtLbl.y) < 7 && rect.x > gtLbl.x && (!dataInstLbl || rect.x < dataInstLbl.x)) return 'gt';
+          if (fabLbl && Math.abs(cy - fabLbl.y) < 12 && rect.x > fabLbl.x && rect.width > 50) return 'fabbricante';
+          if (modLbl && Math.abs(cy - modLbl.y) < 12 && rect.x > modLbl.x && rect.width > 50) return 'modello';
+          if (matLbl && Math.abs(cy - matLbl.y) < 12 && rect.x > matLbl.x && rect.width > 50) return 'matricola';
+          if (gtLbl && Math.abs(cy - gtLbl.y) < 8 && rect.x > gtLbl.x && rect.width < 32) return 'gt';
           if (foglioLbl && Math.abs(cy - foglioLbl.y) < 9 && rect.x > foglioLbl.x + 25) return 'foglio';
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
           if (subLbl && Math.abs(cy - subLbl.y) < 9 && rect.x > subLbl.x + 25) return 'subalterno';
