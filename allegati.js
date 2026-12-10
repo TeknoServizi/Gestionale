@@ -298,20 +298,17 @@
           const height = Math.max(13, w.rect.height * scale);
           const zone = detectZone(w);
           const nearTxt = detectLabelNearRect(w.rect);
-
-          // Elimina le 3 caselle-etichetta grigie a sinistra che coprono FOGLIO / PART / SUB nella Sezione F
+          // Elimina le 5 caselle-etichetta grigie (FOGLIO, PART, SUB, N.INTERVENTO, EMAIL)
           const cy = w.rect.y + w.rect.height / 2;
-          const coversCatLabel = (foglioLbl && Math.abs(cy - foglioLbl.y) < 9 && Math.abs(w.rect.x - foglioLbl.x) < 25) ||
-                                 (partLbl && Math.abs(cy - partLbl.y) < 9 && Math.abs(w.rect.x - partLbl.x) < 25) ||
-                                 (subLbl && Math.abs(cy - subLbl.y) < 9 && Math.abs(w.rect.x - subLbl.x) < 25);
+          const coversCatLabel = (foglioLbl && Math.abs(cy - foglioLbl.y) < 12 && w.rect.x < foglioLbl.x + 25) ||
+                                 (partLbl && Math.abs(cy - partLbl.y) < 12 && w.rect.x < partLbl.x + 25) ||
+                                 (subLbl && Math.abs(cy - subLbl.y) < 12 && w.rect.x < subLbl.x + 25);
           if (coversCatLabel) return;
-          // Esclude le caselle finte che coprono le etichette grafiche N.INTERVENTO ed EMAIL (sopra A. DATI IDENTIFICATIVI a sinistra di Pagina)
-          const datiIdLbl = labels.find(l => l.str.toUpperCase().includes('DATI IDENTIFICATIVI'));
-          const pagLbl = labels.find(l => l.str.toLowerCase().startsWith('pagina'));
-          if (datiIdLbl && w.rect.y > datiIdLbl.y + 4 && (!pagLbl || w.rect.x < pagLbl.x - 10)) return;
-          const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
-          const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
 
+          const datiIdLbl = labels.find(l => l.str.toUpperCase().includes('DATI IDENTIFICATIVI'));
+          const isHeaderRow = datiIdLbl && Math.abs(w.rect.y - (datiIdLbl.y + 18)) < 14;
+          const isNarrowHeaderBox = isHeaderRow && w.rect.width < 95 && w.rect.x > 220 && w.rect.x < 430;
+          if (isNarrowHeaderBox) return;
           if (isSmallBox) {
             const cb = document.createElement('input');
             cb.type = 'checkbox';
