@@ -298,9 +298,9 @@
           const height = Math.max(13, w.rect.height * scale);
           const zone = detectZone(w);
           const nearTxt = detectLabelNearRect(w.rect);
-          // Elimina definitivamente le 5 caselle-etichetta: N.INTERVENTO, EMAIL, FOGLIO, PART, SUB
-          if (w.rect.y > 715 && w.rect.y < 765 && w.rect.width < 110 && w.rect.x > 220 && w.rect.x < 460) return;
-          if (w.rect.x > 65 && w.rect.x < 135 && w.rect.width < 55 && w.rect.y > 140 && w.rect.y < 260) return;
+          // Esclude le 5 caselle-etichetta con testo grigio interno (FOGLIO, PART, SUB, N.INTERVENTO, EMAIL)
+          const upN = (w.name || '').toUpperCase();
+          if (upN === 'TEXTBOX1' || upN === 'TEXTBOX2' || upN === 'TEXTBOX146' || upN === 'TEXTBOX147' || upN === 'TEXTBOX148') return;
           const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
           const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
           if (isSmallBox) {
@@ -321,7 +321,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             inp.dataset.idx = w.idx;
             inp.dataset.fname = w.name;
             inp.value = pre;
-            inp.title = nearTxt || w.name;
+            inp.title = w.name;
             inp.oninput = function () {
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
