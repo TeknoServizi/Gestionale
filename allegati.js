@@ -298,15 +298,9 @@
           const height = Math.max(13, w.rect.height * scale);
           const zone = detectZone(w);
           const nearTxt = detectLabelNearRect(w.rect);
-          // Elimina le 5 caselle-etichetta grigie (FOGLIO, PART, SUB, N.INTERVENTO, EMAIL)
-          const cy = w.rect.y + w.rect.height / 2;
-          const coversCatLabel = (foglioLbl && Math.abs(cy - foglioLbl.y) < 12 && w.rect.x < foglioLbl.x + 25) ||
-                                 (partLbl && Math.abs(cy - partLbl.y) < 12 && w.rect.x < partLbl.x + 25) ||
-                                 (subLbl && Math.abs(cy - subLbl.y) < 12 && w.rect.x < subLbl.x + 25);
-          if (coversCatLabel) return;
-          const topRowBoxes = pageWidgets.filter(x => x.rect.y > baseVp.height - 135 && x.rect.y < baseVp.height - 85 && x.rect.width > 25 && x.rect.x > 180).sort((a, b) => a.rect.x - b.rect.x);
-          const topIdx = topRowBoxes.indexOf(w);
-          if (topIdx === 0 || topIdx === 2) return;
+          // Elimina definitivamente le 5 caselle-etichetta: N.INTERVENTO, EMAIL, FOGLIO, PART, SUB
+          if (w.rect.y > 715 && w.rect.y < 765 && w.rect.width < 110 && w.rect.x > 220 && w.rect.x < 460) return;
+          if (w.rect.x > 65 && w.rect.x < 135 && w.rect.width < 55 && w.rect.y > 140 && w.rect.y < 260) return;
           const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
           const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
           if (isSmallBox) {
