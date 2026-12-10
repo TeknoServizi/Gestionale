@@ -304,10 +304,9 @@
                                  (partLbl && Math.abs(cy - partLbl.y) < 12 && w.rect.x < partLbl.x + 25) ||
                                  (subLbl && Math.abs(cy - subLbl.y) < 12 && w.rect.x < subLbl.x + 25);
           if (coversCatLabel) return;
-          const datiIdLbl = labels.find(l => l.str.toUpperCase().includes('DATI IDENTIFICATIVI'));
-          const isHeaderRow = datiIdLbl && w.rect.y > datiIdLbl.y + 4 && w.rect.y < datiIdLbl.y + 35;
-          const isNarrowHeaderBox = isHeaderRow && w.rect.width < 110 && w.rect.x > 200 && w.rect.x < 460;
-          if (isNarrowHeaderBox) return;
+          const topRowBoxes = pageWidgets.filter(x => x.rect.y > baseVp.height - 135 && x.rect.y < baseVp.height - 85 && x.rect.width > 25 && x.rect.x > 180).sort((a, b) => a.rect.x - b.rect.x);
+          const topIdx = topRowBoxes.indexOf(w);
+          if (topIdx === 0 || topIdx === 2) return;
           const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
           const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
           if (isSmallBox) {
