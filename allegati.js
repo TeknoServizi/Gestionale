@@ -96,16 +96,17 @@
     dst.dataset.signed = '1';
     document.getElementById('fs-sig-modal').classList.add('hidden');
   };
-  function setupSigPad(id) {
+    function setupSigPad(id) {
     const cv = document.getElementById(id);
     if (!cv) return;
-    bindCanvasDraw(id);
     cv.style.cursor = 'pointer';
-    cv.title = 'Clicca per firmare a schermo intero';
-    cv.addEventListener('click', function () {
+    const openFn = function (e) {
+      e.preventDefault();
       const label = id === 'sig-cli' ? 'Firma del Cliente' : 'Firma del Tecnico';
       openFullscreenSig(id, label);
-    });
+    };
+    cv.addEventListener('touchstart', openFn, { passive: false });
+    cv.addEventListener('click', openFn);
   }
   window.clearSigPad = function (id) {
     const cv = document.getElementById(id);
