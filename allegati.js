@@ -251,8 +251,6 @@
                 const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('presente controllo') || l.str.toLowerCase().includes('data del presente'));
         const raccLbl = labels.find(l => l.str.toLowerCase().includes('raccomanda') || l.str.toLowerCase().includes('manutentivo entro'));
         const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('arrivo/partenza'));
-        const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('data presente controllo'));
-        const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('ora inizio'));
         const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico gt'));
         const dataInstLbl = labels.find(l => l.str.toLowerCase().includes('data installazione'));
         const fabLbl = labels.find(l => l.str.toLowerCase() === 'fabbricante');
@@ -262,9 +260,8 @@
         const partLbl = labels.find(l => l.str.toUpperCase().startsWith('PART'));
         const subLbl = labels.find(l => l.str.toUpperCase() === 'SUB');
 
-        const dateBoxes = dataCtrlLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - dataCtrlLbl.y) < 12 && w.rect.x > dataCtrlLbl.x && w.rect.x < dataCtrlLbl.x + 175).sort((a, b) => a.rect.x - b.rect.x) : new Array();
-        const hourBoxes = oraLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - oraLbl.y) < 12 && w.rect.x >= oraLbl.x - 10).sort((a, b) => a.rect.x - b.rect.x) : new Array();
-
+     const dateBoxes = dataCtrlLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - dataCtrlLbl.y) < 18 && w.rect.x > dataCtrlLbl.x && w.rect.x < dataCtrlLbl.x + 210).sort((a, b) => a.rect.x - b.rect.x) : new Array();
+     const hourBoxes = oraLbl ? widgetMap.filter(w => w.pIdx === p - 1 && Math.abs((w.rect.y + w.rect.height / 2) - oraLbl.y) < 18 && w.rect.x >= oraLbl.x - 10).sort((a, b) => a.rect.x - b.rect.x) : new Array();
         function detectZone(w) {
           const rect = w.rect;
           const cy = rect.y + rect.height / 2;
@@ -282,7 +279,8 @@
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
           if (partLbl && (partLbl.y - cy) > 6 && (partLbl.y - cy) < 55 && rect.x > partLbl.x + 10 && rect.x < partLbl.x + 160) return 'subalterno';
           if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
-          if (tecLbl && Math.abs(cy - tecLbl.y) < 14) return 'tecnico';
+          if (raccLbl && Math.abs(cy - raccLbl.y) < 14 && rect.x > raccLbl.x) return 'raccomanda';
+          if (tecLbl && Math.abs(cy - tecLbl.y) < 22) return 'tecnico';
           return '';
         }
 
