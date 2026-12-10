@@ -111,7 +111,7 @@
     if (zone === 'tecnico' || n.includes('tecnic') || n.includes('operatore')) return tecName;
     if (n.includes('controllo') || (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad'))) return dataShort;
 
-    if (zone === 'fabbricante' || n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || c.marca || c.fabbricante || c.caldaia_marca || '';
+        if (zone === 'fabbricante' || n.includes('fabbricante') || n.includes('marca')) return c.marca_caldaia || c.marca || c.fabbricante || c.caldaia_marca || c.marca_generatore || c.generatore_marca || c.brand || '';
     if (zone === 'modello' || n.includes('modello')) return c.modello_caldaia || c.modello || c.caldaia_modello || '';
     if (zone === 'matricola' || n.includes('matricola')) return c.matricola_caldaia || c.matricola || c.caldaia_matricola || '';
 
@@ -263,10 +263,10 @@
           if (dIdx === 2) return 'data_aa';
           if (hourBoxes.includes(w)) return 'orario';
           if (dataInstLbl && Math.abs(cy - dataInstLbl.y) < 9 && rect.x > dataInstLbl.x) return 'data_inst';
-          if (gtLbl && Math.abs(cy - gtLbl.y) < 9 && rect.x > gtLbl.x && (!dataInstLbl || rect.x < dataInstLbl.x)) return 'gt';
-          if (fabLbl && Math.abs(cy - fabLbl.y) < 8 && rect.x > fabLbl.x && rect.x < fabLbl.x + 190) return 'fabbricante';
-          if (modLbl && Math.abs(cy - modLbl.y) < 8 && rect.x > modLbl.x && rect.x < modLbl.x + 190) return 'modello';
-          if (matLbl && Math.abs(cy - matLbl.y) < 8 && rect.x > matLbl.x && rect.x < matLbl.x + 190) return 'matricola';
+                   if (fabLbl && Math.abs(cy - fabLbl.y) < 10 && rect.x > fabLbl.x && rect.x < fabLbl.x + 210) return 'fabbricante';
+          if (modLbl && Math.abs(cy - modLbl.y) < 10 && rect.x > modLbl.x && rect.x < modLbl.x + 210) return 'modello';
+          if (matLbl && Math.abs(cy - matLbl.y) < 10 && rect.x > matLbl.x && rect.x < matLbl.x + 210) return 'matricola';
+          if (gtLbl && Math.abs(cy - gtLbl.y) < 7 && rect.x > gtLbl.x && (!dataInstLbl || rect.x < dataInstLbl.x)) return 'gt';
           if (foglioLbl && Math.abs(cy - foglioLbl.y) < 9 && rect.x > foglioLbl.x + 25) return 'foglio';
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
           if (subLbl && Math.abs(cy - subLbl.y) < 9 && rect.x > subLbl.x + 25) return 'subalterno';
