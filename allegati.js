@@ -103,11 +103,15 @@
       if (rectWidth < 65 || n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico') || n.length <= 2) return '';
       return 'TEKNO SERVIZI SRL';
     }
-        if (zone === 'foglio' || n.includes('foglio')) return c.foglio || c.catasto_foglio || c.dati_catastali_foglio || '';
-    if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.particella || c.part || c.catasto_particella || c.dati_catastali_particella || '';
-    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.subalterno || c.sub || c.catasto_subalterno || c.dati_catastali_subalterno || '';
+    if (zone === 'foglio' || n.includes('foglio')) return c.catasto_foglio || c.foglio || '';
+    if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.catasto_particella || c.particella || '';
+    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.catasto_subalterno || c.subalterno || '';
     if (n.includes('catast') && !n.includes('dati')) return c.codice_catasto || '';
-
+    if (n === 'pod' || n.includes('codicepod')) return c.pod || '';
+    if (n === 'pdr' || n.includes('codicepdr')) return c.pdr || '';
+    if (n.includes('edison')) return c.codice_edison || '';
+    if (n.includes('amg')) return c.codice_amg || '';
+    if (n.includes('bollino')) return c.bollino_numero || '';
     if (zone === 'tecnico' || n.includes('tecnic') || n.includes('operatore')) return tecName;
     if (n.includes('controllo') || (n.includes('data') && !n.includes('nascita') && !n.includes('install') && !n.includes('scad'))) return dataShort;
 
@@ -275,7 +279,7 @@
           if (gtLbl && Math.abs(cy - gtLbl.y) < 8 && rect.x > gtLbl.x && rect.width < 32) return 'gt';
           if (foglioLbl && Math.abs(cy - foglioLbl.y) < 9 && rect.x > foglioLbl.x + 25) return 'foglio';
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
-          if (partLbl && (partLbl.y - cy) > 8 && (partLbl.y - cy) < 28 && rect.x > partLbl.x + 25 && rect.x < partLbl.x + 140) return 'subalterno';
+          if (partLbl && (partLbl.y - cy) > 8 && (partLbl.y - cy) < 42 && rect.x > partLbl.x + 25 && rect.x < partLbl.x + 150) return 'subalterno';
           if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
           if (tecLbl && Math.abs(cy - tecLbl.y) < 14) return 'tecnico';
           return '';
