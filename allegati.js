@@ -313,8 +313,8 @@
             cb.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;margin:0;cursor:pointer;accent-color:#0f172a;z-index:12`;
             pageWrap.appendChild(cb);
           } else {
-            let pre = zone ? autoValueForField(w.name, currentClientObj, currentPlanObj, zone) : autoValueForField(w.name, currentClientObj, currentPlanObj, '');
-            if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj, '');
+           let pre = zone ? autoValueForField(w.name, currentClientObj, currentPlanObj, zone, w.rect.width) : autoValueForField(w.name, currentClientObj, currentPlanObj, '', w.rect.width);
+if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj, currentPlanObj, '', w.rect.width);
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.className = 'all-f-inp';
