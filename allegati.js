@@ -309,6 +309,8 @@
           const isHeaderRow = datiIdLbl && Math.abs(w.rect.y - (datiIdLbl.y + 18)) < 14;
           const isNarrowHeaderBox = isHeaderRow && w.rect.width < 95 && w.rect.x > 220 && w.rect.x < 430;
           if (isNarrowHeaderBox) return;
+          const isTextSmall = zone.startsWith('data_') || zone === 'orario' || zone === 'gt' || zone === 'durezza';
+          const isSmallBox = !isTextSmall && (w.type === 'PDFCheckBox' || (w.rect.width <= 19 && w.rect.height <= 19));
           if (isSmallBox) {
             const cb = document.createElement('input');
             cb.type = 'checkbox';
