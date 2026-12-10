@@ -189,10 +189,19 @@
       const pages = pdfDoc.getPages();
       currentFields = new Array();
       const widgetMap = new Array();
-      fields.forEach((f, idx) => {
+            fields.forEach((f, idx) => {
         const name = f.getName();
         const type = f.constructor.name;
-        currentFields.push({ name, type });
+        let isFixedLabel = false;
+        try { if (f.isReadOnly && f.isReadOnly()) isFixedLabel = true; } catch (e) {}
+        if (type === 'PDFTextField') {
+          try {
+            const existing = (f.getText() || '').trim();
+            if (existing.length > 0) isFixedLabel = true;
+          } catch (e) {}
+        }
+        currentFields.push({ name, type, isFixedLabel });
+        if (isFixedLabel) return;
         const widgets = f.acroField.getWidgets();
         widgets.forEach(w => {
           const rect = w.getRectangle();
