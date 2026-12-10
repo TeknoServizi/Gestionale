@@ -569,5 +569,7 @@ function printDoc(id){
 }
 </script>
 <script src="contabilita.js?v=14"></script>
-<script src="allegati.js?v=31" defer></script>
+<script>
+  document.write('<script src="allegati.js?v=' + Date.now() + '" defer><\/script>');
+</script>
 </body></html>
