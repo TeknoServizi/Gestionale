@@ -75,7 +75,7 @@
     cv.dataset.signed = '';
   };
 
-   function autoValueForField(fieldName, c, p, zone = '') {
+  function autoValueForField(fieldName, c, p, zone = '', rectWidth = 999) {
     const n = fieldName.toLowerCase().replace(/[^a-z0-9àèéìòù.]/g, '');
     const fullName = new Array(c.ragione_sociale, c.nome_cognome).filter(Boolean).join(' ');
     const tecName = p && p.tecnico_email ? (TEC_MAP[p.tecnico_email] || p.tecnico_email) : (currentUser ? (TEC_MAP[currentUser.email] || currentUser.email) : '');
