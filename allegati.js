@@ -105,7 +105,7 @@
     }
     if (zone === 'foglio' || n.includes('foglio')) return c.catasto_foglio || c.foglio || '';
     if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.catasto_particella || c.particella || '';
-    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.catasto_subalterno || c.subalterno || '';
+    if (zone === 'subalterno' || n.includes('subalterno') || n.includes('subcat') || n === 'sub') return c.catasto_subalterno || c.subalterno || '';
     if (n.includes('catast') && !n.includes('dati')) return c.codice_catasto || '';
     if (n === 'pod' || n.includes('codicepod')) return c.pod || '';
     if (n === 'pdr' || n.includes('codicepdr')) return c.pdr || '';
