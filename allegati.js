@@ -248,6 +248,7 @@
         })).filter(it => it.str.length > 0);
 
         const impresaLbl = labels.find(l => l.str.toLowerCase().includes('impresa manutentrice'));
+        const docTecLbl = labels.find(l => l.str.toLowerCase().includes('documentazione tecnica'));
         const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
         const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('presente controllo') || l.str.toLowerCase().includes('data del presente'));
         const raccLbl = labels.find(l => l.str.toLowerCase().includes('raccomanda') || l.str.toLowerCase().includes('manutentivo entro'));
