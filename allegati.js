@@ -188,7 +188,7 @@
       const pages = pdfDoc.getPages();
       currentFields = new Array();
       const widgetMap = new Array();
-            fields.forEach((f, idx) => {
+      fields.forEach((f, idx) => {
         const name = f.getName();
         const type = f.constructor.name;
         let isFixedLabel = false;
@@ -196,8 +196,14 @@
         if (type === 'PDFTextField') {
           try {
             const existing = (f.getText() || '').trim();
-            if (existing.length > 0) isFixedLabel = true;
+            const rawV = f.acroField.dict.get(PDFLib.PDFName.of('V'));
+            const rawDV = f.acroField.dict.get(PDFLib.PDFName.of('DV'));
+            if (existing.length > 0 || rawV || rawDV) isFixedLabel = true;
           } catch (e) {}
+        }
+        const upName = name.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (upName.startsWith('LBL') || upName === 'NINTERVENTO' || upName === 'EMAIL' || upName === 'FOGLIO' || upName === 'PART' || upName === 'SUB') {
+          isFixedLabel = true;
         }
         currentFields.push({ name, type, isFixedLabel });
         if (isFixedLabel) return;
