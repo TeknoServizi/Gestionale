@@ -103,9 +103,9 @@
       if (rectWidth < 65 || n === 'n' || n.endsWith('.n') || n.endsWith('_n') || n.includes('civico') || n.length <= 2) return '';
       return 'TEKNO SERVIZI SRL';
     }
-    if (zone === 'foglio' || n.includes('foglio')) return c.foglio || c.catasto_foglio || c.dati_catastali_foglio || '';
-    if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.particella || c.catasto_particella || c.dati_catastali_particella || '';
-    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.subalterno || c.catasto_subalterno || c.dati_catastali_subalterno || '';
+        if (zone === 'foglio' || n.includes('foglio')) return c.foglio || c.catasto_foglio || c.dati_catastali_foglio || '';
+    if (zone === 'particella' || n.includes('particella') || n.includes('mappale') || n === 'part') return c.particella || c.part || c.catasto_particella || c.dati_catastali_particella || '';
+    if (zone === 'subalterno' || n.includes('subalterno') || n === 'sub') return c.subalterno || c.sub || c.catasto_subalterno || c.dati_catastali_subalterno || '';
     if (n.includes('catast') && !n.includes('dati')) return c.codice_catasto || '';
 
     if (zone === 'tecnico' || n.includes('tecnic') || n.includes('operatore')) return tecName;
