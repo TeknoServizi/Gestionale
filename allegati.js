@@ -86,9 +86,7 @@
     const partsNome = (c.nome_cognome || '').trim().split(/\s+/);
     const cognome = c.ragione_sociale ? '' : (partsNome.slice(1).join(' ') || partsNome[0] || '');
     const nome = c.ragione_sociale ? '' : (partsNome.length > 1 ? partsNome[0] : '');
-
-    if (zone === 'orario' || zone === 'durezza' || zone === 'data_inst' || n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza') || n.includes('orainiz') || n.includes('orafin') || n.includes('arrivo') || n.includes('partenza') || n === 'ora' || n.includes('durezza') || n.includes('install')) return '';
-
+    if (zone === 'orario' || zone === 'durezza' || zone === 'data_inst' || zone === 'raccomanda' || n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza') || n.includes('orainiz') || n.includes('orafin') || n.includes('arrivo') || n.includes('partenza') || n === 'ora' || n.includes('durezza') || n.includes('install') || n.includes('raccomand') || n.includes('entro') || n.includes('prossim') || n.includes('scad')) return '';
     if (zone === 'gt' || n === 'gt' || n.includes('gruppotermico')) return '1';
     if (zone === 'data_gg') return gg;
     if (zone === 'data_mm') return mm;
@@ -249,9 +247,9 @@
 
         const impresaLbl = labels.find(l => l.str.toLowerCase().includes('impresa manutentrice'));
         const docTecLbl = labels.find(l => l.str.toLowerCase().includes('documentazione tecnica'));
-        const tecLbl = labels.find(l => l.str.toLowerCase().includes('tecnico che ha effettuato'));
+        const tecLbl = labels.find(l => l.y < 280 && l.str.toLowerCase().includes('tecnico'));
         const dataCtrlLbl = labels.find(l => l.str.toLowerCase().includes('presente controllo') || l.str.toLowerCase().includes('data del presente'));
-        const raccLbl = labels.find(l => l.str.toLowerCase().includes('raccomanda') || l.str.toLowerCase().includes('entro'));
+        const raccLbl = labels.find(l => l.y < 320 && (l.str.toLowerCase().includes('entro') || l.str.toLowerCase().includes('raccomanda')));
         const oraLbl = labels.find(l => l.str.toLowerCase().includes('orario') || l.str.toLowerCase().includes('arrivo/partenza'));
         const gtLbl = labels.find(l => l.str.toLowerCase().includes('gruppo termico gt'));
         const dataInstLbl = labels.find(l => l.str.toLowerCase().includes('data installazione'));
@@ -281,11 +279,10 @@
           if (partLbl && Math.abs(cy - partLbl.y) < 9 && rect.x > partLbl.x + 25) return 'particella';
           if (partLbl && (partLbl.y - cy) > 6 && (partLbl.y - cy) < 55 && rect.x > partLbl.x + 10 && rect.x < partLbl.x + 160) return 'subalterno';
           if (impresaLbl && cy <= impresaLbl.y + 12 && (!docTecLbl || cy >= docTecLbl.y + 8)) return 'impresa';
-          if (raccLbl && Math.abs(cy - raccLbl.y) < 15 && rect.x > raccLbl.x) return 'raccomanda';
-          if (tecLbl && Math.abs(cy - tecLbl.y) < 35 && rect.width > 120) return 'tecnico';
+          if (raccLbl && Math.abs(cy - raccLbl.y) < 22 && rect.x > raccLbl.x) return 'raccomanda';
+          if (tecLbl && Math.abs(cy - tecLbl.y) < 40 && rect.width > 120) return 'tecnico';
           return '';
         }
-
         function detectLabelNearRect(rect) {
           const cx = rect.x;
           const cy = rect.y + rect.height / 2;
