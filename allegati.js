@@ -1,5 +1,8 @@
 /* === MODULO ALLEGATI PDF EDITABILI E DOPPIA FIRMA === */
 (function initAllegatiModule() {
+    const upStyle = document.createElement('style');
+  upStyle.textContent = 'body, input, select, textarea, button, table, td, th, span, div, p, h1, h2, h3, label { text-transform: uppercase !important; } input[type="email"] { text-transform: lowercase !important; }';
+  document.head.appendChild(upStyle);
   const TEC_MAP = {
     'alessandrorestivo@teknoservizisrl.com': 'Alessandro Restivo',
     'mauroscrimenti@teknoservizisrl.com': 'Mauro Scrimenti'
