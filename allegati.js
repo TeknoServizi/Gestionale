@@ -136,7 +136,7 @@
     const upField = fieldName.toUpperCase().trim();
     if (upField === 'DATA MANUTENZIONE') return '';
     if (upField === 'SQUADRA.NOMECOMPLETO') return tecName;
-       if (upField === 'N.INTERVENTO' || upField === 'N_INTERVENTO' || zone === 'n_intervento') {
+ if (upField === 'APPUNTAMENTO.NUMEROINTERVENTO' || upField === 'N.INTERVENTO' || upField === 'N_INTERVENTO') {
    const mInt = ((currentPlanObj && currentPlanObj.descrizione_lavoro) || '').match(/^\[N\.INT:\s*([^\]]+)\]/i);
    return mInt ? mInt[1].trim() : '';
  }
@@ -320,7 +320,6 @@
         function detectZone(w) {
           const rect = w.rect;
           const cy = rect.y + rect.height / 2;
-                   if (rect.y > baseVp.height - 135 && rect.y < baseVp.height - 85 && rect.x > 260 && rect.x < 395 && rect.width > 25) return 'n_intervento';
           const dIdx = dateBoxes.indexOf(w);
           if (dIdx === 0) return 'data_gg';
           if (dIdx === 1) return 'data_mm';
