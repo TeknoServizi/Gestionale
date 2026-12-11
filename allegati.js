@@ -442,13 +442,6 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
 
       document.getElementById('allegato-modal').classList.add('hidden');
 
-      if (currentPlanObj && currentPlanObj.id) {
-        await sbFetch('/rest/v1/planning?id=eq.' + currentPlanObj.id, {
-          method: 'PATCH',
-          body: JSON.stringify({ stato: 'completato' })
-        });
-        if (typeof loadPlanning === 'function') loadPlanning();
-      }
             if (cid && cid !== 'generico') {
         window.selectedClientId = cid;
         const mInt = document.getElementById('intervento-modal');
