@@ -507,8 +507,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
        if (selAmg) { selAmg.value = ''; selAmg.disabled = true; }
        if (inpImp) { inpImp.value = ''; inpImp.disabled = true; }
        if (chkPag) { chkPag.checked = false; chkPag.disabled = true; }
-
-          window.pendingSignedAllegato = { url: storagePath, nome: fileName, clienteId: cid, modLabel };
+          window.pendingSignedAllegato = { url: storagePath, nome: fileName, clienteId: cid, modLabel, planId: currentPlanObj ? currentPlanObj.id : null };
           mInt.classList.remove('hidden');
         }
       }
