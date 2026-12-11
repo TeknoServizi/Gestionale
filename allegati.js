@@ -136,6 +136,10 @@
     const upField = fieldName.toUpperCase().trim();
     if (upField === 'DATA MANUTENZIONE') return '';
     if (upField === 'SQUADRA.NOMECOMPLETO') return tecName;
+       if (upField === 'N.INTERVENTO' || upField === 'N_INTERVENTO' || zone === 'n_intervento') {
+   const mInt = ((currentPlanObj && currentPlanObj.descrizione_lavoro) || '').match(/^\[N\.INT:\s*([^\]]+)\]/i);
+   return mInt ? mInt[1].trim() : '';
+ }
     if (zone === 'orario' || zone === 'durezza' || zone === 'data_inst' || zone === 'raccomanda' || n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza') || n.includes('orainiz') || n.includes('orafin') || n.includes('arrivo') || n.includes('partenza') || n === 'ora' || n.includes('durezza') || n.includes('install') || n.includes('raccomand') || n.includes('entro') || n.includes('prossim') || n.includes('scad')) return '';
     if (zone === 'gt' || n === 'gt' || n.includes('gruppotermico')) return '1';
     if (zone === 'data_gg') return gg;
@@ -316,6 +320,7 @@
         function detectZone(w) {
           const rect = w.rect;
           const cy = rect.y + rect.height / 2;
+                   if (rect.y > baseVp.height - 135 && rect.y < baseVp.height - 85 && rect.x > 260 && rect.x < 395 && rect.width > 25) return 'n_intervento';
           const dIdx = dateBoxes.indexOf(w);
           if (dIdx === 0) return 'data_gg';
           if (dIdx === 1) return 'data_mm';
@@ -652,4 +657,51 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       editBtn.parentElement.appendChild(btn);
     });
   }, 900);
+      // Campo N. INTERVENTO tra Tecnico e Tipologia Intervento nella finestra Presa Appuntamento
+  function ensurePlanNInterventoField() {
+    const pTipo = document.getElementById('p-tipo');
+    if (!pTipo || document.getElementById('p-n-intervento-wrap')) return;
+    const tipoWrap = pTipo.closest('.fg') || pTipo.parentElement;
+    if (!tipoWrap || !tipoWrap.parentElement) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'p-n-intervento-wrap';
+    wrap.className = tipoWrap.className;
+    wrap.style.marginBottom = '10px';
+    wrap.innerHTML = `<label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">N. INTERVENTO</label><input type="text" id="p-n-intervento" placeholder="ES. 12345" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;text-transform:uppercase">`;
+    tipoWrap.parentElement.insertBefore(wrap, tipoWrap);
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const onc = btn.getAttribute('onclick') || '';
+    if (onc.includes('openPlanningModal')) {
+      setTimeout(() => {
+        ensurePlanNInterventoField();
+        const inpNum = document.getElementById('p-n-intervento');
+        const inpDesc = document.getElementById('p-desc');
+        if (!inpNum || !inpDesc) return;
+        const raw = inpDesc.value || '';
+        const m = raw.match(/^\[N\.INT:\s*([^\]]+)\]\s*(.*)$/i);
+        if (m) {
+          inpNum.value = m[1].trim();
+          inpDesc.value = m[2].trim();
+        } else {
+          inpNum.value = '';
+        }
+      }, 60);
+    }
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'planning-form') {
+      const inpNum = document.getElementById('p-n-intervento');
+      const inpDesc = document.getElementById('p-desc');
+      if (inpNum && inpDesc) {
+        const cleanDesc = (inpDesc.value || '').replace(/^\[N\.INT:\s*[^\]]+\]\s*/i, '').trim();
+        const numVal = (inpNum.value || '').trim().toUpperCase();
+        inpDesc.value = numVal ? (`[N.INT: ${numVal}] ${cleanDesc}`).trim() : cleanDesc;
+      }
+    }
+  }, true);
 })();
