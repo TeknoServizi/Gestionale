@@ -583,7 +583,9 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             }
           }
         }
-
+        if (att.planId && typeof togglePlan === 'function') {
+          await togglePlan(att.planId, 'completato');
+        }
         document.getElementById('intervento-modal').classList.add('hidden');
         if (typeof loadInterventi === 'function') await loadInterventi(att.clienteId);
         alert('Intervento concluso e PDF firmato archiviato nello storico del cliente!');
