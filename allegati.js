@@ -470,8 +470,11 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
           });
                               const modSel = document.getElementById('all-mod-sel');
           const modLabel = modSel && modSel.selectedIndex > 0 ? modSel.options[modSel.selectedIndex].text.trim() : 'MPO';
-          if (document.getElementById('i-desc')) {
-            document.getElementById('i-desc').value = noteParts.length ? noteParts.join(' - ') : modLabel;
+                    const inpDesc = document.getElementById('i-desc');
+          if (inpDesc) {
+            inpDesc.value = noteParts.length ? noteParts.join(' - ') : modLabel;
+            inpDesc.readOnly = true;
+            inpDesc.style.backgroundColor = '#f1f5f9';
           }
        const inpData = document.getElementById('i-data');
        const inpTec = document.getElementById('i-tecnico');
