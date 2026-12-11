@@ -271,11 +271,12 @@
       for (let p = 1; p <= pdfJsDoc.numPages; p++) {
         const page = await pdfJsDoc.getPage(p);
         const baseVp = page.getViewport({ scale: 1 });
-        const targetW = Math.min(860, Math.max(320, box.clientWidth - 20));
+                const targetW = window.innerWidth < 768 ? 780 : Math.min(860, Math.max(620, box.clientWidth - 20));
         const scale = targetW / baseVp.width;
-        const vp = page.getViewport({ scale });
+        const dpr = Math.max(window.devicePixelRatio || 1, 2.5);
+        const vp = page.getViewport({ scale: scale * dpr });
         const pageWrap = document.createElement('div');
-        pageWrap.style.cssText = `position:relative;width:${vp.width}px;height:${vp.height}px;margin:0 auto 14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)`;
+        pageWrap.style.cssText = `position:relative;width:${targetW}px;height:${baseVp.height * scale}px;margin:0 auto 14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)`;
         const cv = document.createElement('canvas');
         cv.width = vp.width;
         cv.height = vp.height;
