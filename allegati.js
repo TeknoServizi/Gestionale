@@ -468,32 +468,33 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
               if (!noteParts.includes(prefix + val)) noteParts.push(prefix + val);
             }
           });
-                    const modSel = document.getElementById('all-mod-sel');
+                              const modSel = document.getElementById('all-mod-sel');
           const modLabel = modSel && modSel.selectedIndex > 0 ? modSel.options[modSel.selectedIndex].text.trim() : 'MPO';
           if (document.getElementById('i-desc')) {
             document.getElementById('i-desc').value = noteParts.length ? noteParts.join(' - ') : modLabel;
           }
-          // Popola e congela Interventi Tecnici sul modulo compilato (es. MPO) e blocca Edison, AMG, Importo e Pagato
-          const lockedEls = [];
-          fInt.querySelectorAll('select, input').forEach(el => {
-            if (el.id === 'i-id' || el.id === 'i-data' || el.id === 'i-tecnico' || el.type === 'file' || el.type === 'hidden') return;
-            const boxTxt = (el.parentElement ? el.parentElement.innerText : '').toLowerCase();
-            if (el.tagName === 'SELECT' && boxTxt.includes('tecnic')) {
-              const upMod = modLabel.toUpperCase();
-              let opt = Array.from(el.options).find(o => o.text.trim().toUpperCase() === upMod || o.text.trim().toUpperCase().includes(upMod));
-              if (!opt && upMod === 'MPO') {
-                opt = Array.from(el.options).find(o => o.text.toLowerCase().includes('manutenzione') || o.text.toLowerCase().includes('ordinaria'));
-              }
-              if (opt) el.value = opt.value;
-              else { const newOpt = new Option(modLabel, modLabel, true, true); el.add(newOpt); }
-              el.disabled = true;
-              lockedEls.push(el);
-            } else if (el.tagName === 'SELECT' || el.type === 'number' || el.type === 'checkbox' || boxTxt.includes('importo') || boxTxt.includes('pagato')) {
-              el.disabled = true;
-              lockedEls.push(el);
+
+          // Popola e congela Interventi Tecnici (i-tipo-tec) e blocca Edison (i-tipo-edi), AMG (i-tipo-amg), Importo (i-imp) e Pagato (i-pag)
+          const selTec = document.getElementById('i-tipo-tec');
+          const selEdi = document.getElementById('i-tipo-edi');
+          const selAmg = document.getElementById('i-tipo-amg');
+          const inpImp = document.getElementById('i-imp');
+          const chkPag = document.getElementById('i-pag');
+
+          if (selTec) {
+            const upMod = modLabel.toUpperCase();
+            let opt = Array.from(selTec.options).find(o => o.value.toUpperCase() === upMod || o.text.trim().toUpperCase().includes(upMod));
+            if (!opt && upMod === 'MPO') {
+              opt = Array.from(selTec.options).find(o => o.text.toLowerCase().includes('manutenzione') || o.text.toLowerCase().includes('ordinaria'));
             }
-          });
-          window._lockedIntFields = lockedEls;
+            if (opt) selTec.value = opt.value;
+            else { selTec.add(new Option(modLabel, modLabel, true, true)); }
+            selTec.disabled = true;
+          }
+          if (selEdi) { selEdi.value = ''; selEdi.disabled = true; }
+          if (selAmg) { selAmg.value = ''; selAmg.disabled = true; }
+          if (inpImp) { inpImp.value = ''; inpImp.disabled = true; }
+          if (chkPag) { chkPag.checked = false; chkPag.disabled = true; }
 
           window.pendingSignedAllegato = { url: storagePath, nome: fileName, clienteId: cid, modLabel };
           mInt.classList.remove('hidden');
@@ -513,29 +514,35 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       e.stopImmediatePropagation();
       const att = window.pendingSignedAllegato;
       window.pendingSignedAllegato = null;
-      if (Array.isArray(window._lockedIntFields)) {
-        window._lockedIntFields.forEach(el => { el.disabled = false; });
-      }
-      const subBtn = e.target.querySelector('button[type="submit"]');
+      const selTec = document.getElementById('i-tipo-tec');
+      const selEdi = document.getElementById('i-tipo-edi');
+      const selAmg = document.getElementById('i-tipo-amg');
+      const inpImp = document.getElementById('i-imp');
+      const chkPag = document.getElementById('i-pag');
+      if (selTec) selTec.disabled = false;
+      if (selEdi) selEdi.disabled = false;
+      if (selAmg) selAmg.disabled = false;
+      if (inpImp) inpImp.disabled = false;
+      if (chkPag) chkPag.disabled = false;
+
+      const subBtn = document.getElementById('btn-si') || e.target.querySelector('button[type="submit"]');
       if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Salvataggio...'; }
       try {
-        const fInt = e.target;
-        const tecSel = Array.from(fInt.querySelectorAll('select')).find(s => (s.parentElement ? s.parentElement.innerText : '').toLowerCase().includes('tecnic'));
-        const tipoIntervento = tecSel && tecSel.value ? tecSel.value : att.modLabel;
+        const tipologia = (selTec && selTec.value) ? selTec.value : att.modLabel;
         const descVal = (document.getElementById('i-desc') ? document.getElementById('i-desc').value : '').trim();
         const dataVal = document.getElementById('i-data') ? document.getElementById('i-data').value : todayStr;
-        const tecVal = document.getElementById('i-tecnico') ? document.getElementById('i-tecnico').value : '';
+        const tecVal = document.getElementById('i-tecnico') ? document.getElementById('i-tecnico').value.trim() : '';
 
         await sbFetch('/rest/v1/interventi', {
           method: 'POST',
           body: JSON.stringify({
             cliente_id: att.clienteId,
             data_intervento: dataVal,
-            tecnico: tecVal,
-            tipo_intervento: tipoIntervento,
-            descrizione: descVal,
-            importo: 0,
+            tecnico_email: tecVal,
+            tipologia: tipologia,
+            importo: null,
             pagato: false,
+            descrizione: descVal,
             allegato_url: att.url,
             allegato_nome: att.nome
           })
@@ -543,17 +550,18 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
 
         // Scarico automatico ricambi dal magazzino se menzionati nella descrizione del tecnico
         if (descVal && typeof sbFetch === 'function') {
-          const mag = await sbFetch('/rest/v1/magazzino?select=*');
+          const mag = await sbFetch('/rest/v1/magazzino?select=id,codice_interno,codice_fornitore,nome,giacenza');
           if (Array.isArray(mag)) {
             const lowDesc = descVal.toLowerCase();
             for (const art of mag) {
-              const nomeArt = (art.nome || art.descrizione || '').trim().toLowerCase();
-              const codArt = (art.codice || '').trim().toLowerCase();
-              if ((nomeArt.length >= 3 && lowDesc.includes(nomeArt)) || (codArt.length >= 3 && lowDesc.includes(codArt))) {
-                const newQta = Math.max(0, (Number(art.quantita) || 0) - 1);
+              const nomeArt = (art.nome || '').trim().toLowerCase();
+              const codInt = (art.codice_interno || '').trim().toLowerCase();
+              const codFor = (art.codice_fornitore || '').trim().toLowerCase();
+              if ((nomeArt.length >= 3 && lowDesc.includes(nomeArt)) || (codInt.length >= 3 && lowDesc.includes(codInt)) || (codFor.length >= 3 && lowDesc.includes(codFor))) {
+                const newGiac = Math.max(0, (Number(art.giacenza) || 0) - 1);
                 await sbFetch('/rest/v1/magazzino?id=eq.' + art.id, {
                   method: 'PATCH',
-                  body: JSON.stringify({ quantita: newQta })
+                  body: JSON.stringify({ giacenza: newGiac })
                 });
               }
             }
@@ -561,7 +569,8 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         }
 
         document.getElementById('intervento-modal').classList.add('hidden');
-        alert('Intervento concluso e PDF firmato archiviato con successo nello storico del cliente!');
+        if (typeof loadInterventi === 'function') await loadInterventi(att.clienteId);
+        alert('Intervento concluso e PDF firmato archiviato nello storico del cliente!');
       } catch (err) {
         alert('Errore durante il salvataggio: ' + err.message);
       } finally {
