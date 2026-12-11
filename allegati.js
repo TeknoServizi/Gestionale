@@ -370,7 +370,9 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             inp.value = pre;
             inp.title = w.name;
             inp.dataset.near = nearTxt || '';
+                        inp.style.textTransform = 'uppercase';
             inp.oninput = function () {
+              inp.value = inp.value.toUpperCase();
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
             const fSize = Math.max(9, Math.min(12.5, height * 0.72));
