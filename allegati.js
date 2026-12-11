@@ -1,7 +1,7 @@
 /* === MODULO ALLEGATI PDF EDITABILI E DOPPIA FIRMA === */
 (function initAllegatiModule() {
     const upStyle = document.createElement('style');
-  upStyle.textContent = 'body, input, select, textarea, button, table, td, th, span, div, p, h1, h2, h3, label { text-transform: uppercase !important; } input[type="email"] { text-transform: lowercase !important; }';
+  upStyle.textContent = 'body, input:not([list]):not([type="email"]), select, textarea, button, table, td, th, span, div, p, h1, h2, h3, label { text-transform: uppercase !important; } input[type="email"] { text-transform: lowercase !important; }';
   document.head.appendChild(upStyle);
       const vpMeta = document.querySelector('meta[name="viewport"]');
   if (vpMeta) vpMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
