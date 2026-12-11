@@ -3,6 +3,11 @@
     const upStyle = document.createElement('style');
   upStyle.textContent = 'body, input, select, textarea, button, table, td, th, span, div, p, h1, h2, h3, label { text-transform: uppercase !important; } input[type="email"] { text-transform: lowercase !important; }';
   document.head.appendChild(upStyle);
+      const vpMeta = document.querySelector('meta[name="viewport"]');
+  if (vpMeta) vpMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+  const zoomStyle = document.createElement('style');
+  zoomStyle.textContent = '#all-pdf-box, #all-pdf-box * { touch-action: pan-x pan-y pinch-zoom !important; }';
+  document.head.appendChild(zoomStyle);
   const TEC_MAP = {
     'alessandrorestivo@teknoservizisrl.com': 'Alessandro Restivo',
     'mauroscrimenti@teknoservizisrl.com': 'Mauro Scrimenti'
