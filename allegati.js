@@ -477,7 +477,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
        const modLabel = (modSel && modSel.selectedIndex > 0 ? modSel.options[modSel.selectedIndex].text.trim() : 'MPO').toUpperCase();
        const inpDesc = document.getElementById('i-desc');
        if (inpDesc) {
-         inpDesc.value = (noteParts.length ? noteParts.join(' - ') : modLabel).toUpperCase();
+         inpDesc.value = noteParts.length ? noteParts.join(' - ').toUpperCase() : '';
          inpDesc.readOnly = true;
          inpDesc.style.backgroundColor = '#f1f5f9';
        }
