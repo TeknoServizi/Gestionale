@@ -473,7 +473,12 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
           if (document.getElementById('i-desc')) {
             document.getElementById('i-desc').value = noteParts.length ? noteParts.join(' - ') : modLabel;
           }
-
+       const inpData = document.getElementById('i-data');
+       const inpTec = document.getElementById('i-tecnico');
+       const inpFile = document.getElementById('i-file');
+       if (inpData) { inpData.readOnly = true; inpData.disabled = true; }
+       if (inpTec) { inpTec.readOnly = true; inpTec.disabled = true; }
+       if (inpFile) { inpFile.disabled = true; }
           // Popola e congela Interventi Tecnici (i-tipo-tec) e blocca Edison (i-tipo-edi), AMG (i-tipo-amg), Importo (i-imp) e Pagato (i-pag)
           const selTec = document.getElementById('i-tipo-tec');
           const selEdi = document.getElementById('i-tipo-edi');
@@ -524,7 +529,12 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       if (selAmg) selAmg.disabled = false;
       if (inpImp) inpImp.disabled = false;
       if (chkPag) chkPag.disabled = false;
-
+      const inpData = document.getElementById('i-data');
+      const inpTec = document.getElementById('i-tecnico');
+      const inpFile = document.getElementById('i-file');
+      if (inpData) inpData.disabled = false;
+      if (inpTec) inpTec.disabled = false;
+      if (inpFile) inpFile.disabled = false;
       const subBtn = document.getElementById('btn-si') || e.target.querySelector('button[type="submit"]');
       if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Salvataggio...'; }
       try {
