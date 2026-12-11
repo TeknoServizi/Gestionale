@@ -704,4 +704,29 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }
     }
   }, true);
+      // Trasforma [N.INT: ...] in un badge colorato accanto a MS e ripulisce il testo della descrizione nella card
+  setInterval(() => {
+    document.querySelectorAll('.item, .card, [class*="plan"]').forEach(card => {
+      if (card.dataset.nintBadged) return;
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const m = node.nodeValue && node.nodeValue.match(/^\s*\[N\.INT:\s*([^\]]+)\]\s*(.*)$/i);
+        if (m) {
+          const num = m[1].trim();
+          node.nodeValue = m[2].trim();
+          const topBar = card.querySelector('.fg, .fb > div, div:first-child');
+          if (topBar && !card.querySelector('.badge-nint')) {
+            const b = document.createElement('span');
+            b.className = 'bdg badge-nint';
+            b.style.cssText = 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
+            b.textContent = 'N. ' + num;
+            topBar.appendChild(b);
+          }
+          card.dataset.nintBadged = '1';
+          break;
+        }
+      }
+    });
+  }, 400);
 })();
