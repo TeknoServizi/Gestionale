@@ -509,7 +509,10 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         window._lockedIntFields.forEach(el => { el.disabled = false; });
       }
     }
-    if (e.target && e.target.id === 'intervento-form' && window.pendingSignedAllegato) {
+        if (e.target && e.target.id === 'intervento-form' && window.pendingSignedAllegato) {
+      const att = window.pendingSignedAllegato;
+      window.pendingSignedAllegato = null;
+      setTimeout(async () => {
         if (typeof selectedClientId !== 'undefined' && selectedClientId) {
           const rows = await sbFetch(`/rest/v1/interventi?cliente_id=eq.${selectedClientId}&order=created_at.desc&limit=1`);
           if (Array.isArray(rows) && rows[0] && !rows[0].allegato_url) {
