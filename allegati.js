@@ -592,6 +592,35 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }
     }
   }, true);
+    // Sblocca i campi quando l'ufficio modifica un rigo dallo storico e mantiene selezionato MPO
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const onc = btn.getAttribute('onclick') || '';
+    if (onc.includes('openInterventoModal')) {
+      setTimeout(() => {
+        if (window.pendingSignedAllegato) return;
+        ['i-data', 'i-tecnico', 'i-tipo-tec', 'i-tipo-edi', 'i-tipo-amg', 'i-imp', 'i-pag', 'i-file', 'i-desc'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.disabled = false;
+          el.readOnly = false;
+          if (id === 'i-desc') el.style.backgroundColor = '';
+        });
+        const card = btn.closest('.card, .item, div');
+        const badge = card ? card.querySelector('.badge, span') : null;
+        const selTec = document.getElementById('i-tipo-tec');
+        if (selTec && !selTec.value && badge) {
+          const tip = badge.textContent.trim().toUpperCase();
+          if (tip && !tip.includes('202')) {
+            let opt = Array.from(selTec.options).find(o => o.value.toUpperCase() === tip || o.text.trim().toUpperCase() === tip);
+            if (!opt) { opt = new Option(tip, tip, true, true); selTec.add(opt); }
+            selTec.value = opt.value;
+          }
+        }
+      }, 120);
+    }
+  }, true);
   setInterval(() => {
     document.querySelectorAll('#planning-list .card, #planning-list .item').forEach(card => {
       if (card.dataset.hasAllBtn) return;
