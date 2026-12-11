@@ -369,6 +369,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             inp.dataset.fname = w.name;
             inp.value = pre;
             inp.title = w.name;
+            inp.dataset.near = nearTxt || '';
             inp.oninput = function () {
               document.querySelectorAll(`.all-f-inp[data-idx="${w.idx}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
             };
@@ -443,19 +444,54 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         });
         if (typeof loadPlanning === 'function') loadPlanning();
       }
-
-      if (cid && cid !== 'generico') {
+            if (cid && cid !== 'generico') {
         window.selectedClientId = cid;
         const mInt = document.getElementById('intervento-modal');
         if (mInt) {
           document.body.appendChild(mInt);
-          document.getElementById('intervento-form').reset();
+          const fInt = document.getElementById('intervento-form');
+          fInt.reset();
           document.getElementById('i-id').value = '';
           document.getElementById('i-data').value = (currentPlanObj && currentPlanObj.data_appuntamento) || todayStr;
           const tecMail = (currentPlanObj && currentPlanObj.tecnico_email) || (currentUser ? currentUser.email : '');
           if (document.getElementById('i-tecnico')) document.getElementById('i-tecnico').value = TEC_MAP[tecMail] || tecMail;
-          if (document.getElementById('i-desc')) document.getElementById('i-desc').value = (currentPlanObj && currentPlanObj.descrizione_lavoro) || selEl.options[selEl.selectedIndex].text;
-          window._pendingSignedAllegato = { url: storagePath, nome: fileName };
+
+          // Raccoglie solo le note scritte dal tecnico sull'allegato (Osservazioni, Raccomandazioni, Prescrizioni)
+          const noteParts = [];
+          document.querySelectorAll('.all-f-inp').forEach(el => {
+            if (el.type === 'checkbox') return;
+            const val = (el.value || '').trim();
+            if (!val) return;
+            const lbl = ((el.dataset.near || '') + ' ' + (el.dataset.fname || '')).toLowerCase();
+            if (lbl.includes('osservazion') || lbl.includes('raccomandazion') || lbl.includes('prescrizion') || lbl.includes('note') || lbl.includes('descrizion')) {
+              const prefix = lbl.includes('osservazion') ? 'Osservazioni: ' : (lbl.includes('raccomandazion') ? 'Raccomandazioni: ' : (lbl.includes('prescrizion') ? 'Prescrizioni: ' : ''));
+              if (!noteParts.includes(prefix + val)) noteParts.push(prefix + val);
+            }
+          });
+          const modLabel = selEl.options[selEl.selectedIndex].text.trim();
+          if (document.getElementById('i-desc')) {
+            document.getElementById('i-desc').value = noteParts.length ? noteParts.join(' - ') : modLabel;
+          }
+
+          // Popola e congela Interventi Tecnici sul modulo compilato (es. MPO) e blocca Edison, AMG, Importo e Pagato
+          const lockedEls = [];
+          fInt.querySelectorAll('select, input').forEach(el => {
+            if (el.id === 'i-id' || el.id === 'i-data' || el.id === 'i-tecnico' || el.type === 'file' || el.type === 'hidden') return;
+            const boxTxt = (el.parentElement ? el.parentElement.innerText : '').toLowerCase();
+            if (el.tagName === 'SELECT' && boxTxt.includes('tecnic')) {
+              const opt = Array.from(el.options).find(o => o.text.trim().toUpperCase() === modLabel.toUpperCase() || o.text.trim().toUpperCase().includes(modLabel.toUpperCase()));
+              if (opt) el.value = opt.value;
+              else { const newOpt = new Option(modLabel, modLabel, true, true); el.add(newOpt); }
+              el.disabled = true;
+              lockedEls.push(el);
+            } else if (el.tagName === 'SELECT' || el.type === 'number' || el.type === 'checkbox' || boxTxt.includes('importo') || boxTxt.includes('pagato')) {
+              el.disabled = true;
+              lockedEls.push(el);
+            }
+          });
+          window._lockedIntFields = lockedEls;
+
+          window.pendingSignedAllegato = { url: storagePath, nome: fileName };
           mInt.classList.remove('hidden');
         }
       }
@@ -468,10 +504,12 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
   };
 
   document.addEventListener('submit', async function (e) {
-    if (e.target && e.target.id === 'intervento-form' && window._pendingSignedAllegato) {
-      const att = window._pendingSignedAllegato;
-      window._pendingSignedAllegato = null;
-      setTimeout(async () => {
+    if (e.target && e.target.id === 'intervento-form') {
+      if (Array.isArray(window._lockedIntFields)) {
+        window._lockedIntFields.forEach(el => { el.disabled = false; });
+      }
+    }
+    if (e.target && e.target.id === 'intervento-form' && window.pendingSignedAllegato) {
         if (typeof selectedClientId !== 'undefined' && selectedClientId) {
           const rows = await sbFetch(`/rest/v1/interventi?cliente_id=eq.${selectedClientId}&order=created_at.desc&limit=1`);
           if (Array.isArray(rows) && rows[0] && !rows[0].allegato_url) {
