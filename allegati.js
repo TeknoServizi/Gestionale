@@ -470,41 +470,40 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
               if (!noteParts.includes(prefix + val)) noteParts.push(prefix + val);
             }
           });
-                              const modSel = document.getElementById('all-mod-sel');
-          const modLabel = modSel && modSel.selectedIndex > 0 ? modSel.options[modSel.selectedIndex].text.trim() : 'MPO';
-                    const inpDesc = document.getElementById('i-desc');
-          if (inpDesc) {
-            inpDesc.value = noteParts.length ? noteParts.join(' - ') : modLabel;
-            inpDesc.readOnly = true;
-            inpDesc.style.backgroundColor = '#f1f5f9';
-          }
+       const modSel = document.getElementById('all-mod-sel');
+       const modLabel = (modSel && modSel.selectedIndex > 0 ? modSel.options[modSel.selectedIndex].text.trim() : 'MPO').toUpperCase();
+       const inpDesc = document.getElementById('i-desc');
+       if (inpDesc) {
+         inpDesc.value = (noteParts.length ? noteParts.join(' - ') : modLabel).toUpperCase();
+         inpDesc.readOnly = true;
+         inpDesc.style.backgroundColor = '#f1f5f9';
+       }
        const inpData = document.getElementById('i-data');
        const inpTec = document.getElementById('i-tecnico');
        const inpFile = document.getElementById('i-file');
        if (inpData) { inpData.readOnly = true; inpData.disabled = true; }
        if (inpTec) { inpTec.readOnly = true; inpTec.disabled = true; }
        if (inpFile) { inpFile.disabled = true; }
-          // Popola e congela Interventi Tecnici (i-tipo-tec) e blocca Edison (i-tipo-edi), AMG (i-tipo-amg), Importo (i-imp) e Pagato (i-pag)
-          const selTec = document.getElementById('i-tipo-tec');
-          const selEdi = document.getElementById('i-tipo-edi');
-          const selAmg = document.getElementById('i-tipo-amg');
-          const inpImp = document.getElementById('i-imp');
-          const chkPag = document.getElementById('i-pag');
 
-          if (selTec) {
-            const upMod = modLabel.toUpperCase();
-            let opt = Array.from(selTec.options).find(o => o.value.toUpperCase() === upMod || o.text.trim().toUpperCase().includes(upMod));
-            if (!opt && upMod === 'MPO') {
-              opt = Array.from(selTec.options).find(o => o.text.toLowerCase().includes('manutenzione') || o.text.toLowerCase().includes('ordinaria'));
-            }
-            if (opt) selTec.value = opt.value;
-            else { selTec.add(new Option(modLabel, modLabel, true, true)); }
-            selTec.disabled = true;
-          }
-          if (selEdi) { selEdi.value = ''; selEdi.disabled = true; }
-          if (selAmg) { selAmg.value = ''; selAmg.disabled = true; }
-          if (inpImp) { inpImp.value = ''; inpImp.disabled = true; }
-          if (chkPag) { chkPag.checked = false; chkPag.disabled = true; }
+       const selTec = document.getElementById('i-tipo-tec');
+       const selEdi = document.getElementById('i-tipo-edi');
+       const selAmg = document.getElementById('i-tipo-amg');
+       const inpImp = document.getElementById('i-imp');
+       const chkPag = document.getElementById('i-pag');
+
+       if (selTec) {
+         let opt = Array.from(selTec.options).find(o => o.value.toUpperCase() === modLabel || o.text.trim().toUpperCase() === modLabel);
+         if (!opt) {
+           opt = new Option(modLabel, modLabel, true, true);
+           selTec.add(opt);
+         }
+         selTec.value = opt.value;
+         selTec.disabled = true;
+       }
+       if (selEdi) { selEdi.value = ''; selEdi.disabled = true; }
+       if (selAmg) { selAmg.value = ''; selAmg.disabled = true; }
+       if (inpImp) { inpImp.value = ''; inpImp.disabled = true; }
+       if (chkPag) { chkPag.checked = false; chkPag.disabled = true; }
 
           window.pendingSignedAllegato = { url: storagePath, nome: fileName, clienteId: cid, modLabel };
           mInt.classList.remove('hidden');
