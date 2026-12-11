@@ -715,13 +715,13 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         if (m) {
           const num = m[1].trim();
           node.nodeValue = m[2].trim();
-          const topBar = card.querySelector('.fg, .fb > div, div:first-child');
-          if (topBar && !card.querySelector('.badge-nint')) {
+                    const leftGroup = card.querySelector('.fb > div:first-child, .fg');
+          if (leftGroup && !card.querySelector('.badge-nint')) {
             const b = document.createElement('span');
             b.className = 'bdg badge-nint';
             b.style.cssText = 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
             b.textContent = 'N. ' + num;
-            topBar.appendChild(b);
+            leftGroup.appendChild(b);
           }
           card.dataset.nintBadged = '1';
           break;
