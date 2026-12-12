@@ -730,19 +730,39 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
   }, 400);
       // Compatta lo Storico Interventi & Allegati nella scheda cliente e ripulisce il nome del pulsante allegato
   const compactStyle = document.createElement('style');
-  compactStyle.textContent = `
+    compactStyle.textContent = `
     #interventi-list > div, #c-interventi > div, [id*="intervent"] .item, [id*="intervent"] .card {
       padding: 8px 12px !important;
       margin-bottom: 6px !important;
+      display: grid !important;
+      grid-template-columns: 1fr auto !important;
+      align-items: center !important;
+      gap: 4px 12px !important;
+    }
+    #interventi-list > div > div:first-child, #c-interventi > div > div:first-child {
+      display: contents !important;
+    }
+    #interventi-list > div > div:first-child > div:first-child, #c-interventi > div > div:first-child > div:first-child {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      display: inline-flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    #interventi-list > div > div:first-child > div:last-child, #c-interventi > div > div:first-child > div:last-child {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      justify-self: end !important;
+    }
+    #interventi-list > div > div:not(:first-child), #c-interventi > div > div:not(:first-child) {
+      grid-column: 1 / -1 !important;
+      margin: 0 !important;
+      padding: 0 !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
-      justify-content: space-between !important;
-      gap: 6px 12px !important;
-    }
-    #interventi-list > div > div, #c-interventi > div > div {
-      margin: 0 !important;
-      padding: 0 !important;
+      gap: 8px 14px !important;
     }
   `;
       document.head.appendChild(compactStyle);
