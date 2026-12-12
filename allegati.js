@@ -829,4 +829,50 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }
     }
   }, true);
+      // Campo COD. CATASTO sotto MARCA nella Scheda Cliente + collegamento a cliente.codicecatastaleimpiantotermico
+  function ensureClientCodCatastoField() {
+    const cMarca = document.getElementById('c-cmarca');
+    if (!cMarca || document.getElementById('c-cod-catasto-wrap')) return;
+    const rowGrid = cMarca.closest('.dg') || cMarca.parentElement.parentElement;
+    if (!rowGrid || !rowGrid.parentElement) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'c-cod-catasto-wrap';
+    wrap.style.cssText = 'margin:8px 0 10px 0';
+    wrap.innerHTML = '<label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--m)">COD. CATASTO (IMPIANTO TERMICO)</label><input type="text" id="c-cod-catasto" placeholder="ES. PA001234" style="width:100%;text-transform:uppercase">';
+    rowGrid.parentElement.insertBefore(wrap, rowGrid.nextSibling);
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const onc = btn.getAttribute('onclick') || '';
+    if (onc.includes('openClientModal')) {
+      setTimeout(() => {
+        ensureClientCodCatastoField();
+        const inpCat = document.getElementById('c-cod-catasto');
+        const inpNote = document.getElementById('c-note');
+        if (!inpCat || !inpNote) return;
+        const raw = inpNote.value || '';
+        const m = raw.match(/^\[COD\.CAT:\s*([^\]]+)\]\s*(.*)$/i);
+        if (m) {
+          inpCat.value = m[1].trim();
+          inpNote.value = m[2].trim();
+        } else {
+          inpCat.value = '';
+        }
+      }, 60);
+    }
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'client-form') {
+      const inpCat = document.getElementById('c-cod-catasto');
+      const inpNote = document.getElementById('c-note');
+      if (inpCat && inpNote) {
+        const cleanNote = (inpNote.value || '').replace(/^\[COD\.CAT:\s*[^\]]+\]\s*/i, '').trim();
+        const catVal = (inpCat.value || '').trim().toUpperCase();
+        inpNote.value = catVal ? (`[COD.CAT: ${catVal}] ${cleanNote}`).trim() : cleanNote;
+      }
+    }
+  }, true);
 })();
