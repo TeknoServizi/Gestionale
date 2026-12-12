@@ -595,7 +595,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         }
         document.getElementById('intervento-modal').classList.add('hidden');
         if (typeof loadInterventi === 'function') await loadInterventi(att.clienteId);
-        alert('Intervento concluso e PDF firmato archiviato nello storico del cliente!');
+             showSendAllegatoModal(att);
       } catch (err) {
         alert('Errore durante il salvataggio: ' + err.message);
       } finally {
@@ -968,4 +968,76 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       card.dataset.bollinoPlanBadged = '1';
     });
   }, 500);
+      // Invio automatico Email dall'ufficio (Aruba via Make.com) subito dopo il salvataggio dell'allegato firmato
+  window.showSendAllegatoModal = async function (att) {
+        const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
+    let cli = null;
+    if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
+      cli = allClients.find(c => String(c.id) === String(att.clienteId));
+    }
+    const cliNome = cli ? ([cli.ragione_sociale, cli.nome_cognome].filter(Boolean).join(' ').trim()) : 'CLIENTE';
+    const cliMail = cli && cli.email ? String(cli.email).trim() : '';
+
+    let pdfLink = '';
+    try {
+      if (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined') {
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/allegati/${att.url}`, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expiresIn: 60 * 60 * 24 * 30 })
+        });
+        const j = await res.json();
+        if (j && j.signedURL) pdfLink = `${SUPABASE_URL}/storage/v1${j.signedURL}`;
+        else pdfLink = `${SUPABASE_URL}/storage/v1/object/public/allegati/${att.url}`;
+      }
+    } catch (e) {}
+
+    let m = document.getElementById('send-all-modal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'send-all-modal';
+      m.className = 'mbg';
+      m.style.zIndex = '99999';
+      document.body.appendChild(m);
+    }
+    m.innerHTML = `
+      <div class="mb" style="max-width:460px;text-align:center">
+        <h3 style="margin-bottom:6px;color:#15803d">INTERVENTO CONCLUSO E ARCHIVIATO</h3>
+        <p style="font-size:13px;color:var(--m);margin-bottom:10px">Invia copia del PDF firmato dall'email dell'ufficio a <b>${cliNome}</b>:</p>
+        <input type="email" id="send-all-email-inp" value="${cliMail}" placeholder="INSERISCI EMAIL CLIENTE" style="width:100%;margin-bottom:12px;text-transform:lowercase">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:11px;width:100%">INVIA EMAIL DALL'UFFICIO AL CLIENTE</button>
+          <button type="button" onclick="document.getElementById('send-all-modal').classList.add('hidden')" class="btn bo" style="width:100%">CHIUDI SENZA INVIARE</button>
+        </div>
+      </div>`;
+    m.classList.remove('hidden');
+
+    document.getElementById('btn-send-office-mail').onclick = async function () {
+      const destMail = (document.getElementById('send-all-email-inp').value || '').trim();
+      if (!destMail || !destMail.includes('@')) return alert('Inserisci un indirizzo email valido del cliente!');
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = 'INVIO IN CORSO DALL\'UFFICIO...';
+      try {
+        await fetch(MAKE_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: destMail,
+            cliente: cliNome,
+            modulo: (att.modLabel || 'ALLEGATO').toUpperCase(),
+            pdf_url: pdfLink,
+            file_nome: att.nome || 'ALLEGATO.PDF'
+          })
+        });
+        alert('EMAIL INVIATA CON SUCCESSO DALL\'INDIRIZZO DELL\'UFFICIO A ' + destMail);
+        m.classList.add('hidden');
+      } catch (err) {
+        alert('Errore durante l\'invio: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'INVIA EMAIL DALL\'UFFICIO AL CLIENTE';
+      }
+    };
+  };
 })();
