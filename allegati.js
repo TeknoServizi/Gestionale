@@ -978,20 +978,21 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     const cliNome = cli ? ([cli.ragione_sociale, cli.nome_cognome].filter(Boolean).join(' ').trim()) : 'CLIENTE';
     const cliMail = cli && cli.email ? String(cli.email).trim() : '';
 
-    let pdfLink = '';
+        let pdfLink = '';
     try {
       if (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined') {
-        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/allegati/${att.url}`, {
+        const sess = typeof sb !== 'undefined' && sb.auth ? await sb.auth.getSession() : null;
+        const tok = (sess && sess.data && sess.data.session && sess.data.session.access_token) || SUPABASE_KEY;
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/allegati-interventi/${att.url}`, {
           method: 'POST',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
           body: JSON.stringify({ expiresIn: 60 * 60 * 24 * 30 })
         });
         const j = await res.json();
         if (j && j.signedURL) pdfLink = `${SUPABASE_URL}/storage/v1${j.signedURL}`;
-        else pdfLink = `${SUPABASE_URL}/storage/v1/object/public/allegati/${att.url}`;
+        else pdfLink = `${SUPABASE_URL}/storage/v1/object/public/allegati-interventi/${att.url}`;
       }
     } catch (e) {}
-
     let m = document.getElementById('send-all-modal');
     if (!m) {
       m = document.createElement('div');
