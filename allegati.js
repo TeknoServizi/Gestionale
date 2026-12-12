@@ -745,19 +745,24 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       padding: 0 !important;
     }
   `;
-  document.head.appendChild(compactStyle);
-
-  setInterval(() => {
+   setInterval(() => {
     document.querySelectorAll('a, button').forEach(el => {
       if (el.dataset.attCleaned) return;
       const t = (el.textContent || '').trim();
-      if (t.toUpperCase().includes('APRI ALLEGATO') && t.includes('--')) {
-        const clean = t.replace(/--\s*SELEZIONA ALLEGATO PDF[^)]*--\s*/i, '');
+      if (t.toUpperCase().includes('APRI ALLEGATO') && (t.includes('--') || t.includes('SELEZIONA'))) {
+        const clean = t.replace(/--\s*SELEZIONA[_ ]ALLEGATO[_ ]PDF[^)]*--\s*_*/i, '');
         el.textContent = clean;
         el.style.padding = '3px 8px';
         el.style.fontSize = '11px';
         el.dataset.attCleaned = '1';
       }
+    });
+    // Blocca la spunta PAGATO / DA PAGARE nella lista storico (modificabile solo dentro MODIFICA)
+    document.querySelectorAll('#interventi-list input[type="checkbox"], #c-interventi input[type="checkbox"], [id*="intervent"] input[type="checkbox"]').forEach(chk => {
+      if (chk.id === 'i-pag') return;
+      chk.disabled = true;
+      chk.style.pointerEvents = 'none';
+      if (chk.parentElement) chk.parentElement.style.pointerEvents = 'none';
     });
   }, 500);
 })();
