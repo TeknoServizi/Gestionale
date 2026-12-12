@@ -728,4 +728,36 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }
     });
   }, 400);
+      // Compatta lo Storico Interventi & Allegati nella scheda cliente e ripulisce il nome del pulsante allegato
+  const compactStyle = document.createElement('style');
+  compactStyle.textContent = `
+    #interventi-list > div, #c-interventi > div, [id*="intervent"] .item, [id*="intervent"] .card {
+      padding: 8px 12px !important;
+      margin-bottom: 6px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px 12px !important;
+    }
+    #interventi-list > div > div, #c-interventi > div > div {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  `;
+  document.head.appendChild(compactStyle);
+
+  setInterval(() => {
+    document.querySelectorAll('a, button').forEach(el => {
+      if (el.dataset.attCleaned) return;
+      const t = (el.textContent || '').trim();
+      if (t.toUpperCase().includes('APRI ALLEGATO') && t.includes('--')) {
+        const clean = t.replace(/--\s*SELEZIONA ALLEGATO PDF[^)]*--\s*/i, '');
+        el.textContent = clean;
+        el.style.padding = '3px 8px';
+        el.style.fontSize = '11px';
+        el.dataset.attCleaned = '1';
+      }
+    });
+  }, 500);
 })();
