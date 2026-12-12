@@ -136,10 +136,14 @@
     const upField = fieldName.toUpperCase().trim();
     if (upField === 'DATA MANUTENZIONE') return '';
     if (upField === 'SQUADRA.NOMECOMPLETO') return tecName;
- if (upField === 'APPUNTAMENTO.NUMEROINTERVENTO' || upField === 'N.INTERVENTO' || upField === 'N_INTERVENTO') {
+    if (upField === 'APPUNTAMENTO.NUMEROINTERVENTO' || upField === 'N.INTERVENTO' || upField === 'N_INTERVENTO') {
    const mInt = ((currentPlanObj && currentPlanObj.descrizione_lavoro) || '').match(/^\[N\.INT:\s*([^\]]+)\]/i);
    return mInt ? mInt[1].trim() : '';
  }
+    if (upField === 'CLIENTE.CODICECATASTALEIMPIANTOTERMICO' || n.includes('codicecatastaleimpiantotermico') || n.includes('codicecatastale')) {
+    const mCat = ((c && c.note) || '').match(/^\[COD\.CAT:\s*([^\]]+)\]/i);
+    return mCat ? mCat[1].trim() : '';
+    }
     if (zone === 'orario' || zone === 'durezza' || zone === 'data_inst' || zone === 'raccomanda' || n.includes('palazzo') || n.includes('scala') || n.includes('interno') || n.includes('potenza') || n.includes('orainiz') || n.includes('orafin') || n.includes('arrivo') || n.includes('partenza') || n === 'ora' || n.includes('durezza') || n.includes('install') || n.includes('raccomand') || n.includes('entro') || n.includes('prossim') || n.includes('scad')) return '';
     if (zone === 'gt' || n === 'gt' || n.includes('gruppotermico')) return '1';
     if (zone === 'data_gg') return gg;
