@@ -786,4 +786,35 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       if (chk.parentElement) chk.parentElement.style.pointerEvents = 'none';
     });
   }, 500);
+      // Fix Navigatore su Mobile: apre direttamente il percorso Google Maps verso l'indirizzo del cliente
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('a, button');
+    if (!el) return;
+    const href = el.getAttribute('href') || '';
+    const onc = el.getAttribute('onclick') || '';
+    const txt = (el.textContent || '').toUpperCase();
+    if (href.includes('https://google.com') || href.includes('maps.google') || onc.includes('maps') || txt.includes('NAVIGAT')) {
+      let dest = '';
+      if (href.includes('destination=')) {
+        dest = decodeURIComponent(href.split('destination=')[1].split('&')[0]);
+      } else if (href.includes('q=')) {
+        dest = decodeURIComponent(href.split('q=')[1].split('&')[0]);
+      } else if (onc.includes('http')) {
+        const mUrl = onc.match(/https?:\/\/[^'"]+/);
+        if (mUrl && mUrl[0].includes('q=')) dest = decodeURIComponent(mUrl[0].split('q=')[1].split('&')[0]);
+        else if (mUrl && mUrl[0].includes('destination=')) dest = decodeURIComponent(mUrl[0].split('destination=')[1].split('&')[0]);
+      }
+      if (!dest) {
+        const card = el.closest('.item, .card, div');
+        const mapLink = card ? card.querySelector('a[href*="maps"]') : null;
+        if (mapLink && mapLink.href.includes('q=')) dest = decodeURIComponent(mapLink.href.split('q=')[1].split('&')[0]);
+      }
+      if (dest) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const navUrl = 'https://google.com' + encodeURIComponent(dest.trim()) + '&travelmode=driving';
+        window.location.href = navUrl;
+      }
+    }
+  }, true);
 })();
