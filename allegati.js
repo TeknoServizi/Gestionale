@@ -929,4 +929,42 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       bdg.textContent = '🟢 BOLLINO VERDE: VALIDO (SCAD. ' + annoScad + ')';
     }
   }, 400);
+      // Semaforo Bollino Verde (4 anni ad anno solare) anche nella card dell'appuntamento accanto a N. INTERVENTO
+  setInterval(() => {
+    if (typeof allClients === 'undefined' || !Array.isArray(allClients)) return;
+    document.querySelectorAll('.item, .card, [class*="plan"]').forEach(card => {
+      if (card.dataset.bollinoPlanBadged) return;
+      const leftGroup = card.querySelector('.fb > div:first-child');
+      if (!leftGroup) return;
+      const titleEl = card.querySelector('h3, h4, b, strong, div[style*="font-weight:700"], div[style*="font-size:17px"]');
+      const cliName = titleEl ? (titleEl.textContent || '').trim().toUpperCase() : '';
+      if (!cliName) return;
+      const cli = allClients.find(c => [c.ragione_sociale, c.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase() === cliName);
+      if (!cli) return;
+
+      const bdg = document.createElement('span');
+      bdg.className = 'bdg badge-bollino-plan';
+      const rawData = cli.bollino_data || '';
+      if (!rawData) {
+        bdg.style.cssText = 'background:#e2e8f0;color:#475569;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
+        bdg.textContent = '⚪ BOLLINO: N/D';
+      } else {
+        const annoBollino = parseInt(String(rawData).slice(0, 4), 10);
+        const annoScad = annoBollino + 4;
+        const annoOggi = new Date().getFullYear();
+        if (annoOggi >= annoScad) {
+          bdg.style.cssText = 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
+          bdg.textContent = '🔴 BOLLINO SCADUTO (' + annoScad + ')';
+        } else if (annoOggi === annoScad - 1) {
+          bdg.style.cssText = 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
+          bdg.textContent = '🟡 BOLLINO IN SCAD. (' + annoScad + ')';
+        } else {
+          bdg.style.cssText = 'background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px';
+          bdg.textContent = '🟢 BOLLINO (' + annoScad + ')';
+        }
+      }
+      leftGroup.appendChild(bdg);
+      card.dataset.bollinoPlanBadged = '1';
+    });
+  }, 500);
 })();
