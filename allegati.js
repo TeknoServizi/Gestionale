@@ -793,29 +793,32 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     const href = el.getAttribute('href') || '';
     const onc = el.getAttribute('onclick') || '';
     const txt = (el.textContent || '').toUpperCase();
-    if (href.includes('https://google.com') || href.includes('maps.google') || onc.includes('maps') || txt.includes('NAVIGAT')) {
+        if (href.includes('google.com') || href.includes('maps') || onc.includes('maps') || txt.includes('NAVIGAT')) {
       let dest = '';
-      if (href.includes('destination=')) {
-        dest = decodeURIComponent(href.split('destination=')[1].split('&')[0]);
-      } else if (href.includes('q=')) {
-        dest = decodeURIComponent(href.split('q=')[1].split('&')[0]);
-      } else if (onc.includes('http')) {
-        const mUrl = onc.match(/https?:\/\/[^'"]+/);
-        if (mUrl && mUrl[0].includes('q=')) dest = decodeURIComponent(mUrl[0].split('q=')[1].split('&')[0]);
-        else if (mUrl && mUrl[0].includes('destination=')) dest = decodeURIComponent(mUrl[0].split('destination=')[1].split('&')[0]);
+      const rawUrl = href.startsWith('http') ? href : ((onc.match(/https?:\/\/[^'"]+/) || [''])[0]);
+      if (rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          dest = u.searchParams.get('destination') || u.searchParams.get('query') || u.searchParams.get('q') || '';
+        } catch (err) {}
       }
       if (!dest) {
         const card = el.closest('.item, .card, div');
-        const mapLink = card ? card.querySelector('a[href*="maps"]') : null;
-        if (mapLink && mapLink.href.includes('q=')) dest = decodeURIComponent(mapLink.href.split('q=')[1].split('&')[0]);
+        const mapLink = card ? card.querySelector('a[href*="maps"], a[href*="google.com"]') : null;
+        if (mapLink) {
+          try {
+            const u2 = new URL(mapLink.href);
+            dest = u2.searchParams.get('destination') || u2.searchParams.get('query') || u2.searchParams.get('q') || '';
+          } catch (err) {}
+        }
       }
       if (dest) {
         e.preventDefault();
         e.stopImmediatePropagation();
-                const baseMaps = ['https:/', 'google.com', 'maps', 'dir', '?api=1&destination='].join('/');
-        const navUrl = baseMaps + encodeURIComponent(dest.trim()) + '&travelmode=driving';
-        window.location.href = navUrl;
+        const baseMaps = ['https:/', 'https://google.com', 'maps', 'dir', '?api=1&destination='].join('/');
+        window.location.href = baseMaps + encodeURIComponent(dest.trim()) + '&travelmode=driving';
       }
+    }
     }
   }, true);
 })();
