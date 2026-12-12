@@ -745,12 +745,13 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       padding: 0 !important;
     }
   `;
+      document.head.appendChild(compactStyle);
    setInterval(() => {
     document.querySelectorAll('a, button').forEach(el => {
       if (el.dataset.attCleaned) return;
       const t = (el.textContent || '').trim();
       if (t.toUpperCase().includes('APRI ALLEGATO') && (t.includes('--') || t.includes('SELEZIONA'))) {
-        const clean = t.replace(/--\s*SELEZIONA[_ ]ALLEGATO[_ ]PDF[^)]*--\s*_*/i, '');
+              const clean = t.replace(/\(.*SELEZIONA[^)]*_(\d+\.pdf)\)/i, '($1)');
         el.textContent = clean;
         el.style.padding = '3px 8px';
         el.style.fontSize = '11px';
