@@ -793,7 +793,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     const href = el.getAttribute('href') || '';
     const onc = el.getAttribute('onclick') || '';
     const txt = (el.textContent || '').toUpperCase();
-        if (href.includes('google.com') || href.includes('maps') || onc.includes('maps') || txt.includes('NAVIGAT')) {
+           if (href.includes('google.com') || href.includes('maps') || onc.includes('maps') || txt.includes('NAVIGAT')) {
       let dest = '';
       const rawUrl = href.startsWith('http') ? href : ((onc.match(/https?:\/\/[^'"]+/) || [''])[0]);
       if (rawUrl) {
@@ -811,14 +811,18 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             dest = u2.searchParams.get('destination') || u2.searchParams.get('query') || u2.searchParams.get('q') || '';
           } catch (err) {}
         }
+        if (!dest && card) {
+          const addrMatch = (card.innerText || '').match(/(VIA|VIALE|PIAZZA|CORSO|CONTRADA|C\.DA|LARGO|VICOLO|STRADA)\s+[^\n•]+/i);
+          if (addrMatch) dest = addrMatch[0].trim();
+        }
       }
       if (dest) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const baseMaps = ['https:/', 'https://google.com', 'maps', 'dir', '?api=1&destination='].join('/');
-        window.location.href = baseMaps + encodeURIComponent(dest.trim()) + '&travelmode=driving';
+        const host = ['www', 'google', 'com'].join('.');
+        const path = ['', 'maps', 'dir', ''].join('/');
+        window.location.href = 'https://' + host + path + '?api=1&destination=' + encodeURIComponent(dest.trim()) + '&travelmode=driving';
       }
-    }
     }
   }, true);
 })();
