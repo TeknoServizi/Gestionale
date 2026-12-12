@@ -933,6 +933,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
   setInterval(() => {
     if (typeof allClients === 'undefined' || !Array.isArray(allClients)) return;
     document.querySelectorAll('.item, .card, [class*="plan"]').forEach(card => {
+      if (card.id === 'client-detail-card' || card.closest('#client-detail-card')) return;
       if (card.dataset.bollinoPlanBadged) return;
       const leftGroup = card.querySelector('.fb > div:first-child');
       if (!leftGroup) return;
