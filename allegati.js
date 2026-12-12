@@ -812,7 +812,8 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       if (dest) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const navUrl = 'https://google.com' + encodeURIComponent(dest.trim()) + '&travelmode=driving';
+                const baseMaps = ['https:/', 'google.com', 'maps', 'dir', '?api=1&destination='].join('/');
+        const navUrl = baseMaps + encodeURIComponent(dest.trim()) + '&travelmode=driving';
         window.location.href = navUrl;
       }
     }
