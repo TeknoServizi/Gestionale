@@ -893,4 +893,40 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     }
     if (el) el.innerHTML = 'COD. CATASTO: <b>' + val + '</b>';
   }, 400);
+      // Semaforo Bollino Verde (durata 4 anni ad anno solare) accanto a CONTRATTO MANUTENZIONE nella Scheda Cliente
+  setInterval(() => {
+    const card = document.getElementById('client-detail-card');
+    if (!card || typeof selectedClient === 'undefined' || !selectedClient) return;
+    const statoBadge = card.querySelector('.bdg');
+    if (!statoBadge || !statoBadge.parentElement) return;
+    let bdg = document.getElementById('bollino-semaforo-badge');
+    if (!bdg) {
+      bdg = document.createElement('span');
+      bdg.id = 'bollino-semaforo-badge';
+      bdg.className = 'bdg';
+      bdg.style.marginLeft = '8px';
+      statoBadge.parentElement.appendChild(bdg);
+    }
+    const rawData = selectedClient.bollino_data || '';
+    if (!rawData) {
+      bdg.style.cssText = 'margin-left:8px;background:#e2e8f0;color:#475569;font-weight:700;padding:3px 10px;border-radius:999px;font-size:11px';
+      bdg.textContent = '⚪ BOLLINO VERDE: NON INSERITO';
+      return;
+    }
+    const annoBollino = parseInt(String(rawData).slice(0, 4), 10);
+    if (!annoBollino || isNaN(annoBollino)) return;
+    const annoScad = annoBollino + 4;
+    const annoOggi = new Date().getFullYear();
+
+    if (annoOggi >= annoScad) {
+      bdg.style.cssText = 'margin-left:8px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-weight:700;padding:3px 10px;border-radius:999px;font-size:11px';
+      bdg.textContent = '🔴 BOLLINO VERDE: SCADUTO (' + annoScad + ')';
+    } else if (annoOggi === annoScad - 1) {
+      bdg.style.cssText = 'margin-left:8px;background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-weight:700;padding:3px 10px;border-radius:999px;font-size:11px';
+      bdg.textContent = '🟡 BOLLINO VERDE: IN SCADENZA (' + annoScad + ')';
+    } else {
+      bdg.style.cssText = 'margin-left:8px;background:#dcfce7;color:#15803d;border:1px solid #86efac;font-weight:700;padding:3px 10px;border-radius:999px;font-size:11px';
+      bdg.textContent = '🟢 BOLLINO VERDE: VALIDO (SCAD. ' + annoScad + ')';
+    }
+  }, 400);
 })();
