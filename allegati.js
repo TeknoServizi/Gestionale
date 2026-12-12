@@ -875,4 +875,22 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }
     }
   }, true);
+      // Mostra COD. CATASTO nel riepilogo della Scheda Cliente (sotto CALDAIA e sopra BOLLINO VERDE)
+  setInterval(() => {
+    const card = document.getElementById('client-detail-card');
+    if (!card || typeof selectedClient === 'undefined' || !selectedClient) return;
+    const mCat = ((selectedClient.note) || '').match(/^\[COD\.CAT:\s*([^\]]+)\]/i);
+    const val = mCat ? mCat[1].trim() : '-';
+    let el = document.getElementById('detail-cod-catasto');
+    if (!el) {
+      const divs = Array.from(card.querySelectorAll('.dg > div'));
+      const caldDiv = divs.find(d => (d.textContent || '').toUpperCase().includes('CALDAIA:'));
+      if (caldDiv) {
+        el = document.createElement('div');
+        el.id = 'detail-cod-catasto';
+        caldDiv.parentElement.insertBefore(el, caldDiv.nextSibling);
+      }
+    }
+    if (el) el.innerHTML = 'COD. CATASTO: <b>' + val + '</b>';
+  }, 400);
 })();
