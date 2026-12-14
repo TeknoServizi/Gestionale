@@ -969,6 +969,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     });
   }, 500);
   // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
+  // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
   window.showSendAllegatoModal = async function (att) {
     const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
     let cli = null;
@@ -1009,13 +1010,13 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left">
           <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#334155">INVIO TRAMITE EMAIL UFFICIO</label>
           <input type="email" id="send-all-email-inp" value="${cliMail}" placeholder="INSERISCI EMAIL CLIENTE" style="width:100%;margin-bottom:8px;text-transform:lowercase">
-          <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:10px;width:100%">✉️ INVIA EMAIL DALL'UFFICIO</button>
+          <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:10px;width:100%">INVIA EMAIL DALL'UFFICIO</button>
         </div>
 
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;margin-bottom:12px;text-align:left">
           <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#166534">INVIO TRAMITE WHATSAPP UFFICIO</label>
           <input type="tel" id="send-all-tel-inp" value="${cliTel}" placeholder="INSERISCI CELLULARE CLIENTE (ES. 3331234567)" style="width:100%;margin-bottom:8px">
-          <button type="button" id="btn-send-office-wa" class="btn" style="background:#16a34a;color:#fff;font-weight:700;padding:10px;width:100%">💬 INVIA WHATSAPP DALL'UFFICIO</button>
+          <button type="button" id="btn-send-office-wa" class="btn" style="background:#16a34a;color:#fff;font-weight:700;padding:10px;width:100%">INVIA WHATSAPP DALL'UFFICIO</button>
         </div>
 
         <button type="button" onclick="document.getElementById('send-all-modal').classList.add('hidden')" class="btn bo" style="width:100%">CHIUDI SENZA INVIARE</button>
@@ -1061,10 +1062,10 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     }
 
     document.getElementById('btn-send-office-mail').onclick = function () {
-      inviaMake('email', this, '✉️ INVIA EMAIL DALL\'UFFICIO');
+      inviaMake('email', this, 'INVIA EMAIL DALL\'UFFICIO');
     };
     document.getElementById('btn-send-office-wa').onclick = function () {
-      inviaMake('whatsapp', this, '💬 INVIA WHATSAPP DALL\'UFFICIO');
+      inviaMake('whatsapp', this, 'INVIA WHATSAPP DALL\'UFFICIO');
     };
   };
 })();
