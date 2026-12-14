@@ -970,8 +970,15 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
   }, 500);
   // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
   // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
+  // Invio automatico Email o WhatsApp (con QR Code chat gratuita 24h) dall'ufficio via Make.com
   window.showSendAllegatoModal = async function (att) {
     const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
+    const OFFICE_WA_NUM = '390918191851';
+    const waHost = ['wa', 'me'].join('.');
+    const qrTarget = 'https://' + waHost + '/' + OFFICE_WA_NUM + '?text=' + encodeURIComponent('Richiedo copia rapporto intervento');
+    const qrHost = ['api', 'qrserver', 'com'].join('.');
+    const qrImgUrl = 'https://' + qrHost + '/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(qrTarget);
+
     let cli = null;
     if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
       cli = allClients.find(c => String(c.id) === String(att.clienteId));
@@ -1003,18 +1010,25 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       document.body.appendChild(m);
     }
     m.innerHTML = `
-      <div class="mb" style="max-width:480px;text-align:center">
-        <h3 style="margin-bottom:6px;color:#15803d">INTERVENTO CONCLUSO E ARCHIVIATO</h3>
-        <p style="font-size:13px;color:var(--m);margin-bottom:14px">Scegli come inviare dall'ufficio il PDF firmato a <b>${cliNome}</b>:</p>
+      <div class="mb" style="max-width:480px;text-align:center;max-height:92vh;overflow-y:auto">
+        <h3 style="margin-bottom:4px;color:#15803d">INTERVENTO CONCLUSO E ARCHIVIATO</h3>
+        <p style="font-size:12px;color:var(--m);margin-bottom:10px">Invia dall'ufficio il PDF firmato a <b>${cliNome}</b>:</p>
 
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left">
-          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#334155">INVIO TRAMITE EMAIL UFFICIO</label>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#334155">1. INVIO TRAMITE EMAIL UFFICIO (GRATUITO)</label>
           <input type="email" id="send-all-email-inp" value="${cliMail}" placeholder="INSERISCI EMAIL CLIENTE" style="width:100%;margin-bottom:8px;text-transform:lowercase">
           <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:10px;width:100%">INVIA EMAIL DALL'UFFICIO</button>
         </div>
 
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;margin-bottom:12px;text-align:left">
-          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#166534">INVIO TRAMITE WHATSAPP UFFICIO</label>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#166534">2. INVIO TRAMITE WHATSAPP UFFICIO (091 8191851)</label>
+          <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dcfce7;border-radius:6px;padding:8px;margin-bottom:8px">
+            <img src="${qrImgUrl}" alt="QR WhatsApp Ufficio" style="width:88px;height:88px;flex-shrink:0;border-radius:4px">
+            <div style="font-size:11px;line-height:1.35;color:#14532d">
+              <b>PRIMA DI INVIARE:</b><br>
+              Fai inquadrare questo QR Code al cliente e fagli inviare il messaggio precompilato all'ufficio, poi premi il tasto verde qui sotto.
+            </div>
+          </div>
           <input type="tel" id="send-all-tel-inp" value="${cliTel}" placeholder="INSERISCI CELLULARE CLIENTE (ES. 3331234567)" style="width:100%;margin-bottom:8px">
           <button type="button" id="btn-send-office-wa" class="btn" style="background:#16a34a;color:#fff;font-weight:700;padding:10px;width:100%">INVIA WHATSAPP DALL'UFFICIO</button>
         </div>
