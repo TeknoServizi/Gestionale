@@ -968,17 +968,18 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       card.dataset.bollinoPlanBadged = '1';
     });
   }, 500);
-      // Invio automatico Email dall'ufficio (Aruba via Make.com) subito dopo il salvataggio dell'allegato firmato
+  // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
   window.showSendAllegatoModal = async function (att) {
-        const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
+    const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
     let cli = null;
     if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
       cli = allClients.find(c => String(c.id) === String(att.clienteId));
     }
     const cliNome = cli ? ([cli.ragione_sociale, cli.nome_cognome].filter(Boolean).join(' ').trim()) : 'CLIENTE';
     const cliMail = cli && cli.email ? String(cli.email).trim() : '';
+    const cliTel = cli && cli.telefono ? String(cli.telefono).replace(/\D+/g, '') : '';
 
-            let pdfLink = '';
+    let pdfLink = '';
     try {
       const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
       const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/allegati-interventi/${att.url}`, {
@@ -991,6 +992,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
         pdfLink = `${SUPABASE_URL}/storage/v1${j.signedURL}`;
       }
     } catch (e) {}
+
     let m = document.getElementById('send-all-modal');
     if (!m) {
       m = document.createElement('div');
@@ -1000,21 +1002,38 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       document.body.appendChild(m);
     }
     m.innerHTML = `
-      <div class="mb" style="max-width:460px;text-align:center">
+      <div class="mb" style="max-width:480px;text-align:center">
         <h3 style="margin-bottom:6px;color:#15803d">INTERVENTO CONCLUSO E ARCHIVIATO</h3>
-        <p style="font-size:13px;color:var(--m);margin-bottom:10px">Invia copia del PDF firmato dall'email dell'ufficio a <b>${cliNome}</b>:</p>
-        <input type="email" id="send-all-email-inp" value="${cliMail}" placeholder="INSERISCI EMAIL CLIENTE" style="width:100%;margin-bottom:12px;text-transform:lowercase">
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:11px;width:100%">INVIA EMAIL DALL'UFFICIO AL CLIENTE</button>
-          <button type="button" onclick="document.getElementById('send-all-modal').classList.add('hidden')" class="btn bo" style="width:100%">CHIUDI SENZA INVIARE</button>
+        <p style="font-size:13px;color:var(--m);margin-bottom:14px">Scegli come inviare dall'ufficio il PDF firmato a <b>${cliNome}</b>:</p>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left">
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#334155">INVIO TRAMITE EMAIL UFFICIO</label>
+          <input type="email" id="send-all-email-inp" value="${cliMail}" placeholder="INSERISCI EMAIL CLIENTE" style="width:100%;margin-bottom:8px;text-transform:lowercase">
+          <button type="button" id="btn-send-office-mail" class="btn bp" style="font-weight:700;padding:10px;width:100%">✉️ INVIA EMAIL DALL'UFFICIO</button>
         </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;margin-bottom:12px;text-align:left">
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#166534">INVIO TRAMITE WHATSAPP UFFICIO</label>
+          <input type="tel" id="send-all-tel-inp" value="${cliTel}" placeholder="INSERISCI CELLULARE CLIENTE (ES. 3331234567)" style="width:100%;margin-bottom:8px">
+          <button type="button" id="btn-send-office-wa" class="btn" style="background:#16a34a;color:#fff;font-weight:700;padding:10px;width:100%">💬 INVIA WHATSAPP DALL'UFFICIO</button>
+        </div>
+
+        <button type="button" onclick="document.getElementById('send-all-modal').classList.add('hidden')" class="btn bo" style="width:100%">CHIUDI SENZA INVIARE</button>
       </div>`;
     m.classList.remove('hidden');
 
-    document.getElementById('btn-send-office-mail').onclick = async function () {
+    async function inviaMake(canale, btn, labelOrig) {
       const destMail = (document.getElementById('send-all-email-inp').value || '').trim();
-      if (!destMail || !destMail.includes('@')) return alert('Inserisci un indirizzo email valido del cliente!');
-      const btn = this;
+      const rawTel = (document.getElementById('send-all-tel-inp').value || '').replace(/\D+/g, '');
+      const destTel = rawTel ? (rawTel.startsWith('39') ? rawTel : '39' + rawTel) : '';
+
+      if (canale === 'email' && (!destMail || !destMail.includes('@'))) {
+        return alert('Inserisci un indirizzo email valido del cliente!');
+      }
+      if (canale === 'whatsapp' && destTel.length < 10) {
+        return alert('Inserisci un numero di cellulare valido del cliente!');
+      }
+
       btn.disabled = true;
       btn.textContent = 'INVIO IN CORSO DALL\'UFFICIO...';
       try {
@@ -1022,21 +1041,30 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            canale: canale,
             email: destMail,
+            telefono: destTel,
             cliente: cliNome,
             modulo: (att.modLabel || 'ALLEGATO').toUpperCase(),
             pdf_url: pdfLink,
             file_nome: att.nome || 'ALLEGATO.PDF'
           })
         });
-        alert('EMAIL INVIATA CON SUCCESSO DALL\'INDIRIZZO DELL\'UFFICIO A ' + destMail);
+        alert((canale === 'whatsapp' ? 'MESSAGGIO WHATSAPP' : 'EMAIL') + ' INVIATO CON SUCCESSO DALL\'UFFICIO!');
         m.classList.add('hidden');
       } catch (err) {
         alert('Errore durante l\'invio: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'INVIA EMAIL DALL\'UFFICIO AL CLIENTE';
+        btn.textContent = labelOrig;
       }
+    }
+
+    document.getElementById('btn-send-office-mail').onclick = function () {
+      inviaMake('email', this, '✉️ INVIA EMAIL DALL\'UFFICIO');
+    };
+    document.getElementById('btn-send-office-wa').onclick = function () {
+      inviaMake('whatsapp', this, '💬 INVIA WHATSAPP DALL\'UFFICIO');
     };
   };
 })();
