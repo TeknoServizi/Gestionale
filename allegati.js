@@ -968,9 +968,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       card.dataset.bollinoPlanBadged = '1';
     });
   }, 500);
-  // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
-  // Invio automatico Email o WhatsApp dall'ufficio (via Make.com) subito dopo il salvataggio dell'allegato firmato
-  // Invio automatico Email o WhatsApp (con QR Code chat gratuita 24h) dall'ufficio via Make.com
+  // Invio automatico Email o WhatsApp dall'ufficio con scelta automatica del negozio più vicino per recensione Google
   window.showSendAllegatoModal = async function (att) {
     const MAKE_WEBHOOK_URL = 'https://' + ['hook', 'eu1', 'make', 'com'].join('.') + '/gp1bay97dtmspnuz2kjlmgroy85qyg63';
     const OFFICE_WA_NUM = '390918191851';
@@ -979,6 +977,54 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     const qrHost = ['api', 'qrserver', 'com'].join('.');
     const qrImgUrl = 'https://' + qrHost + '/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(qrTarget);
 
+    const gHost = ['g', 'page'].join('.');
+    const NEGOZI = [
+      { nome: 'Termini Imerese', lat: 37.9838, lon: 13.6956, url: 'https://' + gHost + '/r/Cc1298MmAgvYEBM/review' },
+      { nome: 'Bagheria', lat: 38.0789, lon: 13.5094, url: 'https://' + gHost + '/r/CWHkvBOMaoC9EBM/review' },
+      { nome: 'Capaci', lat: 38.1708, lon: 13.2392, url: 'https://' + gHost + '/r/CYxOK8zLk1H0EBM/review' },
+      { nome: 'Palermo', lat: 38.1157, lon: 13.3615, url: 'https://' + gHost + '/r/CSLNU2dwYdDxEBM/review' }
+    ];
+
+    function distKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function trovaNegozioPiuVicino(comuneRaw) {
+      const c = (comuneRaw || '').trim().toUpperCase();
+      if (!c) return NEGOZI[0];
+      const exact = NEGOZI.find(n => c.includes(n.nome.toUpperCase()));
+      if (exact) return exact;
+      try {
+        const cacheKey = 'geo_comune_' + c;
+        let coords = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (!coords) {
+          const nomHost = ['nominatim', 'openstreetmap', 'org'].join('.');
+          const r = await fetch('https://' + nomHost + '/search?format=json&limit=1&countrycodes=it&q=' + encodeURIComponent(c + ', Sicilia, Italia'));
+          const data = await r.json();
+          if (data && data[0]) {
+            coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            localStorage.setItem(cacheKey, JSON.stringify(coords));
+          }
+        }
+        if (coords && !isNaN(coords.lat)) {
+          let best = NEGOZI[0];
+          let minD = Infinity;
+          NEGOZI.forEach(n => {
+            const d = distKm(coords.lat, coords.lon, n.lat, n.lon);
+            if (d < minD) { minD = d; best = n; }
+          });
+          return best;
+        }
+      } catch (e) {}
+      return NEGOZI[0];
+    }
+
     let cli = null;
     if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
       cli = allClients.find(c => String(c.id) === String(att.clienteId));
@@ -986,6 +1032,8 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     const cliNome = cli ? ([cli.ragione_sociale, cli.nome_cognome].filter(Boolean).join(' ').trim()) : 'CLIENTE';
     const cliMail = cli && cli.email ? String(cli.email).trim() : '';
     const cliTel = cli && cli.telefono ? String(cli.telefono).replace(/\D+/g, '') : '';
+    const cliCitta = cli && cli.citta ? String(cli.citta).trim() : '';
+    const negozioScelto = await trovaNegozioPiuVicino(cliCitta);
 
     let pdfLink = '';
     try {
@@ -1012,7 +1060,8 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
     m.innerHTML = `
       <div class="mb" style="max-width:480px;text-align:center;max-height:92vh;overflow-y:auto">
         <h3 style="margin-bottom:4px;color:#15803d">INTERVENTO CONCLUSO E ARCHIVIATO</h3>
-        <p style="font-size:12px;color:var(--m);margin-bottom:10px">Invia dall'ufficio il PDF firmato a <b>${cliNome}</b>:</p>
+        <p style="font-size:12px;color:var(--m);margin-bottom:4px">Invia dall'ufficio il PDF firmato a <b>${cliNome}</b></p>
+        <p style="font-size:11px;color:#0369a1;margin-bottom:10px">Recensione Google abbinata: <b>Sede ${negozioScelto.nome}</b> ${cliCitta ? '(' + cliCitta + ')' : ''}</p>
 
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left">
           <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:#334155">1. INVIO TRAMITE EMAIL UFFICIO (GRATUITO)</label>
@@ -1062,7 +1111,9 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             cliente: cliNome,
             modulo: (att.modLabel || 'ALLEGATO').toUpperCase(),
             pdf_url: pdfLink,
-            file_nome: att.nome || 'ALLEGATO.PDF'
+            file_nome: att.nome || 'ALLEGATO.PDF',
+            review_url: negozioScelto.url,
+            negozio_vicino: negozioScelto.nome
           })
         });
         alert((canale === 'whatsapp' ? 'MESSAGGIO WHATSAPP' : 'EMAIL') + ' INVIATO CON SUCCESSO DALL\'UFFICIO!');
