@@ -2,16 +2,24 @@
 <html lang="it">
 <head><meta charset="utf-8"><title>Rapporto Intervento Tekno Servizi</title></head>
 <body style="font-family:sans-serif;text-align:center;padding:40px">
-  <p>Apertura rapporto di intervento in corso...</p>
+  <p id="msg">Apertura rapporto di intervento in corso...</p>
   <script>
     (async function () {
       const id = new URLSearchParams(location.search).get('id');
       if (!id) return;
       const u = 'https://supabase.co.' + encodeURIComponent(id) + '&select=url';
       const k = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
-      const r = await fetch(u, { headers: { 'apikey': k, 'Authorization': 'Bearer ' + k } });
-      const d = await r.json();
-      if (d && d[0] && d[0].url) location.replace(d[0].url);
+      try {
+        const r = await fetch(u, { headers: { 'apikey': k, 'Authorization': 'Bearer ' + k } });
+        const d = await r.json();
+        if (d && d[0] && d[0].url) {
+          location.replace(d[0].url);
+        } else {
+          document.getElementById('msg').textContent = 'Documento non trovato o scaduto.';
+        }
+      } catch (e) {
+        document.getElementById('msg').textContent = 'Errore di caricamento: ' + e.message;
+      }
     })();
   </script>
 </body>
