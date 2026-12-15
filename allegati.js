@@ -1047,11 +1047,10 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       if (j && j.signedURL) {
         pdfLink = `${SUPABASE_URL}/storage/v1${j.signedURL}`;
       }
-        if (pdfLink) {
-          const tinyHost = ['tinyurl', 'com'].join('.');
-          const sr = await fetch('https://' + tinyHost + '/api-create.php?url=' + encodeURIComponent(pdfLink));
-          const shortTxt = await sr.text();
-          if (shortTxt && shortTxt.startsWith('http')) pdfLink = shortTxt.trim();
+        if (pdfLink && pdfLink.includes('?token=')) {
+          const tokPart = pdfLink.split('?token=')[1];
+          const basePath = location.href.substring(0, location.href.lastIndexOf('/') + 1);
+          pdfLink = basePath + 'pdf.html?f=' + encodeURIComponent(att.url) + '&t=' + tokPart;
         }
     } catch (e) {}
 
