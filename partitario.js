@@ -324,31 +324,49 @@
           <button type="button" class="btn bp" onclick="window.savePartita(${id || 'null'})">SALVA IN PARTITARIO</button>
         </div>
       </div>`;
-        (async function () {
-      const dl = document.getElementById('pm-anag-list');
-      if (!dl) return;
-      const nomi = new Set();
+    let anagRecords = [];
+    (async function () {
       if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
-        allClients.forEach(c => {
-          const n = [c.ragione_sociale, c.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
-          if (n) nomi.add(n);
-        });
+        anagRecords = [...allClients];
       }
       try {
         const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
         const [rCli, rForn] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/clienti?select=ragione_sociale,nome_cognome`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } }),
-          fetch(`${SUPABASE_URL}/rest/v1/fornitori?select=ragione_sociale,nome_cognome`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } })
+          fetch(`${SUPABASE_URL}/rest/v1/clienti?select=*`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } }),
+          fetch(`${SUPABASE_URL}/rest/v1/fornitori?select=*`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } })
         ]);
         const dCli = await rCli.json();
         const dForn = await rForn.json();
-        [...(Array.isArray(dCli) ? dCli : []), ...(Array.isArray(dForn) ? dForn : [])].forEach(x => {
-          const n = [x.ragione_sociale, x.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
-          if (n) nomi.add(n);
-        });
+        const merged = [...(Array.isArray(dCli) ? dCli : []), ...(Array.isArray(dForn) ? dForn : [])];
+        if (merged.length) anagRecords = merged;
       } catch (e) {}
-      dl.innerHTML = Array.from(nomi).sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
     })();
+
+    window.filterPartAnag = function (val) {
+      const drop = document.getElementById('pm-anag-drop');
+      if (!drop) return;
+      const q = (val || '').trim().toUpperCase();
+      if (!q) { drop.classList.add('hidden'); return; }
+      const matches = anagRecords.filter(c => {
+        const blob = [c.ragione_sociale, c.nome_cognome, c.indirizzo, c.citta, c.telefono, c.cod_edison, c.cod_amg, c.codice_fiscale, c.partita_iva].filter(Boolean).join(' ').toUpperCase();
+        return blob.includes(q);
+      }).slice(0, 15);
+
+      if (!matches.length) { drop.classList.add('hidden'); return; }
+      drop.innerHTML = matches.map(c => {
+        const nome = [c.ragione_sociale, c.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
+        const ind = [c.indirizzo, c.cap, c.citta, c.provincia].filter(Boolean).join(' ').toUpperCase();
+        const tel = c.telefono || '';
+        const cod = [c.cod_edison, c.cod_amg].filter(Boolean).join(' / ');
+        const safeNome = nome.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeNote = [ind, tel ? 'TEL: ' + tel : ''].filter(Boolean).join(' • ').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<div onclick="document.getElementById('pm-nome').value='${safeNome}';if(!document.getElementById('pm-note').value)document.getElementById('pm-note').value='${safeNote}';document.getElementById('pm-anag-drop').classList.add('hidden')" style="padding:8px 10px;border-bottom:1px solid #e2e8f0;cursor:pointer;font-size:11px;line-height:1.35" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">
+          <div style="font-weight:800;color:#1e3a8a">${nome} ${cod ? '<span style="color:#64748b;font-weight:600">(' + cod + ')</span>' : ''}</div>
+          <div style="color:#475569">${ind || '-'} ${tel ? ' • <b>Tel:</b> ' + tel : ''}</div>
+        </div>`;
+      }).join('');
+      drop.classList.remove('hidden');
+    };
     m.classList.remove('hidden');
   };
 
