@@ -30,7 +30,7 @@
     }
 
     if (!document.getElementById('sec-partitario')) {
-      const mainContainer = document.querySelector('main, .content, #main-content') || document.body;
+      const mainContainer = document.querySelector('main') || document.body;
       const sec = document.createElement('div');
       sec.id = 'sec-partitario';
       sec.style.display = 'none';
