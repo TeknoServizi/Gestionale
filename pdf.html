@@ -9,11 +9,11 @@
       if (!id) return;
       try {
         const idxHtml = await (await fetch('./index.html')).text();
-        const urlM = idxHtml.match(/SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
-        const keyM = idxHtml.match(/SUPABASE_KEY\s*=\s*['"]([^'"]+)['"]/);
-        if (!urlM || !keyM) throw new Error('Config non trovata');
-        const u = urlM[1] + '/rest/v1/short_links?id=eq.' + encodeURIComponent(id) + '&select=url';
-        const r = await fetch(u, { headers: { 'apikey': keyM[1], 'Authorization': 'Bearer ' + keyM[1] } });
+        const keyM = idxHtml.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+        if (!keyM) throw new Error('Chiave non trovata');
+        const host = ['ahkokctgjnljbbelridq', 'supabase', 'co'].join('.');
+        const u = 'https://' + host + '/rest/v1/short_links?id=eq.' + encodeURIComponent(id) + '&select=url';
+        const r = await fetch(u, { headers: { 'apikey': keyM[0], 'Authorization': 'Bearer ' + keyM[0] } });
         const d = await r.json();
         if (d && d[0] && d[0].url) {
           location.replace(d[0].url);
