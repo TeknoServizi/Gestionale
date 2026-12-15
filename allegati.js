@@ -1052,7 +1052,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
             method: 'POST',
             headers: {
               'apikey': SUPABASE_KEY,
-              'Authorization': 'Bearer ' + tok,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
               'Content-Type': 'application/json',
               'Prefer': 'return=representation'
             },
@@ -1060,7 +1060,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
           });
           const slData = await slRes.json();
           if (slData && slData[0] && slData[0].id) {
-            const basePath = location.href.substring(0, location.href.lastIndexOf('/') + 1);
+            const basePath = location.origin + location.pathname.replace(/[^/]*$/, '');
             pdfLink = basePath + 'pdf.html?id=' + slData[0].id;
           }
         }
