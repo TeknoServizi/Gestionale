@@ -422,4 +422,3 @@
   window.addEventListener('DOMContentLoaded', injectNavAndSection);
   setInterval(injectNavAndSection, 600);
 })();
-
