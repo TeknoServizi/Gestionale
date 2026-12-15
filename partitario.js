@@ -108,7 +108,7 @@
       mainContainer.appendChild(sec);
     }
   }
-  function openPartitarioSection() {
+    window.openPartitarioSection = function () {
     document.querySelectorAll('.main > div, [id^="sec-"], .section, .tab-pane').forEach(el => {
       if (el.id !== 'sec-partitario') el.style.display = 'none';
     });
@@ -118,7 +118,7 @@
     const sec = document.getElementById('sec-partitario');
     if (sec) sec.style.display = 'block';
     loadPartitario();
-  }
+  };
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('button, a');
     if (!btn || btn.id === 'nav-partitario-btn') return;
