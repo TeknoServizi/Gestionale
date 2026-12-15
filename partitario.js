@@ -489,7 +489,16 @@
         window.openPartitaModal(null, 'cliente', {
           tipo_anagrafica: 'cliente',
           ragione_sociale: (cli || 'CLIENTE').toUpperCase(),
-          tipo_documento: tdoc.toUpperCase().includes('FATTURA') ? 'FATTURA' : tdoc.split(' ')[0].toUpperCase(),
+            tipo_documento: (function (t) {
+            const u = t.toUpperCase();
+            if (u.includes('TD04') || u.includes('CREDITO')) return 'NOTA DI CREDITO';
+            if (u.includes('TD05') || u.includes('DEBITO')) return 'NOTA DI DEBITO';
+            if (u.includes('TD24') || u.includes('DIFFERITA')) return 'FATTURA DIFFERITA';
+            if (u.includes('TD01') || u.includes('FATTURA')) return 'FATTURA';
+            if (u.includes('DDT')) return 'DDT';
+            if (u.includes('RIC')) return 'RICEVUTA';
+            return t.split('(')[0].trim().toUpperCase() || 'FATTURA';
+          })(tdoc),
           numero_documento: num,
           data_documento: ddoc,
           data_scadenza: ddoc,
