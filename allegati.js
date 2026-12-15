@@ -1047,10 +1047,22 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       if (j && j.signedURL) {
         pdfLink = `${SUPABASE_URL}/storage/v1${j.signedURL}`;
       }
-        if (pdfLink && pdfLink.includes('?token=')) {
-          const tokPart = pdfLink.split('?token=')[1];
-          const basePath = location.href.substring(0, location.href.lastIndexOf('/') + 1);
-          pdfLink = basePath + 'pdf.html?f=' + encodeURIComponent(att.url) + '&t=' + tokPart;
+        if (pdfLink) {
+          const slRes = await fetch(`${SUPABASE_URL}/rest/v1/short_links`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + tok,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify({ url: pdfLink })
+          });
+          const slData = await slRes.json();
+          if (slData && slData[0] && slData[0].id) {
+            const basePath = location.href.substring(0, location.href.lastIndexOf('/') + 1);
+            pdfLink = basePath + 'pdf.html?id=' + slData[0].id;
+          }
         }
     } catch (e) {}
 
