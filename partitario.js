@@ -284,7 +284,8 @@
         </div>
         <div style="margin-bottom:8px">
           <label style="font-size:11px;font-weight:700">CLIENTE / FORNITORE *</label>
-          <input type="text" id="pm-nome" value="${p.ragione_sociale || ''}" placeholder="RAGIONE SOCIALE O NOME" style="width:100%">
+          <input type="text" id="pm-nome" list="pm-anag-list" value="${p.ragione_sociale || ''}" placeholder="INIZIA A SCRIVERE NOME O RAGIONE SOCIALE..." autocomplete="off" style="width:100%">
+          <datalist id="pm-anag-list"></datalist>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
           <div>
@@ -323,6 +324,31 @@
           <button type="button" class="btn bp" onclick="window.savePartita(${id || 'null'})">SALVA IN PARTITARIO</button>
         </div>
       </div>`;
+        (async function () {
+      const dl = document.getElementById('pm-anag-list');
+      if (!dl) return;
+      const nomi = new Set();
+      if (typeof allClients !== 'undefined' && Array.isArray(allClients)) {
+        allClients.forEach(c => {
+          const n = [c.ragione_sociale, c.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
+          if (n) nomi.add(n);
+        });
+      }
+      try {
+        const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
+        const [rCli, rForn] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/clienti?select=ragione_sociale,nome_cognome`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } }),
+          fetch(`${SUPABASE_URL}/rest/v1/fornitori?select=ragione_sociale,nome_cognome`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok } })
+        ]);
+        const dCli = await rCli.json();
+        const dForn = await rForn.json();
+        [...(Array.isArray(dCli) ? dCli : []), ...(Array.isArray(dForn) ? dForn : [])].forEach(x => {
+          const n = [x.ragione_sociale, x.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
+          if (n) nomi.add(n);
+        });
+      } catch (e) {}
+      dl.innerHTML = Array.from(nomi).sort().map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    })();
     m.classList.remove('hidden');
   };
 
