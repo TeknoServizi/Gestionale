@@ -13,8 +13,8 @@
   }
 
   function injectNavAndSection() {
-    const navItems = Array.from(document.querySelectorAll('a, button, li, div')).filter(el =>
-      el.children.length === 0 && (el.textContent || '').trim().toUpperCase() === 'PARTITA DOPPIA'
+    const navItems = Array.from(document.querySelectorAll('button, a')).filter(el =>
+      (el.textContent || '').trim().toUpperCase().includes('PARTITA DOPPIA')
     );
     const refNav = navItems[0];
     if (refNav && !document.getElementById('nav-partitario-btn')) {
