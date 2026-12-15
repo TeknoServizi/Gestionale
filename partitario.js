@@ -124,21 +124,22 @@
     loadPartitario();
   };
 
-  if (typeof window.switchTab === 'function' && !window._partSwitchHooked) {
-    window._partSwitchHooked = true;
-    const origSwitchTab = window.switchTab;
-    window.switchTab = function (tabName) {
-      const sec = document.getElementById('sec-partitario');
-      if (sec) {
-        sec.classList.add('hidden');
-        sec.style.display = 'none';
-      }
-      const navBtn = document.getElementById('nav-partitario-btn');
-      if (navBtn) navBtn.classList.remove('active');
-      document.querySelectorAll('main > section').forEach(s => { s.style.display = ''; });
-      return origSwitchTab.apply(this, arguments);
-    };
-  }
+  setInterval(function () {
+    if (typeof window.switchTab === 'function' && !window._partSwitchHooked) {
+      window._partSwitchHooked = true;
+      const origSwitchTab = window.switchTab;
+      window.switchTab = function (tabName) {
+        const sec = document.getElementById('sec-partitario');
+        if (sec) {
+          sec.classList.add('hidden');
+          sec.style.display = 'none';
+        }
+        const navBtn = document.getElementById('nav-partitario-btn');
+        if (navBtn) navBtn.classList.remove('active');
+        return origSwitchTab.apply(this, arguments);
+      };
+    }
+  }, 300);
   async function loadPartitario() {
     try {
       const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
