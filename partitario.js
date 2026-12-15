@@ -108,26 +108,37 @@
       mainContainer.appendChild(sec);
     }
   }
-    window.openPartitarioSection = function () {
-    document.querySelectorAll('.main > div, [id^="sec-"], .section, .tab-pane').forEach(el => {
-      if (el.id !== 'sec-partitario') el.style.display = 'none';
+  window.openPartitarioSection = function () {
+    document.querySelectorAll('main > section, [id^="sec-"]').forEach(el => {
+      el.classList.add('hidden');
+      el.style.display = 'none';
     });
-    document.querySelectorAll('.nav button, .nav a, .sidebar button, .sidebar a').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('nav .nb').forEach(b => b.classList.remove('active'));
     const navBtn = document.getElementById('nav-partitario-btn');
     if (navBtn) navBtn.classList.add('active');
     const sec = document.getElementById('sec-partitario');
-    if (sec) sec.style.display = 'block';
+    if (sec) {
+      sec.classList.remove('hidden');
+      sec.style.display = 'block';
+    }
     loadPartitario();
   };
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button, a');
-    if (!btn || btn.id === 'nav-partitario-btn') return;
-    const txt = (btn.textContent || '').trim().toUpperCase();
-    if (['APPUNTAMENTI', 'CLIENTI & FORNITORI', 'MAGAZZINO', 'DOCUMENTI & XML', 'PARTITA DOPPIA'].includes(txt)) {
+
+  if (typeof window.switchTab === 'function' && !window._partSwitchHooked) {
+    window._partSwitchHooked = true;
+    const origSwitchTab = window.switchTab;
+    window.switchTab = function (tabName) {
       const sec = document.getElementById('sec-partitario');
-      if (sec) sec.style.display = 'none';
-    }
-  }, true);
+      if (sec) {
+        sec.classList.add('hidden');
+        sec.style.display = 'none';
+      }
+      const navBtn = document.getElementById('nav-partitario-btn');
+      if (navBtn) navBtn.classList.remove('active');
+      document.querySelectorAll('main > section').forEach(s => { s.style.display = ''; });
+      return origSwitchTab.apply(this, arguments);
+    };
+  }
   async function loadPartitario() {
     try {
       const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
