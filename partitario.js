@@ -366,7 +366,7 @@
         const cod = [c.cod_edison, c.cod_amg].filter(Boolean).join(' / ');
         const safeNome = nome.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const safeNote = [ind, tel ? 'TEL: ' + tel : ''].filter(Boolean).join(' • ').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        return `<div onclick="document.getElementById('pm-nome').value='${safeNome}';if(!document.getElementById('pm-note').value)document.getElementById('pm-note').value='${safeNote}';document.getElementById('pm-anag-drop').classList.add('hidden')" style="padding:8px 10px;border-bottom:1px solid #e2e8f0;cursor:pointer;font-size:11px;line-height:1.35" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">
+        return `<div onclick="document.getElementById('pm-nome').value='${safeNome}';document.getElementById('pm-anag-drop').classList.add('hidden')" style="padding:8px 10px;border-bottom:1px solid #e2e8f0;cursor:pointer;font-size:11px;line-height:1.35" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">
           <div style="font-weight:800;color:#1e3a8a">${nome} ${cod ? '<span style="color:#64748b;font-weight:600">(' + cod + ')</span>' : ''}</div>
           <div style="color:#475569">${ind || '-'} ${tel ? ' • <b>Tel:</b> ' + tel : ''}</div>
         </div>`;
