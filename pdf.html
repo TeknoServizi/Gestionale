@@ -8,7 +8,7 @@
       const id = new URLSearchParams(location.search).get('id');
       if (!id) return;
             const u = 'https://' + 'ahkokctgjnljbbelridq.supabase.co' + '/rest/v1/short_links?id=eq.' + encodeURIComponent(id) + '&select=url';
-      const k = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
+const k='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoa29rY3Rnam5saWJiZWxyaWRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzYzMzYsImV4cCI6MjExMTM1MjMzNn0._OBxbyYnYikyGhU5U1bDZRs1BYAbBn7PLTvouu1spgQ';
       try {
         const r = await fetch(u, { headers: { 'apikey': k, 'Authorization': 'Bearer ' + k } });
         const d = await r.json();
