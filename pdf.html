@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="it">
-<head><meta charset="utf-8"><title>Rapporto Intervento Tekno Servizi</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rapporto Intervento Tekno Servizi</title>
+  <script src="https://jsdelivr.net"></script>
+</head>
 <body style="font-family:sans-serif;text-align:center;padding:40px">
   <p id="msg">Apertura rapporto di intervento in corso...</p>
   <script>
@@ -8,20 +13,20 @@
       const id = new URLSearchParams(location.search).get('id');
       if (!id) return;
       try {
-        const idxHtml = await (await fetch('./index.html')).text();
-        const keyM = idxHtml.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
-        if (!keyM) throw new Error('Chiave non trovata');
-        const host = ['ahkokctgjnljbbelridq', 'supabase', 'co'].join('.');
-        const u = 'https://' + host + '/rest/v1/short_links?id=eq.' + encodeURIComponent(id) + '&select=url';
-        const r = await fetch(u, { headers: { 'apikey': keyM[0], 'Authorization': 'Bearer ' + keyM[0] } });
-        const d = await r.json();
-        if (d && d[0] && d[0].url) {
-          location.replace(d[0].url);
+        const html = await (await fetch('./index.html?v=' + Date.now())).text();
+        const urlM = html.match(/https:\/\/[a-z0-9]+\.supabase\.co/i);
+        const keyM = html.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+        if (!urlM || !keyM) throw new Error('Configurazione non trovata in index.html');
+        const client = window.supabase.createClient(urlM[0], keyM[0]);
+        const { data, error } = await client.from('short_links').select('url').eq('id', id).single();
+        if (error) throw error;
+        if (data && data.url) {
+          location.replace(data.url);
         } else {
-          document.getElementById('msg').textContent = 'Documento non trovato o scaduto.';
+          document.getElementById('msg').textContent = 'Documento non trovato.';
         }
       } catch (e) {
-        document.getElementById('msg').textContent = 'Errore: ' + e.message;
+        document.getElementById('msg').textContent = 'Errore: ' + (e.message || JSON.stringify(e));
       }
     })();
   </script>
