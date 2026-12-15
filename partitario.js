@@ -404,24 +404,33 @@
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('button');
     if (!btn || (btn.textContent || '').trim().toUpperCase() !== 'SALVA DOCUMENTO') return;
-    const modal = btn.closest('.mb, .modal, div');
-    if (!modal || !modal.textContent.includes('NUOVO DOCUMENTO')) return;
+    const modal = btn.closest('.mb') || btn.closest('.mbg');
+    if (!modal || !modal.textContent.toUpperCase().includes('NUOVO DOCUMENTO')) return;
 
     const inputs = Array.from(modal.querySelectorAll('input, select'));
     const tdoc = inputs[0]?.value || 'FATTURA';
     const num = inputs[1]?.value || '';
     const ddoc = inputs[2]?.value || new Date().toISOString().slice(0, 10);
     const pag = inputs[3]?.value || '';
-    const cli = inputs[4]?.value || '';
+
+    let cli = '';
+    const selBox = modal.querySelector('[id*="sel"], .selected-client, [style*="background:#f0fdf4"], [style*="background:#eff6ff"]');
+    if (selBox && selBox.textContent.trim()) {
+      cli = selBox.textContent.trim().split('\n')[0].replace(/CAMBIA|RIMUOVI|X/gi, '').trim();
+    }
+    if (!cli && inputs[4]?.value) {
+      cli = inputs[4].value.trim();
+    }
+
     const totMatch = modal.textContent.match(/TOTALE:\s*([\d.,]+)\s*€/i);
     const tot = totMatch ? parseFloat(totMatch[1].replace(/\./g, '').replace(',', '.')) : 0;
 
     setTimeout(() => {
-      if (cli && tot > 0 && confirm(`Vuoi inserire la fattura ${num} di ${cli} (${fmtEuro(tot)}) nel PARTITARIO / SCADENZIARIO?`)) {
+      if (tot > 0 && confirm(`Vuoi inserire il documento ${num} ${cli ? 'di ' + cli : ''} (${fmtEuro(tot)}) nel PARTITARIO / SCADENZIARIO?`)) {
         window.openPartitaModal(null, 'cliente', {
           tipo_anagrafica: 'cliente',
-          ragione_sociale: cli.toUpperCase(),
-          tipo_documento: tdoc.split(' ')[0],
+          ragione_sociale: (cli || 'CLIENTE').toUpperCase(),
+          tipo_documento: tdoc.split(' ')[0].toUpperCase(),
           numero_documento: num,
           data_documento: ddoc,
           data_scadenza: ddoc,
