@@ -282,10 +282,10 @@
             <input type="text" id="pm-tdoc" value="${p.tipo_documento || 'FATTURA'}" style="width:100%">
           </div>
         </div>
-        <div style="margin-bottom:8px">
-          <label style="font-size:11px;font-weight:700">CLIENTE / FORNITORE *</label>
-          <input type="text" id="pm-nome" list="pm-anag-list" value="${p.ragione_sociale || ''}" placeholder="INIZIA A SCRIVERE NOME O RAGIONE SOCIALE..." autocomplete="off" style="width:100%">
-          <datalist id="pm-anag-list"></datalist>
+        <div style="margin-bottom:8px;position:relative">
+          <label style="font-size:11px;font-weight:700">CLIENTE / FORNITORE * (CERCA PER NOME, INDIRIZZO, TELEFONO O CODICE)</label>
+          <input type="text" id="pm-nome" value="${p.ragione_sociale || ''}" placeholder="INIZIA A SCRIVERE NOME, INDIRIZZO, TEL O CODICE..." autocomplete="off" oninput="window.filterPartAnag(this.value)" onfocus="window.filterPartAnag(this.value)" style="width:100%">
+          <div id="pm-anag-drop" class="hidden" style="position:absolute;left:0;right:0;top:100%;z-index:999999;background:#fff;border:1px solid #94a3b8;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,0.15);max-height:220px;overflow-y:auto"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
           <div>
