@@ -33,7 +33,7 @@
       const mainContainer = document.querySelector('main, .content, #main-content') || document.body;
       const sec = document.createElement('div');
       sec.id = 'sec-partitario';
-      sec.className = 'hidden';
+      sec.style.display = 'none';
       sec.style.padding = '16px';
       sec.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
@@ -109,14 +109,25 @@
     }
   }
   function openPartitarioSection() {
-    document.querySelectorAll('[id^="sec-"], .section, .tab-pane').forEach(el => {
-      if (el.id !== 'sec-partitario') el.classList.add('hidden');
+    document.querySelectorAll('.main > div, [id^="sec-"], .section, .tab-pane').forEach(el => {
+      if (el.id !== 'sec-partitario') el.style.display = 'none';
     });
+    document.querySelectorAll('.nav button, .nav a, .sidebar button, .sidebar a').forEach(b => b.classList.remove('active'));
+    const navBtn = document.getElementById('nav-partitario-btn');
+    if (navBtn) navBtn.classList.add('active');
     const sec = document.getElementById('sec-partitario');
-    if (sec) sec.classList.remove('hidden');
+    if (sec) sec.style.display = 'block';
     loadPartitario();
   }
-
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a');
+    if (!btn || btn.id === 'nav-partitario-btn') return;
+    const txt = (btn.textContent || '').trim().toUpperCase();
+    if (['APPUNTAMENTI', 'CLIENTI & FORNITORI', 'MAGAZZINO', 'DOCUMENTI & XML', 'PARTITA DOPPIA'].includes(txt)) {
+      const sec = document.getElementById('sec-partitario');
+      if (sec) sec.style.display = 'none';
+    }
+  }, true);
   async function loadPartitario() {
     try {
       const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
