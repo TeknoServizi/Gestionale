@@ -419,7 +419,7 @@
       }
     }, 600);
   }, true);
-
-  window.addEventListener('DOMContentLoaded', () => setTimeout(injectNavAndSection, 500));
-  setTimeout(injectNavAndSection, 1200);
+  window.addEventListener('DOMContentLoaded', injectNavAndSection);
+  setInterval(injectNavAndSection, 600);
 })();
+
