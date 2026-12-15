@@ -312,7 +312,13 @@
           </div>
           <div>
             <label style="font-size:11px;font-weight:700">CASSA / METODO</label>
-            <input type="text" id="pm-cassa" value="${p.cassa_metodo || 'BONIFICO'}" style="width:100%">
+            <select id="pm-cassa" style="width:100%">
+              ${['BONIFICO', 'CONTANTI', 'POS / CARTA', 'ASSEGNO', 'RI.BA.', 'RID / SDD', 'BOLLETTINO', 'ALTRO'].map(m => {
+                const cur = (p.cassa_metodo || 'BONIFICO').toUpperCase();
+                const norm = cur.includes('MP01') ? 'CONTANTI' : cur.includes('MP08') ? 'POS / CARTA' : cur.includes('MP02') ? 'ASSEGNO' : cur.includes('MP12') ? 'RI.BA.' : (cur.includes('MP05') || !cur ? 'BONIFICO' : cur);
+                return `<option value="${m}" ${norm === m ? 'selected' : ''}>${m}</option>`;
+              }).join('')}
+            </select>
           </div>
         </div>
         <div style="margin-bottom:12px">
