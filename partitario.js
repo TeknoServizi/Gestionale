@@ -417,21 +417,29 @@
     let cli = '';
     const selBox = modal.querySelector('[id*="sel"], .selected-client, [style*="background:#f0fdf4"], [style*="background:#eff6ff"]');
     if (selBox && selBox.textContent.trim()) {
-      cli = selBox.textContent.trim().split('\n')[0].replace(/CAMBIA|RIMUOVI|X/gi, '').trim();
+      cli = selBox.textContent.trim().split('\n')[0]
+        .replace(/^SELEZIONATO:\s*/i, '')
+        .split('—')[0]
+        .split(' - ')[0]
+        .trim();
     }
     if (!cli && inputs[4]?.value) {
       cli = inputs[4].value.trim();
     }
 
     const totMatch = modal.textContent.match(/TOTALE:\s*([\d.,]+)\s*€/i);
-    const tot = totMatch ? parseFloat(totMatch[1].replace(/\./g, '').replace(',', '.')) : 0;
+    let tot = 0;
+    if (totMatch) {
+      const raw = totMatch[1].trim();
+      tot = raw.includes(',') ? parseFloat(raw.replace(/\./g, '').replace(',', '.')) : parseFloat(raw);
+    }
 
     setTimeout(() => {
-      if (tot > 0 && confirm(`Vuoi inserire il documento ${num} ${cli ? 'di ' + cli : ''} (${fmtEuro(tot)}) nel PARTITARIO / SCADENZIARIO?`)) {
+      if (tot > 0 && confirm(`Vuoi inserire la fattura ${num} ${cli ? 'di ' + cli : ''} (${fmtEuro(tot)}) nel PARTITARIO / SCADENZIARIO?`)) {
         window.openPartitaModal(null, 'cliente', {
           tipo_anagrafica: 'cliente',
           ragione_sociale: (cli || 'CLIENTE').toUpperCase(),
-          tipo_documento: tdoc.split(' ')[0].toUpperCase(),
+          tipo_documento: tdoc.toUpperCase().includes('FATTURA') ? 'FATTURA' : tdoc.split(' ')[0].toUpperCase(),
           numero_documento: num,
           data_documento: ddoc,
           data_scadenza: ddoc,
