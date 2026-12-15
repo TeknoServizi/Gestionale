@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="it">
+<head><meta charset="utf-8"><title>Rapporto Intervento Tekno Servizi</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:40px">
+  <p>Apertura documento in corso...</p>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const f = q.get('f');
+    const t = q.get('t');
+    if (f && t) {
+      location.replace('https://TUO_ID_SUPABASE.supabase.co/storage/v1/object/sign/allegati-interventi/' + f + '?token=' + t);
+    }
+  </script>
+</body>
+</html>
