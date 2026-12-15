@@ -136,6 +136,7 @@
         }
         const navBtn = document.getElementById('nav-partitario-btn');
         if (navBtn) navBtn.classList.remove('active');
+        document.querySelectorAll('main > section').forEach(s => { s.style.display = ''; });
         return origSwitchTab.apply(this, arguments);
       };
     }
