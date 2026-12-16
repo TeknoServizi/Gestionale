@@ -601,19 +601,22 @@ async function stampaPlanningTecnico() {
     const skipBtns = new Set(['CHIAMA', 'NAVIGATORE', 'SCHEDA', 'MODIFICA', 'ELIMINA', 'COMPILA E FIRMA ALLEGATO', 'SEGNA COMPLETATO', 'COMPLETATO']);
 
     const rowsHtml = cards.map((card, idx) => {
-      const lines = card.innerText.split('\n').map(s => s.replace(/^[^A-Z0-9]+/i, '').trim())
+      const raw = card.innerText.split('\n').map(s => s.replace(/^[^A-Z0-9]+/i, '').trim())
         .filter(s => s && !skipBtns.has(s.toUpperCase()));
+
+      let bollinoScaduto = false;
+      const lines = raw.filter(s => {
+        if (/BOLLINO/i.test(s)) {
+          if (/SCADUT/i.test(s)) bollinoScaduto = true;
+          return false;
+        }
+        return true;
+      });
 
       let i = 0;
       const orario = /^\d{2}:\d{2}/.test(lines[i] || '') ? lines[i++].slice(0, 5) : '--:--';
       if (/^(ALESSANDRO|MAURO)/i.test(lines[i] || '')) i++;
-      const tipoInt = (lines[i] && !/BOLLINO/i.test(lines[i])) ? lines[i++].toUpperCase() : '-';
-
-      let bollinoScaduto = false;
-      while (i < lines.length && /BOLLINO/i.test(lines[i])) {
-        if (/SCADUT/i.test(lines[i])) bollinoScaduto = true;
-        i++;
-      }
+      const tipoInt = (lines[i] && !/^N\.\s*/i.test(lines[i])) ? lines[i++].toUpperCase() : '-';
 
       let numInt = '';
       if (/^N\.\s*/i.test(lines[i] || '')) {
@@ -635,8 +638,8 @@ async function stampaPlanningTecnico() {
       const edisonVal = c.cod_edison || c.codice_edison || c.edison || c.codice_cliente_edison || '';
       const amgVal = c.cod_amg || c.codice_amg || c.amg || c.codice_cliente_amg || '';
       const codCli = edisonVal ? `<b>Cod. Edison:</b> ${edisonVal}` : (amgVal ? `<b>Cod. AMG:</b> ${amgVal}` : '');
-      const caldaia = [c.marca || c.marca_caldaia, c.modello || c.modello_caldaia || c.caldaia || c.tipo_caldaia].filter(Boolean).join(' ').toUpperCase();
-      const catastoVal = c.cod_catasto || c.codice_catasto || c.catasto || c.catasto_impianto || '';
+      const caldaia = [c.marca || c.marca_caldaia || c.caldaia_marca, c.modello || c.modello_caldaia || c.caldaia_modello || c.caldaia || c.tipo_caldaia].filter(Boolean).join(' ').toUpperCase();
+      const catastoVal = c.cod_catasto || c.codice_catasto || c.catasto || c.catasto_impianto || c.codice_impianto || '';
       const catasto = catastoVal ? `<b>Catasto:</b> ${catastoVal}` : '';
 
       const righeCliente = [
