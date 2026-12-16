@@ -601,14 +601,19 @@ async function stampaPlanningTecnico() {
     const skipBtns = new Set(['CHIAMA', 'NAVIGATORE', 'SCHEDA', 'MODIFICA', 'ELIMINA', 'COMPILA E FIRMA ALLEGATO', 'SEGNA COMPLETATO', 'COMPLETATO']);
 
     const rowsHtml = cards.map((card, idx) => {
-      const lines = card.innerText.split('\n').map(s => s.trim())
-        .filter(s => s && !skipBtns.has(s.toUpperCase()) && !/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+$/u.test(s));
+      const lines = card.innerText.split('\n').map(s => s.replace(/^[^A-Z0-9]+/i, '').trim())
+        .filter(s => s && !skipBtns.has(s.toUpperCase()));
 
       let i = 0;
       const orario = /^\d{2}:\d{2}/.test(lines[i] || '') ? lines[i++].slice(0, 5) : '--:--';
       if (/^(ALESSANDRO|MAURO)/i.test(lines[i] || '')) i++;
       const tipoInt = (lines[i] && !/BOLLINO/i.test(lines[i])) ? lines[i++].toUpperCase() : '-';
-      while (i < lines.length && /BOLLINO/i.test(lines[i])) i++;
+
+      let bollinoScaduto = false;
+      while (i < lines.length && /BOLLINO/i.test(lines[i])) {
+        if (/SCADUT/i.test(lines[i])) bollinoScaduto = true;
+        i++;
+      }
 
       let numInt = '';
       if (/^N\.\s*/i.test(lines[i] || '')) {
@@ -630,8 +635,8 @@ async function stampaPlanningTecnico() {
       const edisonVal = c.cod_edison || c.codice_edison || c.edison || c.codice_cliente_edison || '';
       const amgVal = c.cod_amg || c.codice_amg || c.amg || c.codice_cliente_amg || '';
       const codCli = edisonVal ? `<b>Cod. Edison:</b> ${edisonVal}` : (amgVal ? `<b>Cod. AMG:</b> ${amgVal}` : '');
-      const caldaia = [c.marca || c.marca_caldaia, c.modello || c.modello_caldaia || c.caldaia].filter(Boolean).join(' ').toUpperCase();
-      const catastoVal = c.cod_catasto || c.codice_catasto || c.catasto || '';
+      const caldaia = [c.marca || c.marca_caldaia, c.modello || c.modello_caldaia || c.caldaia || c.tipo_caldaia].filter(Boolean).join(' ').toUpperCase();
+      const catastoVal = c.cod_catasto || c.codice_catasto || c.catasto || c.catasto_impianto || '';
       const catasto = catastoVal ? `<b>Catasto:</b> ${catastoVal}` : '';
 
       const righeCliente = [
@@ -652,14 +657,20 @@ async function stampaPlanningTecnico() {
           return `<span style="font-weight:700;color:#991b1b">${[desc, codForn ? 'COD ' + codForn : ''].filter(Boolean).join(' ')}</span>`;
         }
         return line;
-      }).join('<br>') || '-';
+      });
+
+      if (bollinoScaduto) {
+        noteClean.unshift('<span style="font-weight:800;color:#dc2626">BOLLINO SCADUTO</span>');
+      }
+
+      const colNote = noteClean.join('<br>') || '-';
 
       return `<tr>
         <td style="text-align:center;font-weight:bold">${idx + 1}</td>
         <td style="font-weight:800;white-space:nowrap;font-size:12px">${orario}</td>
         <td>${righeCliente}</td>
         <td>${colIntervento}</td>
-        <td>${noteClean}</td>
+        <td>${colNote}</td>
       </tr>`;
     }).join('');
 
