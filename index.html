@@ -65,6 +65,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 <button onclick="setTechFilter('da_fare_box')" id="ft-dafare" class="pill" style="border-color:#16a34a;color:#15803d;background:#f0fdf4">Lavori da fare</button>
 <button onclick="setTechFilter('standby')" id="ft-standby" class="pill" style="border-color:#ea580c;color:#c2410c;background:#fff7ed">Lavori in standby</button>
 <button onclick="setTechFilter('materiali')" id="ft-materiali" class="pill" style="border-color:#ca8a04;color:#854d0e;background:#fefce8">Materiali da ordinare</button>
+<button onclick="stampaPlanningTecnico()" class="pill" style="border-color:#1e3a8a;color:#fff;background:#1e3a8a;margin-left:auto">🖨️ STAMPA PLANNING</button>
 </div>
 <div id="planning-list"></div>
 </section>
@@ -577,4 +578,52 @@ function printDoc(id){
   <script>
     document.write('<script src="partitario.js?v=' + Date.now() + '" defer><\/script>');
   </script>
+  <script>
+function stampaPlanningTecnico() {
+  const dataVal = document.getElementById('planning-date-filter')?.value || '';
+  const dataIt = dataVal ? dataVal.split('-').reverse().join('/') : '';
+  const activeTechBtn = document.querySelector('#tab-planning .pills .pill.active');
+  const techNome = activeTechBtn ? activeTechBtn.textContent.trim().toUpperCase() : 'TUTTI I TECNICI';
+  const cards = Array.from(document.querySelectorAll('#planning-list > div'));
+  if (!cards.length) {
+    alert('Nessun appuntamento presente per il filtro e la data selezionati.');
+    return;
+  }
+  const rowsHtml = cards.map((card, idx) => {
+    const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean)
+      .filter(s => !['CHIAMA', 'NAVIGATORE', 'SCHEDA', 'MODIFICA', 'ELIMINA', 'COMPILA E FIRMA ALLEGATO', 'SEGNA COMPLETATO', 'COMPLETATO'].includes(s.toUpperCase()));
+    const header = lines[0] || '';
+    const cliente = lines[1] || '';
+    const indirizzo = lines[2] || '';
+    const dettagli = lines.slice(3).join(' • ');
+    return `<tr>
+      <td style="font-weight:bold;text-align:center">${idx + 1}</td>
+      <td style="font-weight:bold;white-space:nowrap">${header}</td>
+      <td><b>${cliente}</b><br><span style="font-size:11px;color:#333">${indirizzo}</span></td>
+      <td style="font-size:11px">${dettagli}</td>
+      <td style="width:70px;text-align:center">☐</td>
+    </tr>`;
+  }).join('');
+  const w = window.open('', '_blank', 'width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Planning ${techNome} - ${dataIt}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:18px;color:#111}
+    h2{margin:0 0 4px 0;color:#1e3a8a;font-size:18px}
+    .sub{font-size:13px;margin-bottom:14px;color:#444}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{border:1px solid #94a3b8;padding:7px 8px;text-align:left;vertical-align:top}
+    th{background:#f1f5f9;font-size:11px;text-transform:uppercase}
+    @media print{@page{size:A4 portrait;margin:10mm}}
+  </style></head><body>
+  <h2>TEKNO SERVIZI SRL — PLANNING INTERVENTI</h2>
+  <div class="sub"><b>TECNICO:</b> ${techNome} &nbsp;|&nbsp; <b>DATA:</b> ${dataIt || 'TUTTE'} &nbsp;|&nbsp; <b>TOTALE INTERVENTI:</b> ${cards.length}</div>
+  <table>
+    <thead><tr><th style="width:28px">#</th><th>ORARIO / TECNICO / TIPO</th><th>CLIENTE E INDIRIZZO</th><th>NOTE / RICAMBI / DETTAGLI</th><th>ESEGUITO</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+</script>
 </body></html>
