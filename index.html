@@ -373,7 +373,7 @@ async function loadPlanning(){
   const isBox=currentTechFilter==='da_fare_box'||currentTechFilter==='standby'||currentTechFilter==='materiali';
   let path='/rest/v1/planning?select=*,clienti(ragione_sociale,nome_cognome,indirizzo,cap,citta,provincia,telefono),magazzino(codice_interno,codice_fornitore,nome,giacenza)';
   if(isBox)path+=`&sezione=eq.${currentTechFilter}&order=created_at.desc`;
-  else{path+=`&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dv}&order=ora_appuntamento.asc`;if(currentTechFilter!=='tutti')path+='&tecnico_email=eq.'+encodeURIComponent(currentTechFilter);}
+else{path+=`&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dv}&order=ora_appuntamento.asc`;if(currentTechFilter!=='tutti')path+=`&tecnico_email=eq.${encodeURIComponent(currentTechFilter)}`;}
   const items=await sbFetch(path)||new Array();
   const bCol={da_fare_box:'#16a34a',standby:'#ea580c',materiali:'#eab308'};
   const bLbl={da_fare_box:'Lavoro da fare',standby:'In standby',materiali:'Materiali da ordinare'};
