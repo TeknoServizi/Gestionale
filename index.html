@@ -584,84 +584,79 @@ async function stampaPlanningTecnico() {
     const dataVal = document.getElementById('planning-date-filter')?.value || '';
     const dataIt = dataVal ? dataVal.split('-').reverse().join('/') : '';
     const activeTechBtn = document.querySelector('#tab-planning .pills .pill.active');
-    const techId = activeTechBtn?.id || 'ft-tutti';
     const techNome = activeTechBtn ? activeTechBtn.textContent.trim().toUpperCase() : 'TUTTI I TECNICI';
+    const cards = Array.from(document.querySelectorAll('#planning-list > div'));
 
-    const allInt = await sbFetch('/rest/v1/interventi?select=*&order=ora_appuntamento.asc,created_at.asc') || [];
-    const filtrati = allInt.filter(p => {
-      if (p.stato === 'completato') return false;
-      if (dataVal && String(p.data_appuntamento || '').slice(0, 10) !== dataVal) return false;
-      const blobTech = JSON.stringify(p).toLowerCase();
-      if (techId === 'ft-ale' && !blobTech.includes('alessandro')) return false;
-      if (techId === 'ft-mauro' && !blobTech.includes('mauro')) return false;
-      if (techId === 'ft-dafare' && p.stato !== 'da_fare') return false;
-      if (techId === 'ft-standby' && p.stato !== 'standby') return false;
-      return true;
-    });
-
-    if (!filtrati.length) {
-      alert('Nessun appuntamento aperto trovato per il filtro e la data selezionati.');
+    if (!cards.length) {
+      alert('Nessun appuntamento presente per il filtro e la data selezionati.');
       return;
     }
 
-    const cliList = (typeof allClients !== 'undefined' && Array.isArray(allClients) && allClients.length)
-      ? allClients
-      : (await sbFetch('/rest/v1/clienti?select=*') || []);
-    const cliMap = {};
-    cliList.forEach(c => { if (c.id != null) cliMap[String(c.id)] = c; });
+    let cliList = (typeof allClients !== 'undefined' && Array.isArray(allClients) && allClients.length) ? allClients : [];
+    if (!cliList.length) {
+      const resC = await sbFetch('/rest/v1/clienti?select=*');
+      if (Array.isArray(resC)) cliList = resC;
+    }
 
-    let ricambiMap = {};
-    try {
-      const rics = await sbFetch('/rest/v1/ricambi?select=*') || [];
-      rics.forEach(r => { if (r.id != null) ricambiMap[String(r.id)] = r; });
-    } catch (e) {}
+    const skipBtns = new Set(['CHIAMA', 'NAVIGATORE', 'SCHEDA', 'MODIFICA', 'ELIMINA', 'COMPILA E FIRMA ALLEGATO', 'SEGNA COMPLETATO', 'COMPLETATO']);
 
-    const rowsHtml = filtrati.map((p, idx) => {
-      const c = cliMap[String(p.cliente_id)] || {};
-      const nome = [c.ragione_sociale, c.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase() || (p.cliente_nome || 'CLIENTE').toUpperCase();
-      const ind = [c.indirizzo, c.citta].filter(Boolean).join(' - ').toUpperCase();
+    const rowsHtml = cards.map((card, idx) => {
+      const rawLines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean).filter(s => !skipBtns.has(s.toUpperCase()));
+      const headerLine = rawLines[0] || '';
+      const oraMatch = headerLine.match(/^(\d{2}:\d{2})/);
+      const orario = oraMatch ? oraMatch[1] : '--:--';
+
+      const numMatch = headerLine.match(/\bN\.\s*([A-Z0-9\/-]+)/i);
+      const numInt = numMatch ? numMatch[1] : '';
+
+      let restHeader = headerLine
+        .replace(/^\d{2}:\d{2}\s*/, '')
+        .replace(/BOLLINO[^\n]*/i, '')
+        .replace(/\bN\.\s*[A-Z0-9\/-]+/i, '')
+        .replace(/\b(ALESSANDRO RESTIVO|MAURO SCRIMENTI|ALESSANDRO|MAURO)\b/gi, '')
+        .trim();
+      const tipoInt = restHeader || '-';
+
+      const clienteNome = (rawLines[1] || 'CLIENTE').toUpperCase();
+      const indirizzoCard = (rawLines[2] || '').toUpperCase();
+
+      const c = cliList.find(x => {
+        const full = [x.ragione_sociale, x.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
+        const rev = [x.nome_cognome, x.ragione_sociale].filter(Boolean).join(' ').trim().toUpperCase();
+        return full === clienteNome || rev === clienteNome || (full && clienteNome.includes(full));
+      }) || {};
+
+      const ind = [c.indirizzo, c.citta].filter(Boolean).join(' - ').toUpperCase() || indirizzoCard;
       const tel = c.telefono ? `<b>Tel:</b> ${c.telefono}` : '';
       const codCli = c.cod_edison ? `<b>Cod. Edison:</b> ${c.cod_edison}` : (c.cod_amg ? `<b>Cod. AMG:</b> ${c.cod_amg}` : '');
       const caldaia = [c.marca, c.modello].filter(Boolean).join(' ').toUpperCase();
       const catasto = c.cod_catasto ? `<b>Catasto:</b> ${c.cod_catasto}` : '';
 
       const righeCliente = [
-        `<div style="font-weight:800;font-size:12px;color:#0f172a">${nome}</div>`,
+        `<div style="font-weight:800;font-size:12px;color:#0f172a">${clienteNome}</div>`,
         ind ? `<div>${ind}</div>` : '',
         [tel, codCli].filter(Boolean).join(' &nbsp;|&nbsp; '),
         [caldaia ? `<b>Caldaia:</b> ${caldaia}` : '', catasto].filter(Boolean).join(' &nbsp;|&nbsp; ')
       ].filter(Boolean).map(x => `<div style="margin-bottom:2px">${x}</div>`).join('');
 
-      const tipoInt = (p.tipologia || p.tipo_intervento || '').toUpperCase();
-      const numInt = p.numero_intervento || p.num_intervento || '';
-      const colIntervento = `<div style="font-weight:800;color:#1e3a8a">${tipoInt || '-'}</div>` +
+      const colIntervento = `<div style="font-weight:800;color:#1e3a8a">${tipoInt}</div>` +
         (numInt ? `<div style="margin-top:3px;font-weight:700">N. ${numInt}</div>` : '');
 
-      let noteClean = (p.note || '').trim().toUpperCase();
-      let ricambioTxt = '';
-      if (p.ricambio_id && ricambiMap[String(p.ricambio_id)]) {
-        const r = ricambiMap[String(p.ricambio_id)];
-        const desc = (r.descrizione || r.nome || '').toUpperCase();
-        const codForn = (r.codice_fornitore || r.codice || '').toUpperCase();
-        ricambioTxt = [desc, codForn ? `COD ${codForn}` : ''].filter(Boolean).join(' ');
-      } else if (noteClean.includes('RICAMBIO:')) {
-        const m = noteClean.match(/RICAMBIO:\s*(?:\[([^\]]+)\]\s*)?([^(•\n]+)/i);
+      const noteLines = rawLines.slice(3).map(line => {
+        const m = line.match(/RICAMBIO:\s*(?:\[([^\]]+)\]\s*)?([^(•\n]+)/i);
         if (m) {
           const codForn = (m[1] || '').trim();
           const desc = (m[2] || '').trim();
-          ricambioTxt = [desc, codForn ? `COD ${codForn}` : ''].filter(Boolean).join(' ');
-          noteClean = noteClean.replace(/RICAMBIO:[^\n]*/i, '').trim();
+          return `<span style="font-weight:700;color:#991b1b">${[desc, codForn ? 'COD ' + codForn : ''].filter(Boolean).join(' ')}</span>`;
         }
-      }
+        return line;
+      });
 
-      const colNote = [
-        ricambioTxt ? `<div style="font-weight:700;color:#991b1b">${ricambioTxt}</div>` : '',
-        noteClean ? `<div>${noteClean}</div>` : ''
-      ].filter(Boolean).join('<div style="margin-top:3px"></div>') || '-';
+      const colNote = noteLines.join('<br>') || '-';
 
       return `<tr>
         <td style="text-align:center;font-weight:bold">${idx + 1}</td>
-        <td style="font-weight:800;white-space:nowrap;font-size:12px">${(p.ora_appuntamento || '--:--').slice(0, 5)}</td>
+        <td style="font-weight:800;white-space:nowrap;font-size:12px">${orario}</td>
         <td>${righeCliente}</td>
         <td>${colIntervento}</td>
         <td>${colNote}</td>
@@ -681,7 +676,7 @@ async function stampaPlanningTecnico() {
       @media print{@page{size:A4 portrait;margin:10mm}}
     </style></head><body>
     <h2>TEKNO SERVIZI SRL — PLANNING INTERVENTI</h2>
-    <div class="sub"><b>TECNICO:</b> ${techNome} &nbsp;|&nbsp; <b>DATA:</b> ${dataIt || 'TUTTE'} &nbsp;|&nbsp; <b>TOTALE INTERVENTI:</b> ${filtrati.length}</div>
+    <div class="sub"><b>TECNICO:</b> ${techNome} &nbsp;|&nbsp; <b>DATA:</b> ${dataIt || 'TUTTE'} &nbsp;|&nbsp; <b>TOTALE INTERVENTI:</b> ${cards.length}</div>
     <table>
       <thead>
         <tr>
