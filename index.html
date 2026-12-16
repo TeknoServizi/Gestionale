@@ -601,13 +601,14 @@ async function stampaPlanningTecnico() {
     const skipBtns = new Set(['CHIAMA', 'NAVIGATORE', 'SCHEDA', 'MODIFICA', 'ELIMINA', 'COMPILA E FIRMA ALLEGATO', 'SEGNA COMPLETATO', 'COMPLETATO']);
 
     const rowsHtml = cards.map((card, idx) => {
-      const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean).filter(s => !skipBtns.has(s.toUpperCase()));
-      let i = 0;
+      const lines = card.innerText.split('\n').map(s => s.trim())
+        .filter(s => s && !skipBtns.has(s.toUpperCase()) && !/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+$/u.test(s));
 
+      let i = 0;
       const orario = /^\d{2}:\d{2}/.test(lines[i] || '') ? lines[i++].slice(0, 5) : '--:--';
       if (/^(ALESSANDRO|MAURO)/i.test(lines[i] || '')) i++;
       const tipoInt = (lines[i] && !/BOLLINO/i.test(lines[i])) ? lines[i++].toUpperCase() : '-';
-      if (/BOLLINO/i.test(lines[i] || '')) i++;
+      while (i < lines.length && /BOLLINO/i.test(lines[i])) i++;
 
       let numInt = '';
       if (/^N\.\s*/i.test(lines[i] || '')) {
@@ -621,14 +622,17 @@ async function stampaPlanningTecnico() {
       const c = cliList.find(x => {
         const full = [x.ragione_sociale, x.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
         const rev = [x.nome_cognome, x.ragione_sociale].filter(Boolean).join(' ').trim().toUpperCase();
-        return full === clienteNome || rev === clienteNome || (full && clienteNome.includes(full));
+        return full === clienteNome || rev === clienteNome || (full && clienteNome.includes(full)) || (rev && clienteNome.includes(rev));
       }) || {};
 
-      const ind = [c.indirizzo, c.citta].filter(Boolean).join(' - ').toUpperCase() || indirizzoCard;
-      const tel = c.telefono ? `<b>Tel:</b> ${c.telefono}` : '';
-      const codCli = c.cod_edison ? `<b>Cod. Edison:</b> ${c.cod_edison}` : (c.cod_amg ? `<b>Cod. AMG:</b> ${c.cod_amg}` : '');
-      const caldaia = [c.marca, c.modello].filter(Boolean).join(' ').toUpperCase();
-      const catasto = c.cod_catasto ? `<b>Catasto:</b> ${c.cod_catasto}` : '';
+      const ind = [c.indirizzo, c.citta || c.comune].filter(Boolean).join(' - ').toUpperCase() || indirizzoCard;
+      const tel = c.telefono || c.cellulare ? `<b>Tel:</b> ${c.telefono || c.cellulare}` : '';
+      const edisonVal = c.cod_edison || c.codice_edison || c.edison || c.codice_cliente_edison || '';
+      const amgVal = c.cod_amg || c.codice_amg || c.amg || c.codice_cliente_amg || '';
+      const codCli = edisonVal ? `<b>Cod. Edison:</b> ${edisonVal}` : (amgVal ? `<b>Cod. AMG:</b> ${amgVal}` : '');
+      const caldaia = [c.marca || c.marca_caldaia, c.modello || c.modello_caldaia || c.caldaia].filter(Boolean).join(' ').toUpperCase();
+      const catastoVal = c.cod_catasto || c.codice_catasto || c.catasto || '';
+      const catasto = catastoVal ? `<b>Catasto:</b> ${catastoVal}` : '';
 
       const righeCliente = [
         `<div style="font-weight:800;font-size:12px;color:#0f172a">${clienteNome}</div>`,
