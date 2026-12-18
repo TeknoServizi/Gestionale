@@ -324,7 +324,7 @@
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${currentArea}/${Date.now()}_${cleanName}`;
 
-            const baseSupa = ['https:/', 'ahkokctgjnljbbelridq' + '.supabase.co', 'storage', 'v1', 'object'].join('/');
+      const baseSupa = SB_URL + '/storage/v1/object';
       const uploadResp = await fetch(`${baseSupa}/archivio_documenti/${storagePath}`, {
         method: 'POST',
         headers: {
@@ -339,9 +339,7 @@
         alert(`Errore caricamento file "${file.name}". Verifica che il bucket "archivio_documenti" sia pubblico su Supabase.`);
         continue;
       }
-
-            const publicUrl = `${baseSupa}/public/archivio_documenti/${storagePath}`;
-
+      const publicUrl = `${baseSupa}/public/archivio_documenti/${storagePath}`;
       await sbFetch('/rest/v1/archivio_nodi', {
         method: 'POST',
         body: JSON.stringify({
@@ -354,11 +352,9 @@
         })
       });
     }
-
     if (statusEl) statusEl.textContent = '';
     await loadArchivioNodes();
   };
-
   window.arcRenameNode = async function (id) {
     const node = allNodes.find(n => n.id === id);
     if (!node) return;
