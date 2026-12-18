@@ -660,6 +660,20 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       editBtn.parentElement.appendChild(btn);
     });
   }, 900);
+      setInterval(() => {
+    document.querySelectorAll('#planning-list .item.plan').forEach(card => {
+      const leftBox = card.firstElementChild;
+      if (!leftBox || !leftBox.textContent.includes(':')) return;
+      const badge = Array.from(card.querySelectorAll('.bdg')).find(b => /^N\.\s*\S+/i.test(b.textContent.trim()));
+      if (badge) {
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:10px;font-weight:700;color:#0f172a;opacity:0.8;margin-top:2px';
+        sub.textContent = badge.textContent.trim();
+        leftBox.appendChild(sub);
+        badge.remove();
+      }
+    });
+  }, 500);
       // Campo N. INTERVENTO tra Tecnico e Tipologia Intervento nella finestra Presa Appuntamento
   function ensurePlanNInterventoField() {
     const pTipo = document.getElementById('p-tipo');
