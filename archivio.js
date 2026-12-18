@@ -324,7 +324,8 @@
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${currentArea}/${Date.now()}_${cleanName}`;
 
-      const baseSupa = SB_URL + '/storage/v1/object';
+      const supaOrigin = (document.documentElement.innerHTML.match(/https:\/\/[a-z0-9]+\.supabase\.co/) || [''])[0];
+      const baseSupa = supaOrigin + '/storage/v1/object';
       const uploadResp = await fetch(`${baseSupa}/archivio_documenti/${storagePath}`, {
         method: 'POST',
         headers: {
