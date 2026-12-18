@@ -324,7 +324,8 @@
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${currentArea}/${Date.now()}_${cleanName}`;
 
-      const uploadResp = await fetch(`${url}/storage/v1/object/archivio_documenti/${storagePath}`, {
+            const baseSupa = ['https:/', 'ahkokctgjnljbbelridq' + '.supabase.co', 'storage', 'v1', 'object'].join('/');
+      const uploadResp = await fetch(`${baseSupa}/archivio_documenti/${storagePath}`, {
         method: 'POST',
         headers: {
           'apikey': key,
@@ -339,7 +340,7 @@
         continue;
       }
 
-      const publicUrl = `${url}/storage/v1/object/public/archivio_documenti/${storagePath}`;
+            const publicUrl = `${baseSupa}/public/archivio_documenti/${storagePath}`;
 
       await sbFetch('/rest/v1/archivio_nodi', {
         method: 'POST',
