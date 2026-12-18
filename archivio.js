@@ -324,23 +324,17 @@
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${currentArea}/${Date.now()}_${cleanName}`;
 
-      const supaOrigin = (document.documentElement.innerHTML.match(/https:\/\/[a-z0-9]+\.supabase\.co/) || [''])[0];
-      const baseSupa = supaOrigin + '/storage/v1/object';
-      const uploadResp = await fetch(`${baseSupa}/archivio_documenti/${storagePath}`, {
-        method: 'POST',
-        headers: {
-          'apikey': key,
-          'Authorization': `Bearer ${key}`,
-          'Content-Type': file.type || 'application/octet-stream'
-        },
-        body: file
-      });
+      const { error: upErr } = await sb.storage
+        .from('archivio_documenti')
+        .upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: true });
 
-      if (!uploadResp.ok) {
-        alert(`Errore caricamento file "${file.name}". Verifica che il bucket "archivio_documenti" sia pubblico su Supabase.`);
+      if (upErr) {
+        alert(`Errore upload "${file.name}": ${upErr.message}`);
         continue;
       }
-      const publicUrl = `${baseSupa}/public/archivio_documenti/${storagePath}`;
+
+      const { data: pubData } = sb.storage.from('archivio_documenti').getPublicUrl(storagePath);
+      const publicUrl = pubData.publicUrl;
       await sbFetch('/rest/v1/archivio_nodi', {
         method: 'POST',
         body: JSON.stringify({
