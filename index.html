@@ -617,7 +617,7 @@ async function stampaPlanningTecnico() {
 
       let i = 0;
       const orario = /^\d{2}:\d{2}/.test(lines[i] || '') ? lines[i++].slice(0, 5) : '--:--';
-      if (/^(ALESSANDRO|MAURO)/i.test(lines[i] || '')) i++;
+      if (/^(ALESSANDRO|MAURO)$/i.test(lines[i] || '')) i++;
       if (/^(APPUNTAMENTO|LAVORO DA FARE|IN STANDBY|MATERIALI DA ORDINARE|UNDEFINED)$/i.test(lines[i] || '')) i++;
       const tipoInt = (lines[i] && !/^N\.\s*/i.test(lines[i])) ? lines[i++].toUpperCase() : '-';
 
@@ -625,11 +625,11 @@ async function stampaPlanningTecnico() {
       if (/^N\.\s*/i.test(lines[i] || '')) {
         numInt = lines[i++].replace(/^N\.\s*/i, '').trim();
       }
+      if (/^(ALESSANDRO|MAURO)$/i.test(lines[i] || '')) i++;
 
       const clienteNome = (lines[i++] || 'CLIENTE').toUpperCase();
       const indirizzoCard = (lines[i++] || '').toUpperCase();
       const rawNoteLines = lines.slice(i);
-
       const c = cliList.find(x => {
         const full = [x.ragione_sociale, x.nome_cognome].filter(Boolean).join(' ').trim().toUpperCase();
         const rev = [x.nome_cognome, x.ragione_sociale].filter(Boolean).join(' ').trim().toUpperCase();
