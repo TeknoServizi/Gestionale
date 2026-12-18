@@ -3,17 +3,14 @@
   let allNodes = [];
   let selectedMacroId = null;
   let folderPath = []; // array di { id, titolo } dentro il macrotitolo
-
   function getSupaCreds() {
-    const url = (typeof SB_URL !== 'undefined' && SB_URL)
-      ? SB_URL
-      : 'https://supabase.co';
+    const url = 'https://' + 'ahkokctgjnljbbelridq' + '.supabase.co';
+    const jwtMatch = document.documentElement.innerHTML.match(/eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/);
     const key = (typeof SB_KEY !== 'undefined' && SB_KEY)
       ? SB_KEY
-      : (localStorage.getItem('sb_anon_key') || '');
+      : (jwtMatch ? jwtMatch[0] : (localStorage.getItem('sb_anon_key') || ''));
     return { url, key };
   }
-
   function initArchivioUI() {
     if (document.getElementById('sec-archivio')) return;
     const main = document.querySelector('main') || document.body;
