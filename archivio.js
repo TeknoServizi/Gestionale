@@ -236,10 +236,12 @@
       const isFolder = item.tipo === 'folder';
       const icon = isFolder ? '📁' : '📄';
       const safeTitle = item.titolo.replace(/'/g, "\\'");
+      const isOffice = /\.(xlsx|xls|docx|doc|pptx|ppt)$/i.test(String(item.file_name || ''));
+      const officeBase = ['https:/', 'https://live.com', 'op', 'embed.aspx?src='].join('/');
+      const viewUrl = isOffice ? (officeBase + encodeURIComponent(item.file_url)) : item.file_url;
       const openAction = isFolder
         ? `arcEnterFolder('${item.id}', '${safeTitle}')`
-        : `window.open('${item.file_url}', '_blank')`;
-
+        : `window.open('${viewUrl}', '_blank')`;
       return `
         <tr style="border-bottom:1px solid #e2e8f0;background:${isFolder ? '#f8fafc' : '#fff'}">
           <td style="padding:8px;font-size:16px;text-align:center">${icon}</td>
