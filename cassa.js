@@ -41,44 +41,20 @@
         <div id="cassa-cards" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px"></div>
       </div>
 
-      <div class="card" style="margin-bottom:14px;border-left:4px solid #16a34a">
-        <b style="font-size:13px;color:#0f172a;display:block;margin-bottom:8px">NUOVO MOVIMENTO DI CASSA</b>
-        <div style="display:grid;grid-template-columns:160px 140px 130px 120px 1fr 165px auto;gap:8px;align-items:end">
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">UFFICIO *</label>
-            <select id="cas-in-uff" style="width:100%;height:36px;box-sizing:border-box">
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%">
+            <select id="cas-flt-uff" onchange="selectedUfficio=this.value;renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+              <option value="tutti">Tutti gli Uffici</option>
               ${UFFICI_CASSA.map(u => `<option value="${u}">${u}</option>`).join('')}
             </select>
-          </div>
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">DATA *</label>
-            <input type="date" id="cas-in-data" value="${today}" style="width:100%;height:36px;box-sizing:border-box">
-          </div>
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">TIPO *</label>
-            <select id="cas-in-tipo" style="width:100%;height:36px;box-sizing:border-box;font-weight:700">
-              <option value="entrata">+ ENTRATA</option>
-              <option value="uscita">- USCITA</option>
+            <input type="date" id="cas-flt-da" value="${firstDay}" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+            <input type="date" id="cas-flt-a" value="${today}" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+            <select id="cas-flt-tipo" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+              <option value="tutti">Entrate e Uscite</option>
+              <option value="entrata">Solo Entrate (+)</option>
+              <option value="uscita">Solo Uscite (-)</option>
             </select>
+            <input type="text" id="cas-flt-search" placeholder="Cerca causale..." oninput="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box;padding:0 8px">
           </div>
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">IMPORTO (€) *</label>
-            <input type="number" id="cas-in-imp" step="0.01" min="0.01" placeholder="0.00" style="width:100%;height:36px;box-sizing:border-box;font-weight:700">
-          </div>
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">CAUSALE / DESCRIZIONE *</label>
-            <input type="text" id="cas-in-caus" placeholder="Es. Incasso cliente, Versamento banca, Spese..." style="width:100%;height:36px;box-sizing:border-box">
-          </div>
-          <div class="fld" style="margin:0">
-            <label style="display:block;margin-bottom:4px">OPERATORE</label>
-            <select id="cas-in-op" style="width:100%;height:36px;box-sizing:border-box">
-              <option value="">-- Seleziona --</option>
-              ${OPERATORI_CASSA.map(op => `<option value="${op}">${op}</option>`).join('')}
-            </select>
-          </div>
-          <button onclick="addMovimentoCassa()" class="btn bp" style="height:36px;white-space:nowrap">+ REGISTRA</button>
-        </div>
-      </div>
 
       <div class="card">
         <div class="fb" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
