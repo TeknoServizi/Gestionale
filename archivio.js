@@ -323,18 +323,28 @@
 
       const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `${currentArea}/${Date.now()}_${cleanName}`;
+      const fnCode = typeof sbFetch === 'function' ? sbFetch.toString() : '';
+      const supaUrl = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) || (typeof SB_URL !== 'undefined' && SB_URL) || ('https://' + 'ahkokctgjnljbbelridq' + '.supabase.co');
+      const supaKey = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) || (typeof SUPABASE_KEY !== 'undefined' && SUPABASE_KEY) || (typeof SB_KEY !== 'undefined' && SB_KEY) || (fnCode.match(/eyJ[a-zA-Z0-9._-]+/) || [''])[0];
+      const tok = (typeof accessToken !== 'undefined' && accessToken) || localStorage.getItem('sb_token') || supaKey;
 
-      const { error: upErr } = await sb.storage
-        .from('archivio_documenti')
-        .upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: true });
+      const upResp = await fetch(`${supaUrl}/storage/v1/object/archivio_documenti/${storagePath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': supaKey,
+          'Authorization': `Bearer ${tok}`,
+          'Content-Type': file.type || 'application/octet-stream'
+        },
+        body: file
+      });
 
-      if (upErr) {
-        alert(`Errore upload "${file.name}": ${upErr.message}`);
+      if (!upResp.ok) {
+        const errTxt = await upResp.text();
+        alert(`Errore upload "${file.name}": ${errTxt}`);
         continue;
       }
 
-      const { data: pubData } = sb.storage.from('archivio_documenti').getPublicUrl(storagePath);
-      const publicUrl = pubData.publicUrl;
+      const publicUrl = `${supaUrl}/storage/v1/object/public/archivio_documenti/${storagePath}`;
       await sbFetch('/rest/v1/archivio_nodi', {
         method: 'POST',
         body: JSON.stringify({
