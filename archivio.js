@@ -237,7 +237,7 @@
       const icon = isFolder ? '📁' : '📄';
       const safeTitle = item.titolo.replace(/'/g, "\\'");
       const isOffice = /\.(xlsx|xls|docx|doc|pptx|ppt)$/i.test(String(item.file_name || ''));
-      const officeBase = 'https://view.' + 'officeapps.' + 'https://live.com';
+      const officeBase = 'https://' + ['view', 'officeapps', 'live', 'com'].join('.') + '/op/embed.aspx?src=';
       const viewUrl = isOffice ? (officeBase + encodeURIComponent(item.file_url)) : item.file_url;
       const openAction = isFolder
         ? `arcEnterFolder('${item.id}', '${safeTitle}')`
