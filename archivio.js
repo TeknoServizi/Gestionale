@@ -236,12 +236,12 @@
       const isFolder = item.tipo === 'folder';
       const icon = isFolder ? '📁' : '📄';
       const safeTitle = item.titolo.replace(/'/g, "\\'");
-      const isOffice = /\.(xlsx|xls|docx|doc|pptx|ppt)$/i.test(String(item.file_name || ''));
-      const officeBase = 'https://' + ['view', 'officeapps', 'live', 'com'].join('.') + '/op/embed.aspx?src=';
-      const viewUrl = isOffice ? (officeBase + encodeURIComponent(item.file_url)) : item.file_url;
+      const isExcel = /\.(xlsx|xls)$/i.test(String(item.file_name || ''));
       const openAction = isFolder
         ? `arcEnterFolder('${item.id}', '${safeTitle}')`
-        : `window.open('${viewUrl}', '_blank')`;
+        : (isExcel
+          ? `arcOpenExcelModal('${item.file_url}', '${safeTitle}')`
+          : `window.open('${item.file_url}', '_blank')`);
       return `
         <tr style="border-bottom:1px solid #e2e8f0;background:${isFolder ? '#f8fafc' : '#fff'}">
           <td style="padding:8px;font-size:16px;text-align:center">${icon}</td>
@@ -255,7 +255,7 @@
           </td>
           <td style="padding:8px;font-size:11px;color:#64748b;white-space:nowrap">${dIt}</td>
           <td style="padding:8px;text-align:right;white-space:nowrap">
-            <button onclick="${openAction}" class="btn ${isFolder ? 'bo' : 'bp'} sm">${isFolder ? 'Apri' : 'Visualizza'}</button>
+            <button onclick="${openAction}" class="btn ${isFolder ? 'bo' : 'bp'} sm">${isFolder ? 'Apri' : (isExcel ? 'Apri / Calcola' : 'Visualizza')}</button>
             <button onclick="arcRenameNode('${item.id}')" class="btn bo sm" title="Rinomina">✏️</button>
             <button onclick="arcDeleteNode('${item.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b" title="Elimina">🗑️</button>
           </td>
@@ -387,5 +387,164 @@
       folderPath = [];
     }
     await loadArchivioNodes();
+  };
+    function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  window.arcOpenExcelModal = async function (fileUrl, title) {
+    try {
+      const cdnBase = 'https://' + ['cdn', 'jsdelivr', 'net'].join('.');
+      await loadScriptOnce(cdnBase + '/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      await loadScriptOnce(cdnBase + '/npm/hyperformula@2.7.0/dist/hyperformula.full.min.js');
+
+      const resp = await fetch(fileUrl);
+      if (!resp.ok) throw new Error('Impossibile leggere il file Excel');
+      const buf = await resp.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array', cellStyles: true, cellNF: true });
+
+      const sheetsData = {};
+      wb.SheetNames.forEach(name => {
+        const ws = wb.Sheets[name];
+        const ref = ws['!ref'] || 'A1:H25';
+        const range = XLSX.utils.decode_range(ref);
+        const maxR = Math.min(range.e.r, 60);
+        const maxC = Math.min(range.e.c, 20);
+        const grid = [];
+        for (let r = 0; r <= maxR; r++) {
+          const row = [];
+          for (let c = 0; c <= maxC; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const cell = ws[addr];
+            if (!cell) row.push(null);
+            else if (cell.f) row.push('=' + cell.f);
+            else row.push(cell.v !== undefined ? cell.v : null);
+          }
+          grid.push(row);
+        }
+        sheetsData[name] = grid;
+      });
+
+      const hf = HyperFormula.buildFromSheets(sheetsData, { licenseKey: 'gpl-v3' });
+      let activeSheet = wb.SheetNames[0];
+
+      let modal = document.getElementById('arc-excel-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'arc-excel-modal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+        document.body.appendChild(modal);
+      }
+
+      function renderSheet(sheetName) {
+        activeSheet = sheetName;
+        const sheetId = hf.getSheetId(sheetName);
+        const ws = wb.Sheets[sheetName];
+        const grid = sheetsData[sheetName];
+        const merges = ws['!merges'] || [];
+        const skipMap = new Set();
+        const spanMap = {};
+
+        merges.forEach(m => {
+          spanMap[`${m.s.r},${m.s.c}`] = { rs: m.e.r - m.s.r + 1, cs: m.e.c - m.s.c + 1 };
+          for (let r = m.s.r; r <= m.e.r; r++) {
+            for (let c = m.s.c; c <= m.e.c; c++) {
+              if (r !== m.s.r || c !== m.s.c) skipMap.add(`${r},${c}`);
+            }
+          }
+        });
+
+        const tabsHtml = wb.SheetNames.map(n => `
+          <button data-sh="${n}" class="arc-sh-tab btn ${n === sheetName ? 'bp' : 'bo'} sm">${n}</button>
+        `).join('');
+
+        let tableHtml = '<table style="border-collapse:collapse;font-size:12px;width:100%;background:#fff">';
+        for (let r = 0; r < grid.length; r++) {
+          tableHtml += '<tr>';
+          for (let c = 0; c < grid[r].length; c++) {
+            if (skipMap.has(`${r},${c}`)) continue;
+            const sp = spanMap[`${r},${c}`];
+            const attrs = sp ? ` rowspan="${sp.rs}" colspan="${sp.cs}"` : '';
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const origCell = ws[addr];
+            const raw = grid[r][c];
+            const isFormula = typeof raw === 'string' && raw.startsWith('=');
+            const val = hf.getCellValue({ sheet: sheetId, row: r, col: c });
+            const numFmt = origCell && origCell.z ? String(origCell.z) : '';
+            const isEuro = numFmt.includes('€') || numFmt.includes('0.00') || numFmt.includes('#,##0');
+
+            let disp = '';
+            if (val !== null && val !== undefined && typeof val !== 'object') {
+              if (typeof val === 'number' && isEuro) {
+                disp = val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (numFmt.includes('€') ? ' €' : '');
+              } else {
+                disp = String(val);
+              }
+            }
+
+            const bgRgb = origCell && origCell.s && origCell.s.fgColor && origCell.s.fgColor.rgb ? '#' + origCell.s.fgColor.rgb.slice(-6) : '';
+            const isHighlight = bgRgb && bgRgb.toLowerCase() !== '#ffffff' && bgRgb.toLowerCase() !== '#000000';
+            const cellBg = isHighlight ? bgRgb : (isFormula ? '#f8fafc' : '#ffffff');
+            const isEditable = !isFormula && (isHighlight || raw === null || typeof raw === 'number' || (typeof raw === 'string' && r >= 1 && c >= 1));
+
+            if (isEditable && !sp) {
+              const inpVal = (val !== null && val !== undefined && typeof val !== 'object') ? val : '';
+              tableHtml += `<td${attrs} style="border:1px solid #cbd5e1;padding:2px;background:${cellBg}">
+                <input data-r="${r}" data-c="${c}" value="${String(inpVal).replace(/"/g, '&quot;')}" style="width:100%;min-width:75px;border:none;background:transparent;font-weight:700;font-size:12px;padding:4px 6px;box-sizing:border-box;text-align:${typeof inpVal === 'number' ? 'right' : 'left'}">
+              </td>`;
+            } else {
+              tableHtml += `<td${attrs} style="border:1px solid #cbd5e1;padding:6px 8px;background:${cellBg};font-weight:${isFormula || sp ? '700' : '500'};text-align:${typeof val === 'number' ? 'right' : 'left'}">${disp}</td>`;
+            }
+          }
+          tableHtml += '</tr>';
+        }
+        tableHtml += '</table>';
+
+        modal.innerHTML = `
+          <div style="background:#fff;border-radius:12px;width:96%;max-width:1180px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.3)">
+            <div class="fb" style="padding:12px 16px;background:#1e3a8a;color:#fff;gap:10px">
+              <div>
+                <b style="font-size:15px">${title}</b>
+                <div style="font-size:11px;opacity:0.85">Digita nei campi modificabili (es. celle gialle): i totali si ricalcolano al volo e non viene salvato nulla alla chiusura</div>
+              </div>
+              <div class="fg" style="gap:8px">
+                <button id="arc-xl-reset" class="btn bo sm" style="background:#fff;color:#1e3a8a">↺ Azzera</button>
+                <button id="arc-xl-close" class="btn sm" style="background:#ef4444;color:#fff;font-weight:800">✕ Chiudi</button>
+              </div>
+            </div>
+            <div style="padding:8px 16px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;display:flex;gap:8px;flex-wrap:wrap">${tabsHtml}</div>
+            <div style="padding:14px;overflow:auto;flex:1">${tableHtml}</div>
+          </div>
+        `;
+
+        modal.querySelector('#arc-xl-close').onclick = () => modal.remove();
+        modal.querySelector('#arc-xl-reset').onclick = () => arcOpenExcelModal(fileUrl, title);
+        modal.querySelectorAll('.arc-sh-tab').forEach(btn => {
+          btn.onclick = () => renderSheet(btn.getAttribute('data-sh'));
+        });
+        modal.querySelectorAll('input[data-r]').forEach(inp => {
+          inp.onchange = () => {
+            const rr = parseInt(inp.getAttribute('data-r'), 10);
+            const cc = parseInt(inp.getAttribute('data-c'), 10);
+            const rawStr = inp.value.trim().replace(',', '.');
+            const parsed = rawStr === '' ? null : (!isNaN(Number(rawStr)) ? Number(rawStr) : inp.value);
+            grid[rr][cc] = parsed;
+            hf.setCellContents({ sheet: sheetId, row: rr, col: cc }, [[parsed]]);
+            renderSheet(activeSheet);
+          };
+        });
+      }
+
+      renderSheet(activeSheet);
+    } catch (e) {
+      alert('Errore apertura calcolatore Excel: ' + (e.message || e));
+    }
   };
 })();
