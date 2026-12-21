@@ -126,11 +126,19 @@
     await loadBachecaAppunti();
   };
 
-  setInterval(function () {
-    if (typeof window.switchTab === 'function' && !window._bacSwitchHooked) {
-      window._bacSwitchHooked = true;
-      const origSwitchTab = window.switchTab;
-      window.switchTab = function () {
+  let initialRedirectDone = false;
+  const origSwitchHook = setInterval(function () {
+    if (typeof window.switchTab === 'function' && !window._bacBootHooked) {
+      window._bacBootHooked = true;
+      clearInterval(origSwitchHook);
+      const prevSwitch = window.switchTab;
+      window.switchTab = function (tabName) {
+        if (!initialRedirectDone && tabName === 'planning') {
+          initialRedirectDone = true;
+          window.openBachecaSection();
+          return;
+        }
+        initialRedirectDone = true;
         const sec = document.getElementById('sec-bacheca');
         if (sec) {
           sec.classList.add('hidden');
@@ -139,19 +147,10 @@
         const navBtn = document.getElementById('nav-bacheca-btn');
         if (navBtn) navBtn.classList.remove('active');
         document.querySelectorAll('main > section').forEach(s => { s.style.display = ''; });
-        return origSwitchTab.apply(this, arguments);
+        return prevSwitch.apply(this, arguments);
       };
     }
-  }, 300);
-
-  // Apre automaticamente la Bacheca Uffici appena il gestionale viene caricato (dopo il login)
-  const bootTimer = setInterval(function () {
-    const navEl = document.querySelector('nav');
-    if (navEl && navEl.offsetParent !== null) {
-      clearInterval(bootTimer);
-      window.openBachecaSection();
-    }
-  }, 250);
+  }, 100);
 
   async function loadBachecaAppunti() {
     const res = await sbFetch('/rest/v1/bacheca_appunti?select=*&order=data_nota.asc,ora_nota.asc,created_at.asc');
