@@ -86,18 +86,18 @@
           ESTRATTO CONTO CASSA — <span id="cas-filter-lbl" style="color:#1e3a8a">TUTTI GLI UFFICI</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px">
-          <select id="cas-flt-uff" onchange="selectedUfficio=this.value;renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+          <select id="cas-flt-uff" onchange="selectedUfficio=this.value;renderCassaUI()" style="width:100%;height:36px;padding:4px 8px;font-size:12px;line-height:1.2;box-sizing:border-box">
             <option value="tutti">Tutti gli Uffici</option>
             ${UFFICI_CASSA.map(u => `<option value="${u}">${u}</option>`).join('')}
           </select>
-          <input type="date" id="cas-flt-da" value="${firstDay}" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
-          <input type="date" id="cas-flt-a" value="${today}" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
-          <select id="cas-flt-tipo" onchange="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box">
+          <input type="date" id="cas-flt-da" value="${firstDay}" onchange="renderCassaUI()" style="width:100%;height:36px;padding:4px 8px;font-size:12px;line-height:1.2;box-sizing:border-box">
+          <input type="date" id="cas-flt-a" value="${today}" onchange="renderCassaUI()" style="width:100%;height:36px;padding:4px 8px;font-size:12px;line-height:1.2;box-sizing:border-box">
+          <select id="cas-flt-tipo" onchange="renderCassaUI()" style="width:100%;height:36px;padding:4px 8px;font-size:12px;line-height:1.2;box-sizing:border-box">
             <option value="tutti">Entrate e Uscite</option>
             <option value="entrata">Solo Entrate (+)</option>
             <option value="uscita">Solo Uscite (-)</option>
           </select>
-          <input type="text" id="cas-flt-search" placeholder="Cerca causale..." oninput="renderCassaUI()" style="width:100%;height:34px;box-sizing:border-box;padding:0 8px">
+          <input type="text" id="cas-flt-search" placeholder="Cerca causale..." oninput="renderCassaUI()" style="width:100%;height:36px;padding:4px 8px;font-size:12px;line-height:1.2;box-sizing:border-box">
         </div>
 
         <div style="overflow-x:auto">
