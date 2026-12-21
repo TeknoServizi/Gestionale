@@ -24,7 +24,8 @@
 
   function initBachecaUI() {
     if (document.getElementById('sec-bacheca')) return;
-    const main = document.querySelector('main') || document.body;
+    const planRef = document.getElementById('sec-planning') || document.querySelector('[id^="sec-"]');
+    const main = (planRef && planRef.parentElement) || document.querySelector('main') || document.body;
     const sec = document.createElement('section');
     sec.id = 'sec-bacheca';
     sec.className = 'hidden';
@@ -145,12 +146,12 @@
 
   // Apre automaticamente la Bacheca Uffici appena il gestionale viene caricato (dopo il login)
   const bootTimer = setInterval(function () {
-    const planSec = document.getElementById('sec-planning');
-    if (planSec && !planSec.classList.contains('hidden')) {
+    const navEl = document.querySelector('nav');
+    if (navEl && navEl.offsetParent !== null) {
       clearInterval(bootTimer);
       window.openBachecaSection();
     }
-  }, 350);
+  }, 250);
 
   async function loadBachecaAppunti() {
     const res = await sbFetch('/rest/v1/bacheca_appunti?select=*&order=data_nota.asc,ora_nota.asc,created_at.asc');
