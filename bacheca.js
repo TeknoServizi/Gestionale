@@ -112,7 +112,10 @@
     initBachecaUI();
     new Array('planning', 'clienti', 'client-detail', 'magazzino', 'documenti', 'contab').forEach(x => {
       const el = document.getElementById('tab-' + x);
-      if (el) el.classList.add('hidden');
+      if (el) {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
     });
     document.querySelectorAll('nav .nb').forEach(b => b.classList.remove('active'));
     const navBtn = document.getElementById('nav-bacheca-btn');
@@ -124,6 +127,14 @@
     }
     await loadBachecaAppunti();
   };
+
+  setTimeout(function () {
+    const navBtn = document.getElementById('nav-bacheca-btn');
+    if (navBtn && navBtn.classList.contains('active')) {
+      window.openBachecaSection();
+    }
+  }, 400);
+
 
   async function loadBachecaAppunti() {
     const res = await sbFetch('/rest/v1/bacheca_appunti?select=*&order=data_nota.asc,ora_nota.asc,created_at.asc');
