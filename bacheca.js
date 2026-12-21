@@ -110,60 +110,20 @@
   }
   window.openBachecaSection = async function () {
     initBachecaUI();
-    const sec = document.getElementById('sec-bacheca');
-    if (sec && sec.parentElement) {
-      Array.from(sec.parentElement.children).forEach(el => {
-        if (el.id !== 'sec-bacheca' && (el.tagName === 'SECTION' || String(el.id || '').startsWith('sec-') || String(el.id || '').startsWith('tab-'))) {
-          el.classList.add('hidden');
-          el.style.display = 'none';
-        }
-      });
-    }
+    new Array('planning', 'clienti', 'client-detail', 'magazzino', 'documenti', 'contab').forEach(x => {
+      const el = document.getElementById('tab-' + x);
+      if (el) el.classList.add('hidden');
+    });
     document.querySelectorAll('nav .nb').forEach(b => b.classList.remove('active'));
     const navBtn = document.getElementById('nav-bacheca-btn');
     if (navBtn) navBtn.classList.add('active');
-
+    const sec = document.getElementById('sec-bacheca');
     if (sec) {
       sec.classList.remove('hidden');
       sec.style.display = 'block';
     }
     await loadBachecaAppunti();
   };
-
-  let initialRedirectDone = false;
-  const autoStartBacheca = setInterval(function () {
-    if (typeof window.switchTab === 'function' && !window._bacBootHooked) {
-      window._bacBootHooked = true;
-      const prevSwitch = window.switchTab;
-      window.switchTab = function (tabName) {
-        if (!initialRedirectDone && (tabName === 'planning' || tabName === 'appuntamenti')) {
-          initialRedirectDone = true;
-          window.openBachecaSection();
-          return;
-        }
-        initialRedirectDone = true;
-        const sec = document.getElementById('sec-bacheca');
-        if (sec) {
-          sec.classList.add('hidden');
-          sec.style.display = 'none';
-        }
-        const navBtn = document.getElementById('nav-bacheca-btn');
-        if (navBtn) navBtn.classList.remove('active');
-        if (sec && sec.parentElement) {
-          Array.from(sec.parentElement.children).forEach(s => {
-            if (s.id !== 'sec-bacheca') s.style.display = '';
-          });
-        }
-        return prevSwitch.apply(this, arguments);
-      };
-    }
-    const navEl = document.querySelector('nav');
-    if (!initialRedirectDone && navEl && navEl.offsetParent !== null) {
-      initialRedirectDone = true;
-      clearInterval(autoStartBacheca);
-      window.openBachecaSection();
-    }
-  }, 200);
 
   async function loadBachecaAppunti() {
     const res = await sbFetch('/rest/v1/bacheca_appunti?select=*&order=data_nota.asc,ora_nota.asc,created_at.asc');
