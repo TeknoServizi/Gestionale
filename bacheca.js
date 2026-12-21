@@ -24,7 +24,7 @@
 
   function initBachecaUI() {
     if (document.getElementById('sec-bacheca')) return;
-    const planRef = document.getElementById('sec-planning') || document.querySelector('[id^="sec-"]');
+    const planRef = document.getElementById('tab-planning') || document.querySelector('[id^="sec-"]');
     const main = (planRef && planRef.parentElement) || document.querySelector('main') || document.body;
     const sec = document.createElement('section');
     sec.id = 'sec-bacheca';
