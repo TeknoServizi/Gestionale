@@ -127,10 +127,9 @@
   };
 
   let initialRedirectDone = false;
-  const origSwitchHook = setInterval(function () {
+  const autoStartBacheca = setInterval(function () {
     if (typeof window.switchTab === 'function' && !window._bacBootHooked) {
       window._bacBootHooked = true;
-      clearInterval(origSwitchHook);
       const prevSwitch = window.switchTab;
       window.switchTab = function (tabName) {
         if (!initialRedirectDone && tabName === 'planning') {
@@ -150,7 +149,13 @@
         return prevSwitch.apply(this, arguments);
       };
     }
-  }, 100);
+    const planSec = document.getElementById('sec-planning');
+    if (!initialRedirectDone && planSec && planSec.offsetParent !== null) {
+      initialRedirectDone = true;
+      clearInterval(autoStartBacheca);
+      window.openBachecaSection();
+    }
+  }, 150);
 
   async function loadBachecaAppunti() {
     const res = await sbFetch('/rest/v1/bacheca_appunti?select=*&order=data_nota.asc,ora_nota.asc,created_at.asc');
