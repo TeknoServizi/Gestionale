@@ -187,6 +187,7 @@ async function initApp(u){
 function switchTab(t){
   new Array('planning','clienti','client-detail','magazzino','documenti','contab').forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
   document.getElementById('tab-'+t).classList.remove('hidden');
+    document.getElementById('tab-'+t).style.display='';
     const b=document.getElementById('sec-bacheca');if(b){b.classList.add('hidden');b.style.display='none';}const nb=document.getElementById('nav-bacheca-btn');if(nb)nb.classList.remove('active');
   document.getElementById('nav-planning').classList.toggle('active',t==='planning');
   document.getElementById('nav-clienti').classList.toggle('active',t==='clienti'||t==='client-detail');
