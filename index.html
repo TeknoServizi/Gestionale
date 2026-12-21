@@ -201,7 +201,7 @@ async function loadClients(){
   renderClients();
   const opts=allClients.map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
   document.getElementById('p-cliente').innerHTML=allClients.filter(c=>!c.is_fornitore).map(c=>`<option value="${c.id}">${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))} (${esc(c.citta||'')})</option>`).join('');
-  document.getElementById('d-cliente').innerHTML=opts;
+  if(document.getElementById('d-cliente'))document.getElementById('d-cliente').innerHTML=opts;
   document.getElementById('forn-list').innerHTML=allClients.filter(c=>c.is_fornitore).map(c=>`<option value="${esc([c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - '))}">`).join('');
 }
 function matchAnag(c,raw){
