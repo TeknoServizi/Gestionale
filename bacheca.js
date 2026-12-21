@@ -127,6 +127,13 @@
     }
     await loadBachecaAppunti();
   };
+  const waitLoginAndOpen = setInterval(function () {
+    const appScr = document.getElementById('app-screen');
+    if (appScr && !appScr.classList.contains('hidden')) {
+      clearInterval(waitLoginAndOpen);
+      window.openBachecaSection();
+    }
+  }, 200);
 
   setTimeout(function () {
     const navBtn = document.getElementById('nav-bacheca-btn');
