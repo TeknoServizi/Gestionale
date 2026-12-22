@@ -452,62 +452,6 @@
     loadPartitario();
   };
 
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button');
-    if (!btn || (btn.textContent || '').trim().toUpperCase() !== 'SALVA DOCUMENTO') return;
-    const modal = btn.closest('.mb') || btn.closest('.mbg');
-    if (!modal || !modal.textContent.toUpperCase().includes('NUOVO DOCUMENTO')) return;
-
-    const inputs = Array.from(modal.querySelectorAll('input, select'));
-    const tdoc = inputs[0]?.value || 'FATTURA';
-    const num = inputs[1]?.value || '';
-    const ddoc = inputs[2]?.value || new Date().toISOString().slice(0, 10);
-    const pag = inputs[3]?.value || '';
-
-    let cli = '';
-    const selBox = modal.querySelector('[id*="sel"], .selected-client, [style*="background:#f0fdf4"], [style*="background:#eff6ff"]');
-    if (selBox && selBox.textContent.trim()) {
-      cli = selBox.textContent.trim().split('\n')[0]
-        .replace(/^SELEZIONATO:\s*/i, '')
-        .split('—')[0]
-        .split(' - ')[0]
-        .trim();
-    }
-    if (!cli && inputs[4]?.value) {
-      cli = inputs[4].value.trim();
-    }
-
-    const totMatch = modal.textContent.match(/TOTALE:\s*([\d.,]+)\s*€/i);
-    let tot = 0;
-    if (totMatch) {
-      const raw = totMatch[1].trim();
-      tot = raw.includes(',') ? parseFloat(raw.replace(/\./g, '').replace(',', '.')) : parseFloat(raw);
-    }
-
-    setTimeout(() => {
-      if (tot > 0 && confirm(`Vuoi inserire la fattura ${num} ${cli ? 'di ' + cli : ''} (${fmtEuro(tot)}) nel PARTITARIO / SCADENZIARIO?`)) {
-        window.openPartitaModal(null, 'cliente', {
-          tipo_anagrafica: 'cliente',
-          ragione_sociale: (cli || 'CLIENTE').toUpperCase(),
-            tipo_documento: (function (t) {
-            const u = t.toUpperCase();
-            if (u.includes('TD04') || u.includes('CREDITO')) return 'NOTA DI CREDITO';
-            if (u.includes('TD05') || u.includes('DEBITO')) return 'NOTA DI DEBITO';
-            if (u.includes('TD24') || u.includes('DIFFERITA')) return 'FATTURA DIFFERITA';
-            if (u.includes('TD01') || u.includes('FATTURA')) return 'FATTURA';
-            if (u.includes('DDT')) return 'DDT';
-            if (u.includes('RIC')) return 'RICEVUTA';
-            return t.split('(')[0].trim().toUpperCase() || 'FATTURA';
-          })(tdoc),
-          numero_documento: num,
-          data_documento: ddoc,
-          data_scadenza: ddoc,
-          importo_totale: tot,
-          cassa_metodo: pag
-        });
-      }
-    }, 600);
-  }, true);
   window.addEventListener('DOMContentLoaded', injectNavAndSection);
   setInterval(injectNavAndSection, 600);
 })();
