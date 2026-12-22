@@ -12,7 +12,7 @@
       ''
     ).toLowerCase();
     const headerTxt = (document.querySelector('header, nav, .sidebar, #app-screen')?.innerText || '').toLowerCase();
-    return roleStr.includes('admin') || roleStr.includes('amministrat') || headerTxt.includes('amministratore') || headerTxt.includes('ruolo: admin');
+    return roleStr.includes('admin') || roleStr.includes('amministrat') || headerTxt.includes('amministratore') || headerTxt.includes('amministrazione');
   }
 
   function initPasswordUI() {
