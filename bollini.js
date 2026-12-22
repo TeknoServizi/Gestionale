@@ -126,7 +126,7 @@
         el.style.display = 'none';
       }
     });
-    ['sec-bacheca', 'sec-report', 'sec-archivio', 'sec-cassa'].forEach(id => {
+    ['sec-bacheca', 'sec-report', 'sec-archivio', 'sec-cassa', 'sec-password'].forEach(id => {
       const s = document.getElementById(id);
       if (s) {
         s.classList.add('hidden');
