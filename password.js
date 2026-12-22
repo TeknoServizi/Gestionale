@@ -83,16 +83,16 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
             <div class="fld" style="margin:0">
               <label>NOME UTENTE</label>
-<input type="text" id="pwd-in-usr" placeholder="Username / Email" style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
+<input type="text" id="pwd-in-usr" placeholder="Username / Email" style="width:100%;height:36px;box-sizing:border-box;text-transform:none !important">
             </div>
             <div class="fld" style="margin:0">
               <label>PASSWORD</label>
-<input type="text" id="pwd-in-val" placeholder="Password attuale" style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
+<input type="text" id="pwd-in-val" placeholder="Password attuale" style="width:100%;height:36px;box-sizing:border-box;text-transform:none !important">
             </div>
           </div>
           <div class="fld" style="margin-bottom:10px">
             <label>LINK SITO (URL)</label>
-<input type="text" id="pwd-in-link" placeholder="https://..." style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
+<input type="text" id="pwd-in-link" placeholder="https://..." style="width:100%;height:36px;box-sizing:border-box;text-transform:none !important">
           </div>
           <div class="fld" style="margin-bottom:14px">
             <label>NOTE</label>
@@ -344,7 +344,6 @@
     });
     await loadPasswordData();
   };
-
   window.deletePasswordEntry = async function (id) {
     const item = allPasswords.find(x => String(x.id) === String(id));
     if (!item) return;
@@ -352,5 +351,11 @@
     await sbFetch(`/rest/v1/archivio_password?id=eq.${id}`, { method: 'DELETE' });
     await loadPasswordData();
   };
+    document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t && ['pwd-in-usr', 'pwd-in-val', 'pwd-in-link', 'pwd-in-note', 'pwd-search'].includes(t.id)) {
+      e.stopImmediatePropagation();
+    }
+  }, true);
 })();
 
