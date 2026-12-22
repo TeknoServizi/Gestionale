@@ -556,6 +556,76 @@ async function registraFatturaInPartitaDoppia(doc) {
   await loadContabilita();
 }
 setTimeout(() => { if (typeof loadContabilita === 'function') loadContabilita(); }, 1200);
+window.startPartitaDoppiaFromDoc = async function (docObj) {
+  if (!docObj) return;
+  switchTab('contab');
+  if (typeof setContabView === 'function') setContabView('movimenti');
+  await openPdModal();
+
+  const codCausale = docObj.tipo === 'TD04' ? 21 : 20;
+  selectCausale(codCausale);
+
+  if (docObj.cliente_id) pickPdClient(docObj.cliente_id);
+  document.getElementById('pd-data').value = docObj.data_documento || todayStr;
+  document.getElementById('pd-num').value = docObj.numero || '';
+
+  const clObj = allClients.find(x => x.id === docObj.cliente_id);
+  const clNom = clObj ? new Array(clObj.ragione_sociale, clObj.nome_cognome).filter(Boolean).join(' ') : '';
+  const tipoLbl = docObj.tipo === 'TD04' ? 'Nota di credito' : (docObj.tipo === 'DDT' ? 'DDT' : 'Fattura emessa');
+  document.getElementById('pd-desc').value = `${tipoLbl} n. ${docObj.numero || ''} - ${clNom}`.trim();
+
+  const rows = document.querySelectorAll('#pd-rows .pd-r');
+  if (rows.length >= 3) {
+    const tot = Number(docObj.totale || 0).toFixed(2);
+    const imp = Number(docObj.imponibile || 0).toFixed(2);
+    const iva = Number(docObj.iva || 0).toFixed(2);
+    if (codCausale === 20) {
+      rows[0].querySelector('.pd-d').value = tot;
+      rows[1].querySelector('.pd-a').value = imp;
+      rows[2].querySelector('.pd-a').value = iva;
+    } else {
+      rows[0].querySelector('.pd-a').value = tot;
+      rows[1].querySelector('.pd-d').value = imp;
+      rows[2].querySelector('.pd-d').value = iva;
+    }
+    calcPdTot();
+  }
+};
+
+// Dopo ogni salvataggio in Partita Doppia (sia da documento fiscale sia diretto), apre il Partitario precompilato
+document.addEventListener('click', function (ev) {
+  if (ev.target && ev.target.id === 'btn-spd') {
+    const cliId = document.getElementById('pd-client')?.value || '';
+    const cliObj = allClients.find(x => String(x.id) === String(cliId));
+    const ragSoc = cliObj ? new Array(cliObj.ragione_sociale, cliObj.nome_cognome).filter(Boolean).join(' ') : '';
+    const isForn = Boolean(cliObj && cliObj.is_fornitore);
+    const cod = parseInt(document.getElementById('pd-causale')?.value || '0', 10);
+    const numDoc = (document.getElementById('pd-num')?.value || '').trim();
+    const dataDoc = document.getElementById('pd-data')?.value || todayStr;
+    const totTxt = document.getElementById('pd-tot-d')?.textContent || '0';
+    const totVal = parseFloat(totTxt.replace(',', '.')) || 0;
+
+    if (totVal > 0 && [10, 11, 20, 21].includes(cod)) {
+      setTimeout(function () {
+        const modClosed = document.getElementById('pd-modal')?.classList.contains('hidden');
+        if (modClosed && typeof window.openPartitaModal === 'function') {
+          const tipoAnag = (isForn || cod === 10 || cod === 11) ? 'fornitore' : 'cliente';
+          const tipoDoc = (cod === 11 || cod === 21) ? 'NOTA DI CREDITO' : 'FATTURA';
+          window.openPartitaModal(null, tipoAnag, {
+            tipo_anagrafica: tipoAnag,
+            ragione_sociale: ragSoc.toUpperCase(),
+            tipo_documento: tipoDoc,
+            numero_documento: numDoc,
+            data_documento: dataDoc,
+            data_scadenza: dataDoc,
+            importo_totale: totVal
+          });
+        }
+      }, 900);
+    }
+  }
+}, true);
+
 /* === NAVIGAZIONE TASTIERA GLOBALE PER TUTTO IL GESTIONALE === */
 (function initGlobalKeyboard() {
   let activeResIdx = -1;
