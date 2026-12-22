@@ -83,16 +83,16 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
             <div class="fld" style="margin:0">
               <label>NOME UTENTE</label>
-              <input type="text" id="pwd-in-usr" placeholder="Username / Email" style="width:100%;height:36px;box-sizing:border-box">
+<input type="text" id="pwd-in-usr" placeholder="Username / Email" style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
             </div>
             <div class="fld" style="margin:0">
               <label>PASSWORD</label>
-              <input type="text" id="pwd-in-val" placeholder="Password attuale" style="width:100%;height:36px;box-sizing:border-box">
+<input type="text" id="pwd-in-val" placeholder="Password attuale" style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
             </div>
           </div>
           <div class="fld" style="margin-bottom:10px">
             <label>LINK SITO (URL)</label>
-            <input type="text" id="pwd-in-link" placeholder="https://..." style="width:100%;height:36px;box-sizing:border-box">
+<input type="text" id="pwd-in-link" placeholder="https://..." style="width:100%;height:36px;box-sizing:border-box;text-transform:none">
           </div>
           <div class="fld" style="margin-bottom:14px">
             <label>NOTE</label>
