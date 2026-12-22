@@ -260,8 +260,11 @@
               </div>
             </div>
           </td>
-          <td style="padding:8px;font-size:11px">
-            ${linkHref ? `<a href="${linkHref}" target="_blank" style="color:#0284c7;font-weight:700;text-decoration:underline;word-break:break-all">${linkRaw}</a>` : '-'}
+          <td style="padding:8px;font-size:11px;white-space:nowrap">
+            ${linkHref ? `<div style="display:flex;align-items:center;gap:4px">
+              <a href="${linkHref}" target="_blank" class="btn bp sm" style="padding:2px 8px;font-size:10px;text-decoration:none">🌐 Apri</a>
+              <button onclick="alert('${linkRaw.replace(/'/g, "\\'")}')" class="btn bo sm" style="padding:2px 6px;font-size:10px" title="Mostra Link">👁️ Link</button>
+            </div>` : '-'}
           </td>
           <td style="padding:8px;font-size:11px;color:#475569">${r.note || '-'}</td>
           <td style="padding:8px;text-align:right;white-space:nowrap">
