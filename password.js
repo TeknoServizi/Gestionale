@@ -10,9 +10,9 @@
       localStorage.getItem('user_role') ||
       localStorage.getItem('ruolo') ||
       ''
-    ).toLowerCase();
-    const headerTxt = (document.querySelector('header, nav, .sidebar, #app-screen')?.innerText || '').toLowerCase();
-    return roleStr.includes('admin') || roleStr.includes('amministrat') || headerTxt.includes('amministratore') || headerTxt.includes('amministrazione');
+    ).toLowerCase().trim();
+    const userBadge = (document.querySelector('header, .topbar, #user-info, #current-user')?.innerText || '').toLowerCase();
+    return roleStr === 'admin' || roleStr === 'amministratore' || roleStr === 'amministrazione' || userBadge.includes('• amministrazione') || userBadge.includes('• amministratore');
   }
 
   function initPasswordUI() {
