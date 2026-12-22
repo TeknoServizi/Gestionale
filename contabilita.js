@@ -562,24 +562,44 @@ window.startPartitaDoppiaFromDoc = async function (docObj) {
   if (typeof setContabView === 'function') setContabView('movimenti');
   await openPdModal();
 
-  const codCausale = docObj.tipo === 'TD04' ? 21 : 20;
-  selectCausale(codCausale);
+  const isNc = docObj.tipo === 'TD04';
+  const caMatch = allCausali.find(x => {
+    const d = String(x.descrizione || '').toLowerCase();
+    return isNc ? (d.includes('nota') && d.includes('client')) : (d.includes('fattura') && d.includes('emess'));
+  });
+  const codCausale = caMatch ? caMatch.codice : (isNc ? 21 : 20);
+  if (typeof selectCausale === 'function') selectCausale(codCausale);
 
-  if (docObj.cliente_id) pickPdClient(docObj.cliente_id);
+  if (docObj.cliente_id && typeof pickPdClient === 'function') pickPdClient(docObj.cliente_id);
   document.getElementById('pd-data').value = docObj.data_documento || todayStr;
   document.getElementById('pd-num').value = docObj.numero || '';
 
-  const clObj = allClients.find(x => x.id === docObj.cliente_id);
+  const clObj = allClients.find(x => String(x.id) === String(docObj.cliente_id));
   const clNom = clObj ? new Array(clObj.ragione_sociale, clObj.nome_cognome).filter(Boolean).join(' ') : '';
-  const tipoLbl = docObj.tipo === 'TD04' ? 'Nota di credito' : (docObj.tipo === 'DDT' ? 'DDT' : 'Fattura emessa');
+  const tipoLbl = isNc ? 'Nota di credito' : (docObj.tipo === 'DDT' ? 'DDT' : 'Fattura emessa');
   document.getElementById('pd-desc').value = `${tipoLbl} n. ${docObj.numero || ''} - ${clNom}`.trim();
 
-  const rows = document.querySelectorAll('#pd-rows .pd-r');
+  // Assicura che ci siano sempre le 3 righe (Cliente, Ricavo, IVA) e compila gli importi
+  const rowsBox = document.getElementById('pd-rows');
+  if (rowsBox.querySelectorAll('.pd-r').length < 3) {
+    rowsBox.innerHTML = '';
+    if (!isNc) {
+      addPdRow('0104001', 'D', clNom || 'Cliente');
+      addPdRow('0501002', 'A', 'Scegli Manutenzione / Installazione / Ricavi');
+      addPdRow('0207004', 'A', 'IVA a debito');
+    } else {
+      addPdRow('0104001', 'A', clNom || 'Cliente');
+      addPdRow('0501002', 'D', 'Scegli Manutenzione / Installazione / Ricavi');
+      addPdRow('0207004', 'D', 'IVA a debito');
+    }
+  }
+
+  const rows = rowsBox.querySelectorAll('.pd-r');
   if (rows.length >= 3) {
     const tot = Number(docObj.totale || 0).toFixed(2);
     const imp = Number(docObj.imponibile || 0).toFixed(2);
     const iva = Number(docObj.iva || 0).toFixed(2);
-    if (codCausale === 20) {
+    if (!isNc) {
       rows[0].querySelector('.pd-d').value = tot;
       rows[1].querySelector('.pd-a').value = imp;
       rows[2].querySelector('.pd-a').value = iva;
