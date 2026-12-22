@@ -551,7 +551,7 @@ document.getElementById('doc-form').addEventListener('submit',async(e)=>{
   if(righe.length===0)return alert('Aggiungi almeno una voce!');
   const p={cliente_id:document.getElementById('d-client').value,tipo:document.getElementById('d-tipo').value,numero:document.getElementById('d-num').value.trim(),data_documento:document.getElementById('d-data').value,pagamento:document.getElementById('d-pag').value,righe,imponibile:parseFloat(document.getElementById('d-imp').textContent),iva:parseFloat(document.getElementById('d-iva').textContent),totale:parseFloat(document.getElementById('d-tot').textContent),note:document.getElementById('d-note').value.trim(),creato_da:currentUser.email};
   await sbFetch('/rest/v1/documenti',{method:'POST',body:JSON.stringify(p)});
-  closeModal('doc-modal');switchTab('documenti');await loadDocs();
+    closeModal('doc-modal');switchTab('documenti');await loadDocs();if(window.startPartitaDoppiaFromDoc)window.startPartitaDoppiaFromDoc(p);
 });
 function xEsc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
 function downloadXML(id){
