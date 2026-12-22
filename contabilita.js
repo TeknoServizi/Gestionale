@@ -211,10 +211,6 @@ function onCausaleChange() {
   const ca = allCausali.find(x => x.codice === cod);
   const descEl = document.getElementById('pd-desc');
   const prevAuto = descEl.dataset.autoDesc || '';
-  if (ca && (!descEl.value || descEl.value === prevAuto)) {
-    descEl.value = ca.descrizione;
-    descEl.dataset.autoDesc = ca.descrizione;
-  }
   const clId = document.getElementById('pd-client').value;
   const clObj = clId ? allClients.find(x => x.id === clId) : null;
   const clNom = clObj ? new Array(clObj.ragione_sociale, clObj.nome_cognome).filter(Boolean).join(' - ') : '';
@@ -222,27 +218,27 @@ function onCausaleChange() {
   let guida = '';
   if (cod === 10) {
     rows.innerHTML = '';
-    addPdRow('0201001 - Fornitori', 'A', clNom || 'Seleziona fornitore sopra');
-    addPdRow('0301001 - Ricambi e Raccorderia', 'D', 'Imponibile acquisto');
-    addPdRow('0207003 - IVA c/Erario', 'D', 'Importo IVA');
-    guida = '<b>Guida Fattura d\'Acquisto:</b> inserisci il Totale fattura in <b>AVERE</b> sul Fornitore (' + esc(clNom || '0201001') + '), e Imponibile + IVA (0207003) in <b>DARE</b>.';
-  } else if (cod === 11) {
-    rows.innerHTML = '';
-    addPdRow('0201001 - Fornitori', 'D', clNom || 'Seleziona fornitore sopra');
-    addPdRow('0301001 - Ricambi e Raccorderia', 'A', 'Imponibile stornato');
-    addPdRow('0207003 - IVA c/Erario', 'A', 'IVA stornata');
-    guida = '<b>Guida Nota Credito da Fornitore:</b> inserisci il Totale in <b>DARE</b> sul Fornitore, e Imponibile + IVA in <b>AVERE</b>.';
-  } else if (cod === 20) {
-    rows.innerHTML = '';
-    addPdRow('0104001 - Clienti', 'D', clNom || 'Seleziona cliente sopra');
-    addPdRow('0501002 - Manutenzione', 'A', 'Imponibile ricavo');
-    addPdRow('0207003 - IVA c/Erario', 'A', 'Importo IVA');
-    guida = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente (' + esc(clNom || '0104001') + '), e Imponibile + IVA (0207003) in <b>AVERE</b>.';
-  } else if (cod === 21) {
-    rows.innerHTML = '';
-    addPdRow('0104001 - Clienti', 'A', clNom || 'Seleziona cliente sopra');
-    addPdRow('0501002 - Manutenzione', 'D', 'Imponibile stornato');
-    addPdRow('0207003 - IVA c/Erario', 'D', 'IVA stornata');
+      addPdRow('0201001 - Fornitori', 'A', '');
+      addPdRow('0301001 - Ricambi e Raccorderia', 'D', '');
+      addPdRow('0207003 - IVA c/Erario', 'D', '');
+      guide = '<b>Guida Fattura d\'Acquisto:</b> inserisci il Totale fattura in <b>AVERE</b> sul Fornitore (' + esc(clNom || '0201001') + '), e Imponibile + IVA (0207003) in <b>DARE</b>.';
+    } else if (cod === 11) {
+      rows.innerHTML = '';
+      addPdRow('0201001 - Fornitori', 'D', '');
+      addPdRow('0301001 - Ricambi e Raccorderia', 'A', '');
+      addPdRow('0207003 - IVA c/Erario', 'A', '');
+      guide = '<b>Guida Nota Credito da Fornitore:</b> inserisci il Totale in <b>DARE</b> sul Fornitore, e Imponibile + IVA in <b>AVERE</b>.';
+    } else if (cod === 20) {
+      rows.innerHTML = '';
+      addPdRow('0104001 - Clienti', 'D', '');
+      addPdRow('0501002 - Manutenzione', 'A', '');
+      addPdRow('0207003 - IVA c/Erario', 'A', '');
+      guide = '<b>Guida Fattura Emessa:</b> inserisci il Totale fattura in <b>DARE</b> sul Cliente (' + esc(clNom || '0104001') + '), e Imponibile + IVA (0207003) in <b>AVERE</b>.';
+    } else if (cod === 21) {
+      rows.innerHTML = '';
+      addPdRow('0104001 - Clienti', 'A', '');
+      addPdRow('0501002 - Manutenzione', 'D', '');
+      addPdRow('0207003 - IVA c/Erario', 'D', '');
     guida = '<b>Guida Nota Credito a Cliente:</b> inserisci il Totale in <b>AVERE</b> sul Cliente, e Imponibile + IVA in <b>DARE</b>.';
   } else if (cod === 63 || cod === 60) {
     const cFin = cod === 60 ? '0101001 - Cassa Contanti' : '0102001 - Banca Unicredit';
@@ -566,32 +562,37 @@ window.startPartitaDoppiaFromDoc = async function (docObj) {
   const caMatch = allCausali.find(x => {
     const d = String(x.descrizione || '').toLowerCase();
     return isNc ? (d.includes('nota') && d.includes('client')) : (d.includes('fattura') && d.includes('emess'));
-  });
+  }) || allCausali.find(x => Number(x.codice) === (isNc ? 21 : 20));
+
   const codCausale = caMatch ? caMatch.codice : (isNc ? 21 : 20);
+  const descCausale = caMatch ? `${caMatch.descrizione} (${caMatch.codice})` : (isNc ? 'FATTURA / NOTA CREDITO (21)' : 'FATTURA EMESSA (20)');
+
   if (typeof selectCausale === 'function') selectCausale(codCausale);
+  const hidCa = document.getElementById('pd-causale');
+  const inpCa = document.getElementById('pd-causale-inp');
+  if (hidCa) hidCa.value = codCausale;
+  if (inpCa) inpCa.value = descCausale;
 
   if (docObj.cliente_id && typeof pickPdClient === 'function') pickPdClient(docObj.cliente_id);
   document.getElementById('pd-data').value = docObj.data_documento || todayStr;
   document.getElementById('pd-num').value = docObj.numero || '';
 
-  const clObj = allClients.find(x => String(x.id) === String(docObj.cliente_id));
-  const clNom = clObj ? new Array(clObj.ragione_sociale, clObj.nome_cognome).filter(Boolean).join(' ') : '';
-  const tipoLbl = isNc ? 'Nota di credito' : (docObj.tipo === 'DDT' ? 'DDT' : 'Fattura emessa');
-  document.getElementById('pd-desc').value = `${tipoLbl} n. ${docObj.numero || ''} - ${clNom}`.trim();
+  const descEl = document.getElementById('pd-desc');
+  if (descEl) {
+    descEl.value = '';
+    descEl.removeAttribute('required');
+  }
 
-  // Assicura che ci siano sempre le 3 righe (Cliente, Ricavo, IVA) e compila gli importi
   const rowsBox = document.getElementById('pd-rows');
-  if (rowsBox.querySelectorAll('.pd-r').length < 3) {
-    rowsBox.innerHTML = '';
-    if (!isNc) {
-      addPdRow('0104001', 'D', clNom || 'Cliente');
-      addPdRow('0501002', 'A', 'Scegli Manutenzione / Installazione / Ricavi');
-      addPdRow('0207004', 'A', 'IVA a debito');
-    } else {
-      addPdRow('0104001', 'A', clNom || 'Cliente');
-      addPdRow('0501002', 'D', 'Scegli Manutenzione / Installazione / Ricavi');
-      addPdRow('0207004', 'D', 'IVA a debito');
-    }
+  rowsBox.innerHTML = '';
+  if (!isNc) {
+    addPdRow('0104001 - Clienti', 'D', '');
+    addPdRow('0501002 - Manutenzione', 'A', '');
+    addPdRow('0207003 - IVA c/Erario', 'A', '');
+  } else {
+    addPdRow('0104001 - Clienti', 'A', '');
+    addPdRow('0501002 - Manutenzione', 'D', '');
+    addPdRow('0207003 - IVA c/Erario', 'D', '');
   }
 
   const rows = rowsBox.querySelectorAll('.pd-r');
@@ -608,6 +609,7 @@ window.startPartitaDoppiaFromDoc = async function (docObj) {
       rows[1].querySelector('.pd-d').value = imp;
       rows[2].querySelector('.pd-d').value = iva;
     }
+    rows.forEach(r => { const n = r.querySelector('.pd-n'); if (n) n.value = ''; });
     calcPdTot();
   }
 };
