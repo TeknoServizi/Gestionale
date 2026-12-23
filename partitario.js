@@ -409,34 +409,150 @@
     m.classList.remove('hidden');
   };
 
+  function addDaysToIso(isoStr, days) {
+    const d = new Date((isoStr || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  window.onPmRateModeChange = function () {
+    const mode = document.getElementById('pm-rate-mode')?.value || 'unica';
+    const numEl = document.getElementById('pm-rate-num');
+    const cassaEl = document.getElementById('pm-cassa');
+    if (mode.startsWith('riba_')) {
+      if (cassaEl) cassaEl.value = 'RI.BA.';
+      const steps = mode.replace('riba_', '').split('_');
+      if (numEl) numEl.value = steps.length;
+    } else if (mode === 'unica') {
+      const prev = document.getElementById('pm-rate-preview');
+      if (prev) prev.innerHTML = '';
+    }
+  };
+
+  window.calcolaRatePartitario = function () {
+    const tot = parseFloat(document.getElementById('pm-tot')?.value || '0') || 0;
+    if (tot <= 0) return alert('Inserisci prima l\'Importo Totale (€) per calcolare le rate.');
+    const baseDate = document.getElementById('pm-ddoc')?.value || document.getElementById('pm-dscad')?.value || new Date().toISOString().slice(0, 10);
+    const mode = document.getElementById('pm-rate-mode')?.value || 'unica';
+    const prev = document.getElementById('pm-rate-preview');
+    if (!prev) return;
+
+    if (mode === 'unica') {
+      prev.innerHTML = '';
+      return;
+    }
+
+    let offsets = [];
+    if (mode.startsWith('riba_')) {
+      offsets = mode.replace('riba_', '').split('_').map(n => parseInt(n, 10));
+    } else {
+      const nRate = Math.max(1, parseInt(document.getElementById('pm-rate-num')?.value || '3', 10));
+      const stepDays = parseInt(document.getElementById('pm-rate-ric')?.value || '30', 10);
+      for (let i = 0; i < nRate; i++) offsets.push(i * stepDays);
+    }
+
+    const count = offsets.length;
+    const baseRata = Math.floor((tot / count) * 100) / 100;
+    let sumPrev = 0;
+
+    const rowsHtml = offsets.map((days, idx) => {
+      const scad = addDaysToIso(baseDate, days);
+      let imp = baseRata;
+      if (idx === count - 1) {
+        imp = Math.round((tot - sumPrev) * 100) / 100;
+      } else {
+        sumPrev = Math.round((sumPrev + baseRata) * 100) / 100;
+      }
+      return `
+        <tr class="pm-rata-row" style="border-bottom:1px solid #e2e8f0">
+          <td style="padding:4px 6px;font-weight:700">Rata ${idx + 1}/${count}</td>
+          <td style="padding:4px 6px"><input type="date" class="pm-r-scad" value="${scad}" style="height:26px;font-size:11px"></td>
+          <td style="padding:4px 6px"><input type="number" step="0.01" class="pm-r-imp" value="${imp.toFixed(2)}" style="height:26px;font-size:11px;width:95px;text-align:right;font-weight:700"></td>
+        </tr>
+      `;
+    }).join('');
+
+    prev.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:11px;background:#fff;border:1px solid #cbd5e1">
+        <thead>
+          <tr style="background:#e2e8f0;text-align:left">
+            <th style="padding:4px 6px">RATA</th>
+            <th style="padding:4px 6px">SCADENZA</th>
+            <th style="padding:4px 6px;text-align:right">IMPORTO (€)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  };
+
   window.savePartita = async function (id) {
     const nome = (document.getElementById('pm-nome').value || '').trim().toUpperCase();
     const tot = parseFloat(document.getElementById('pm-tot').value) || 0;
     const pag = parseFloat(document.getElementById('pm-pag').value) || 0;
     if (!nome || tot <= 0) return alert('Inserisci Cliente/Fornitore e Importo valido!');
 
-    const payload = {
-      tipo_anagrafica: document.getElementById('pm-tipo').value,
-      ragione_sociale: nome,
-      tipo_documento: (document.getElementById('pm-tdoc').value || 'FATTURA').trim().toUpperCase(),
-      numero_documento: (document.getElementById('pm-num').value || '').trim().toUpperCase(),
-      data_documento: document.getElementById('pm-ddoc').value || null,
-      data_scadenza: document.getElementById('pm-dscad').value || null,
-      importo_totale: tot,
-      importo_pagato: pag,
-      cassa_metodo: (document.getElementById('pm-cassa').value || '').trim().toUpperCase(),
-      note: (document.getElementById('pm-note').value || '').trim().toUpperCase(),
-      stato: (tot - pag) <= 0.009 ? 'chiusa' : 'aperta',
-      data_pagamento: (tot - pag) <= 0.009 ? new Date().toISOString().slice(0, 10) : null
-    };
-
+    const tipoAnag = document.getElementById('pm-tipo').value;
+    const tipoDoc = (document.getElementById('pm-tdoc').value || 'FATTURA').trim().toUpperCase();
+    const numDoc = (document.getElementById('pm-num').value || '').trim().toUpperCase();
+    const dataDoc = document.getElementById('pm-ddoc').value || null;
+    const dataScad = document.getElementById('pm-dscad').value || null;
+    const cassaMet = (document.getElementById('pm-cassa').value || '').trim().toUpperCase();
+    const noteBase = (document.getElementById('pm-note').value || '').trim().toUpperCase();
     const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : SUPABASE_KEY;
-    const url = id ? `${SUPABASE_URL}/rest/v1/partitario?id=eq.${id}` : `${SUPABASE_URL}/rest/v1/partitario`;
-    await fetch(url, {
-      method: id ? 'PATCH' : 'POST',
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+
+    const rateRows = !id ? Array.from(document.querySelectorAll('#pm-rate-preview .pm-rata-row')) : [];
+
+    if (rateRows.length > 0) {
+      const payloads = rateRows.map((tr, idx) => {
+        const rScad = tr.querySelector('.pm-r-scad')?.value || dataScad;
+        const rImp = parseFloat(tr.querySelector('.pm-r-imp')?.value || '0') || 0;
+        const rNote = [`RATA ${idx + 1}/${rateRows.length}`, noteBase].filter(Boolean).join(' - ');
+        return {
+          tipo_anagrafica: tipoAnag,
+          ragione_sociale: nome,
+          tipo_documento: tipoDoc,
+          numero_documento: numDoc,
+          data_documento: dataDoc,
+          data_scadenza: rScad,
+          importo_totale: rImp,
+          importo_pagato: 0,
+          cassa_metodo: cassaMet,
+          note: rNote,
+          stato: 'aperta',
+          data_pagamento: null
+        };
+      });
+
+      await fetch(`${SUPABASE_URL}/rest/v1/partitario`, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payloads)
+      });
+    } else {
+      const payload = {
+        tipo_anagrafica: tipoAnag,
+        ragione_sociale: nome,
+        tipo_documento: tipoDoc,
+        numero_documento: numDoc,
+        data_documento: dataDoc,
+        data_scadenza: dataScad,
+        importo_totale: tot,
+        importo_pagato: pag,
+        cassa_metodo: cassaMet,
+        note: noteBase,
+        stato: (tot - pag) <= 0.009 ? 'chiusa' : 'aperta',
+        data_pagamento: (tot - pag) <= 0.009 ? new Date().toISOString().slice(0, 10) : null
+      };
+
+      const url = id ? `${SUPABASE_URL}/rest/v1/partitario?id=eq.${id}` : `${SUPABASE_URL}/rest/v1/partitario`;
+      await fetch(url, {
+        method: id ? 'PATCH' : 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
     document.getElementById('partita-modal').classList.add('hidden');
     loadPartitario();
   };
