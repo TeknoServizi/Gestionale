@@ -1,0 +1,150 @@
+(function () {
+  const STD_HOURS = ['08', '09', '10', '11', '12', '14', '15', '16'];
+
+  function techLabel(email) {
+    const em = String(email || '').toLowerCase();
+    if (em.includes('alessandro')) return 'ALESSANDRO RESTIVO';
+    if (em.includes('mauro')) return 'MAURO SCRIMENTI';
+    if (!em || em === 'non_assegnato') return 'DA ASSEGNARE';
+    return em.toUpperCase();
+  }
+
+  function toMinutes(hhmm) {
+    const p = String(hhmm || '00:00').split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+
+  async function renderRiepilogoGiorni() {
+    const listEl = document.getElementById('planning-list');
+    if (!listEl) return;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const items = (await sbFetch(`/rest/v1/planning?select=id,data_appuntamento,ora_appuntamento,tecnico_email,sezione&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=gte.${todayIso}&order=data_appuntamento.asc,ora_appuntamento.asc`)) || [];
+
+    const groups = {};
+    items.forEach(p => {
+      const dKey = p.data_appuntamento || todayIso;
+      const em = String(p.tecnico_email || 'non_assegnato').toLowerCase();
+      const key = `${dKey}|${em}`;
+      if (!groups[key]) groups[key] = { data: dKey, email: em, tot: 0, hours: new Set() };
+      groups[key].tot++;
+      const hh = String(p.ora_appuntamento || '').slice(0, 2);
+      if (STD_HOURS.includes(hh)) groups[key].hours.add(hh);
+    });
+
+    const rows = Object.values(groups);
+    listEl.innerHTML = `
+      <div class="card" style="padding:14px">
+        <div class="fb" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div>
+            <b style="font-size:15px;color:#1e3a8a">RIEPILOGO GIORNI & APPUNTAMENTI FISSATI (DA OGGI IN AVANTI)</b>
+            <div style="font-size:11px;color:#64748b">Verde = spazi disponibili • Rosso = giornata satura (08:00-13:00 / 14:00-17:00)</div>
+          </div>
+          <span class="bdg" style="background:#dbeafe;color:#1e40af;font-size:12px;font-weight:800;padding:6px 12px">TOTALE IN AGENDA: ${items.length}</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;text-align:left">
+                <th style="padding:10px;width:120px">DATA</th>
+                <th style="padding:10px">TECNICO</th>
+                <th style="padding:10px;text-align:center;width:190px">APPUNTAMENTI FISSATI</th>
+                <th style="padding:10px;text-align:right;width:145px">AZIONI</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length ? rows.map(g => {
+                const dIt = g.data.split('-').reverse().join('/');
+                const isFull = g.tot >= 8 || g.hours.size >= 8;
+                const bdg = isFull
+                  ? 'background:#fee2e2;color:#dc2626;border:1px solid #fca5a5'
+                  : 'background:#dcfce7;color:#166534;border:1px solid #86efac';
+                const canOpen = g.email !== 'non_assegnato';
+                return `
+                  <tr ${canOpen ? `data-date="${g.data}" data-tech="${g.email}" onclick="openTechAgendaFromRiepilogo(this.dataset.date, this.dataset.tech)"` : ''} style="border-bottom:1px solid #e2e8f0;cursor:${canOpen ? 'pointer' : 'default'}">
+                    <td style="padding:10px;font-weight:800">${dIt}</td>
+                    <td style="padding:10px;font-weight:800;color:#0f172a">${techLabel(g.email)}</td>
+                    <td style="padding:10px;text-align:center"><span class="bdg" style="${bdg};font-size:13px;font-weight:800;padding:4px 12px">${g.tot} ${isFull ? '(PIENO)' : '(LIBERO)'}</span></td>
+                    <td style="padding:10px;text-align:right">${canOpen ? '<button type="button" class="btn bp sm">Apri Agenda ▶</button>' : '-'}</td>
+                  </tr>
+                `;
+              }).join('') : '<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b">Nessun appuntamento fissato da oggi in avanti.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  window.openTechAgendaFromRiepilogo = function (dateIso, techEmail) {
+    const dateInp = document.getElementById('planning-date-filter');
+    if (dateInp) dateInp.value = dateIso;
+    const btns = Array.from(document.querySelectorAll('#tab-planning button, #tab-planning .chip, #tab-planning [onclick]'));
+    const target = btns.find(b => String(b.getAttribute('onclick') || '').toLowerCase().includes(String(techEmail).toLowerCase()));
+    if (target) target.click();
+  };
+
+  // Aggancia loadPlanning senza toccare la riga originale degli appuntamenti in index.html
+  const hookTimer = setInterval(function () {
+    const btnTutti = document.getElementById('ft-tutti');
+    if (btnTutti && btnTutti.textContent.trim().toUpperCase() === 'TUTTI') {
+      btnTutti.textContent = 'RIEPILOGO GIORNI';
+    }
+    if (typeof window.loadPlanning === 'function' && !window._planExtraHooked) {
+      window._planExtraHooked = true;
+      clearInterval(hookTimer);
+      const origLoadPlanning = window.loadPlanning;
+      window.loadPlanning = async function () {
+        if (typeof currentTechFilter !== 'undefined' && currentTechFilter === 'tutti') {
+          await renderRiepilogoGiorni();
+          return;
+        }
+        return origLoadPlanning.apply(this, arguments);
+      };
+      if (typeof currentTechFilter !== 'undefined' && currentTechFilter === 'tutti') {
+        renderRiepilogoGiorni();
+      }
+    }
+  }, 200);
+
+  // Controllo non bloccante su Orario Occupato e Giornata Piena al salvataggio appuntamento
+  let bypassConflictCheck = false;
+  document.addEventListener('submit', async function (ev) {
+    const form = ev.target;
+    if (!form || form.id !== 'planning-form' || bypassConflictCheck) return;
+    const sez = document.getElementById('p-sez')?.value || 'appuntamento';
+    if (sez !== 'appuntamento') return;
+
+    const editId = document.getElementById('p-id')?.value || '';
+    const dCheck = document.getElementById('p-data')?.value || '';
+    const oCheck = (document.getElementById('p-ora')?.value || '').slice(0, 5);
+    const tCheck = document.getElementById('p-tecnico')?.value || '';
+    if (!dCheck || !oCheck || !tCheck) return;
+
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+
+    const existList = (await sbFetch(`/rest/v1/planning?select=id,ora_appuntamento&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dCheck}&tecnico_email=eq.${encodeURIComponent(tCheck)}`)) || [];
+    const otherApps = existList.filter(x => String(x.id) !== String(editId));
+    const newMin = toMinutes(oCheck);
+    const sameSlot = otherApps.find(x => Math.abs(toMinutes(x.ora_appuntamento) - newMin) < 45);
+    const usedHours = new Set(otherApps.map(x => String(x.ora_appuntamento || '').slice(0, 2)).filter(h => STD_HOURS.includes(h)));
+    const dayFull = otherApps.length >= 8 || usedHours.size >= 8;
+
+    const avvisi = [];
+    if (sameSlot) {
+      avvisi.push(`• L'orario ${oCheck} (o la fascia adiacente alle ${String(sameSlot.ora_appuntamento || '').slice(0, 5)}) è GIÀ IMPEGNATO per ${techLabel(tCheck)}.`);
+    }
+    if (dayFull) {
+      avvisi.push(`• La giornata del ${dCheck.split('-').reverse().join('/')} è GIÀ PIENA (${otherApps.length} appuntamenti fissati nella fascia 08:00-13:00 / 14:00-17:00).`);
+    }
+
+    if (avvisi.length) {
+      const ok = confirm(`⚠️ ATTENZIONE AGENDA TECNICO:\n\n${avvisi.join('\n')}\n\nVuoi fissare comunque questo appuntamento?`);
+      if (!ok) return;
+    }
+
+    bypassConflictCheck = true;
+    form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    setTimeout(() => { bypassConflictCheck = false; }, 300);
+  }, true);
+})();
