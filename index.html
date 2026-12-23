@@ -59,7 +59,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid 
 <section id="tab-planning">
 <div class="card fb"><div><h2 style="font-size:17px">Appuntamenti & Lavori</h2><p style="font-size:12px;color:var(--m)">Agenda tecnici, lavori in coda e materiali</p></div><div class="fg"><button onclick="stampaPlanningTecnico()" class="btn bp">🖨️ STAMPA</button><input type="date" id="planning-date-filter" onchange="loadPlanning()" style="width:auto" /><button onclick="const m=document.getElementById('planning-modal');if(m){document.body.appendChild(m);m.classList.remove('hidden');}if(typeof openPlanningModal==='function')openPlanningModal();" class="btn bp">+ Nuovo</button></div></div>
 <div class="pills">
-<button onclick="setTechFilter('tutti')" id="ft-tutti" class="pill active">Tutti</button>
+<button onclick="setTechFilter('tutti')" id="ft-riepilogo" class="pill active">Tutti</button>
 <button onclick="setTechFilter('alessandrorestivo@teknoservizisrl.com')" id="ft-ale" class="pill">Alessandro Restivo</button>
 <button onclick="setTechFilter('mauroscrimenti@teknoservizisrl.com')" id="ft-mauro" class="pill">Mauro Scrimenti</button>
 <button onclick="setTechFilter('da_fare_box')" id="ft-dafare" class="pill" style="border-color:#16a34a;color:#15803d;background:#f0fdf4">Lavori da fare</button>
