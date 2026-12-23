@@ -372,63 +372,68 @@ function setTechFilter(t){
   loadPlanning();
 }
 function togglePlanFields(){const isApp=document.getElementById('p-sez').value==='appuntamento';const r=document.getElementById('p-tech-row');if(r)r.classList.toggle('hidden',!isApp);}
-async function loadPlanning(){
-  const dv=document.getElementById('planning-date-filter').value;
-  const isBox=currentTechFilter==='da_fare_box'||currentTechFilter==='standby'||currentTechFilter==='materiali';
-  let path='/rest/v1/planning?select=*,clienti(ragione_sociale,nome_cognome,indirizzo,cap,citta,provincia,telefono),magazzino(codice_interno,codice_fornitore,nome,giacenza)';
-  if(isBox)path+=`&sezione=eq.${currentTechFilter}&order=created_at.desc`;
-    else{path+=`&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dv}&order=ora_appuntamento.asc`;if(currentTechFilter!=='tutti')path+=`&tecnico_email=eq.${encodeURIComponent(currentTechFilter)}`;}
+  async function loadPlanning(){
+    const dv=document.getElementById('planning-date-filter').value;
+    const isBox=currentTechFilter==='da_fare_box'||currentTechFilter==='standby'||currentTechFilter==='materiali';
+    const todayIso=new Date().toISOString().slice(0,10);
+    let path='/rest/v1/planning?select=*,clienti(ragione_sociale,nome_cognome,indirizzo,cap,citta,provincia,telefono),magazzino(codice_interno,codice_fornitore,nome,giacenza)';
+    if(isBox)path+=`&sezione=eq.${currentTechFilter}&order=created_at.desc`;
+    else if(currentTechFilter==='tutti')path+=`&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=gte.${todayIso}&order=data_appuntamento.asc,ora_appuntamento.asc`;
+    else path+=`&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dv}&tecnico_email=eq.${encodeURIComponent(currentTechFilter)}&order=ora_appuntamento.asc`;
     const items=await sbFetch(path)||new Array();
     const bCol={da_fare_box:'#16a34a',standby:'#ea580c',materiali:'#eab308'};
-    const bLbl={appuntamento:'Appuntamento',da_fare_box:'Lavoro da fare',standby:'In standby',materiali:'Materiali da ordinare'};
-  if(currentTechFilter==='tutti'){
-    const btnT=document.getElementById('ft-tutti');if(btnT)btnT.textContent='RIEPILOGO';
-    const dIt=dv?dv.split('-').reverse().join('/'):'-';
-    const byTech={};
-    items.forEach(p=>{
-      const em=String(p.tecnico_email||'non_assegnato').toLowerCase();
-      if(!byTech[em])byTech[em]={email:em,tot:0,conf:0,daconf:0};
-      byTech[em].tot++;
-      const dStr=String(p.descrizione_lavoro||'');
-      if(dStr.includes('[[CONFERMATO]]'))byTech[em].conf++;
-      if(dStr.includes('[[DA_CONFERMARE]]'))byTech[em].daconf++;
-    });
-    const techList=Object.values(byTech);
-    const totAll=items.length;
-    document.getElementById('planning-list').innerHTML=`
-      <div class="card" style="padding:14px">
-        <div class="fb" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
-          <div>
-            <b style="font-size:15px;color:#1e3a8a">RESOCONTO APPUNTAMENTI DEL ${dIt}</b>
-            <div style="font-size:11px;color:#64748b">Clicca su un tecnico per aprire il dettaglio degli appuntamenti della giornata</div>
+    const blbl={appuntamento:'Appuntamento',da_fare_box:'Lavoro da fare',standby:'In standby',materiali:'Materiali da ordinare'};
+    if(currentTechFilter==='tutti'){
+      const btnT=document.getElementById('ft-tutti');if(btnT)btnT.textContent='RIEPILOGO GIORNI';
+      const stdHours=new Array('08','09','10','11','12','14','15','16');
+      const groups={};
+      items.forEach(p=>{
+        const dKey=p.data_appuntamento||todayIso;
+        const em=String(p.tecnico_email||'non_assegnato').toLowerCase();
+        const k=`${dKey}|${em}`;
+        if(!groups[k])groups[k]={data:dKey,email:em,tot:0,hours:new Set()};
+        groups[k].tot++;
+        const hh=String(p.ora_appuntamento||'').slice(0,2);
+        if(stdHours.includes(hh))groups[k].hours.add(hh);
+      });
+      const list=Object.values(groups);
+      document.getElementById('planning-list').innerHTML=`
+        <div class="card" style="padding:14px">
+          <div class="fb" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <div>
+              <b style="font-size:15px;color:#1e3a8a">RIEPILOGO GIORNI & APPUNTAMENTI FISSATI (DA OGGI IN AVANTI)</b>
+              <div style="font-size:11px;color:#64748b">Verde = spazi orari disponibili • Rosso = giornata satura (08:00-13:00 / 14:00-17:00)</div>
+            </div>
+            <span class="bdg" style="background:#dbeafe;color:#1e40af;font-size:12px;font-weight:800;padding:6px 12px">TOTALE IN AGENDA: ${items.length}</span>
           </div>
-          <span class="bdg" style="background:#dbeafe;color:#1e40af;font-size:13px;font-weight:800;padding:6px 12px">TOTALE GIORNATA: ${totAll}</span>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:13px">
-          <thead>
-            <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;text-align:left">
-              <th style="padding:10px;width:120px">DATA</th>
-              <th style="padding:10px">TECNICO</th>
-              <th style="padding:10;text-align:center;width:160px">APPUNTAMENTI FISSATI</th>
-              <th style="padding:10;text-align:right;width:130px">AZIONI</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${techList.length ? techList.map(t=>{
-              const nomeT=t.email.includes('alessandro')?'ALESSANDRO RESTIVO':(t.email.includes('mauro')?'MAURO SCRIMENTI':(t.email==='non_assegnato'?'DA ASSEGNARE':t.email.toUpperCase()));
-              const clickFn=t.email!=='non_assegnato'?`onclick="setTechFilter('${t.email}')"`:'';
-              return `<tr ${clickFn} style="border-bottom:1px solid #e2e8f0;cursor:${t.email!=='non_assegnato'?'pointer':'default'}">
-                <td style="padding:10px;font-weight:700">${dIt}</td>
-                <td style="padding:10px;font-weight:800;color:#0f172a">${nomeT}</td>
-                <td style="padding:10px;text-align:center"><span class="bdg" style="background:#dcfce7;color:#166534;font-size:14px;font-weight:800;padding:4px 12px">${t.tot}</span></td>
-                <td style="padding:10px;text-align:right">${t.email!=='non_assegnato'?`<button type="button" class="btn bp sm">Apri Agenda ▶</button>`:'-'}</td>
-              </tr>`;
-            }).join('') : `<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b">Nessun appuntamento fissato per il ${dIt}.</td></tr>`}
-          </tbody>
-        </table>
-      </div>`;
-    return;
-  }
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;text-align:left">
+                <th style="padding:10px;width:120px">DATA</th>
+                <th style="padding:10px">TECNICO</th>
+                <th style="padding:10px;text-align:center;width:190px">APPUNTAMENTI FISSATI</th>
+                <th style="padding:10px;text-align:right;width:145px">AZIONI</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.length ? list.map(g=>{
+                const dIt=g.data.split('-').reverse().join('/');
+                const nomeT=g.email.includes('alessandro')?'ALESSANDRO RESTIVO':(g.email.includes('mauro')?'MAURO SCRIMENTI':(g.email==='non_assegnato'?'DA ASSEGNARE':g.email.toUpperCase()));
+                const isFull=g.tot>=8 || g.hours.size>=8;
+                const bdgStyle=isFull?'background:#fee2e2;color:#dc2626;border:1px solid #fca5a5':'background:#dcfce7;color:#166534;border:1px solid #86efac';
+                const openFn=g.email!=='non_assegnato'?`onclick="document.getElementById('planning-date-filter').value='${g.data}';filterPlanning('${g.email}')"`:'';
+                return `<tr ${openFn} style="border-bottom:1px solid #e2e8f0;cursor:${g.email!=='non_assegnato'?'pointer':'default'}">
+                  <td style="padding:10px;font-weight:800">${dIt}</td>
+                  <td style="padding:10px;font-weight:800;color:#0f172a">${nomeT}</td>
+                  <td style="padding:10px;text-align:center"><span class="bdg" style="${bdgStyle};font-size:13px;font-weight:800;padding:4px 12px">${g.tot} ${isFull?'(PIENO)':'(LIBERO)'}</span></td>
+                  <td style="padding:10px;text-align:right">${g.email!=='non_assegnato'?`<button type="button" class="btn bp sm">Apri Agenda ▶</button>`:'-'}</td>
+                </tr>`;
+              }).join('') : `<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b">Nessun appuntamento fissato da oggi in avanti.</td></tr>`}
+            </tbody>
+          </table>
+        </div>`;
+      return;
+    }
     document.getElementById('planning-list').innerHTML=!items.length?`<div class="card" style="text-align:center;color:var(--m);font-size:14px">Nessuna voce in questa sezione.</div>`:items.map(p=>{const c=p.clienti||{},mg=p.magazzino||null,dn=p.stato==='completato',tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' ')||'Cliente',wUrl=waLink(c.telefono),mUrl=(c.indirizzo?('https://www.'+['google','com'].join('.')+'/maps/search/?api=1&query='+encodeURIComponent([c.indirizzo,c.citta].filter(Boolean).join(' '))):''),sez=p.sezione||'appuntamento',isApp=sez==='appuntamento',rawD=String(p.descrizione_lavoro||''),isConf=rawD.includes('[[CONFERMATO]]'),isDaConf=rawD.includes('[[DA_CONFERMARE]]'),cleanD=rawD.replace(/\[\[(CONFERMATO|DA_CONFERMARE|PAGATO)\]\]/g,'').trim(),brd=isConf?'#22c55e':(isDaConf?'#f97316':(bCol[sez]||'var(--p)')),cardBg=isConf?'background:#f0fdf4;border-color:#bbf7d0;':(isDaConf?'background:#fff7ed;border-color:#fed7aa;':''),nInt=p.numero_intervento||p.num_intervento||'';return `<div class="item plan ${dn?'done':''}" style="border-left-color:${brd};${cardBg}${isApp?'display:flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 !important;overflow:hidden;':''}">${isApp?`<div style="width:118px;min-width:118px;background:rgba(15,23,42,0.04);border-right:1px solid rgba(15,23,42,0.12);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex-shrink:0"><div style="font-size:18px;font-weight:800;line-height:1.1">${(p.ora_appuntamento||'').slice(0,5)}</div><div style="font-size:11px;font-weight:800;margin-top:5px;line-height:1.2;text-transform:uppercase">${esc(p.tipologia)}</div>${nInt?`<div style="font-size:10px;font-weight:700;opacity:0.75;margin-top:2px">N. ${esc(nInt)}</div>`:''}</div>`:''}<div style="${isApp?'flex:1;padding:12px 14px;min-width:0':''}"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg bg-g">${blbl[sez]||sez}</span>${!isApp?`<span class="bdg bg-p">${esc(p.tipologia)}</span>`:''}${isApp?`<span class="bdg" style="background:#e2e8f0;color:#0f172a">${(p.tecnico_email||'').includes('alessandro')?'ALESSANDRO':((p.tecnico_email||'').includes('mauro')?'MAURO':'DA ASSEGNARE')}</span>`:''}${isConf?'<span class="bdg" style="background:#dcfce7;color:#166534;font-weight:800">CONFERMATO</span>':''}${isDaConf?'<span class="bdg" style="background:#ffedd5;color:#9a3412;font-weight:800">DA CONFERMARE</span>':''}</div><button onclick="togglePlanDone('${p.id}',${!dn})" class="bdg ${dn?'bg-s':'bg-w'}" style="border:none;cursor:pointer">${dn?'Completato':'Segna Completato'}</button></div><div style="font-weight:800;font-size:15px">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:6px">${esc(c.indirizzo||'')} - ${esc(c.citta||'')}</div><div style="font-size:13px;background:rgba(255,255,255,0.75);padding:8px;border-radius:8px;margin-bottom:8px">${esc(cleanD)}</div>${mg?`<div style="font-size:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:6px 8px;border-radius:8px;margin-bottom:8px">Ricambio: <b>${esc([mg.codice_fornitore,mg.nome].filter(Boolean).join(' - '))}</b> (Q.tà: <b>${p.magazzino_qty||1}</b>) - ${p.magazzino_scaricato?'<b style="color:#166534">Scaricato dal magazzino</b>':'In attesa di completamento'}</div>`:''}<div class="fg">${!isApp?`<button onclick='openPlanningModal(null,${JSON.stringify({...p,sezione:'appuntamento'}).replace(/'/g,"&apos;")})' class="btn bp sm">Assegna a Tecnico</button>`:''}${c.telefono?`<a href="tel:${c.telefono}" class="btn bs sm">Chiama</a><a href="${waLink(c.telefono,'Buongiorno '+tit+', le confermiamo appuntamento con il tecnico Tekno Servizi ('+((p.tecnico_email||'').includes('alessandro')?'Alessandro':'Mauro')+') per il giorno '+fmtD(dv)+' alle ore '+(p.ora_appuntamento||'').slice(0,5)+'. Cordiali saluti, Tekno Servizi SRL.')}" target="_blank" class="btn bs sm">WA ICO</a>`:''}${mUrl?`<a href="${mUrl}" target="_blank" class="btn bo sm">Navigatore</a>`:''}<button onclick="openClientDetail('${p.cliente_id}')" class="btn bl sm">Scheda</button><button onclick='openPlanningModal(null,${JSON.stringify(p).replace(/'/g,"&apos;")})' class="btn bo sm">Modifica</button><button onclick="deletePlan('${p.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b">Elimina</button></div></div></div>`;}).join('');
 }
   function selectAnagFor(mode,id){
@@ -479,6 +484,25 @@ function openPlanningModal(cid=null,p=null){
 }
 document.getElementById('planning-form').addEventListener('submit',async(e)=>{
     e.preventDefault();if(!document.getElementById('p-client').value)return alert('Cerca e seleziona un cliente dalla tabella!');const id=document.getElementById('p-id').value,sez=document.getElementById('p-sez').value,isApp=sez==='appuntamento';
+      if(isApp){
+      const dCheck=document.getElementById('p-data').value;
+      const oCheck=(document.getElementById('p-ora').value||'').slice(0,5);
+      const tCheck=document.getElementById('p-tecnico').value;
+      const existList=(await sbFetch(`/rest/v1/planning?select=id,ora_appuntamento&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=eq.${dCheck}&tecnico_email=eq.${encodeURIComponent(tCheck)}`))||new Array();
+      const otherApps=existList.filter(x=>String(x.id)!==String(id));
+      const toMin=s=>{const p=String(s||'00:00').split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0);};
+      const newMin=toMin(oCheck);
+      const sameSlot=otherApps.find(x=>Math.abs(toMin(x.ora_appuntamento)-newMin)<45);
+      const stdHours=new Array('08','09','10','11','12','14','15','16');
+      const usedHours=new Set(otherApps.map(x=>String(x.ora_appuntamento||'').slice(0,2)).filter(h=>stdHours.includes(h)));
+      const dayFull=otherApps.length>=8 || usedHours.size>=8;
+      const avvisi=new Array();
+      if(sameSlot)avvisi.push(`• L'orario ${oCheck} (o la fascia adiacente alle ${String(sameSlot.ora_appuntamento||'').slice(0,5)}) è GIÀ IMPEGNATO per questo tecnico.`);
+      if(dayFull)avvisi.push(`• La giornata del ${dCheck.split('-').reverse().join('/')} è GIÀ PIENA (${otherApps.length} appuntamenti fissati nella fascia 08:00-13:00 / 14:00-17:00).`);
+      if(avvisi.length){
+        if(!confirm(`⚠️ ATTENZIONE AGENDA TECNICO:\n\n${avvisi.join('\n')}\n\nVuoi fissare comunque questo appuntamento?`))return;
+      }
+    }
     const mVal=document.getElementById('p-mag').value.trim(),mCode=mVal.split(' - ')[0].trim();
     const mParts=mVal.split('('),mCodeEnd=mParts.length>1?mParts[mParts.length-1].replace(')','').trim():mCode;
   const mObj=(typeof allMag!=='undefined'?allMag:new Array()).find(m=>magLabel(m).toLowerCase()===mVal.toLowerCase()||(m.codice_interno&&(m.codice_interno===mCode||m.codice_interno===mCodeEnd))||(m.codice_fornitore&&m.codice_fornitore.toLowerCase()===mVal.toLowerCase())||(m.nome&&m.nome.toLowerCase()===mVal.toLowerCase()));
