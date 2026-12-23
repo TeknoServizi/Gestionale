@@ -321,6 +321,39 @@
             </select>
           </div>
         </div>
+              ${!id ? `
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px">
+        <div style="font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:6px">CALCOLO RATE & SCADENZE RI.BA. (OPZIONALE)</div>
+        <div style="display:grid;grid-template-columns:1.4fr 0.7fr 1fr auto;gap:6px;align-items:end">
+          <div>
+            <label style="font-size:10px;font-weight:700">MODALITÀ / CODICE PAGAMENTO</label>
+            <select id="pm-rate-mode" onchange="onPmRateModeChange()" style="width:100%;height:32px;font-size:11px">
+              <option value="unica">Rata Unica (scadenza sopra)</option>
+              <option value="riba_30">RIBA 30 GG (1 rata)</option>
+              <option value="riba_30_60">RIBA 30/60 GG (2 rate)</option>
+              <option value="riba_30_60_90">RIBA 30/60/90 GG (3 rate)</option>
+              <option value="riba_60_90_120">RIBA 60/90/120 GG (3 rate)</option>
+              <option value="riba_30_60_90_120">RIBA 30/60/90/120 GG (4 rate)</option>
+              <option value="manuale">Calcolo Rate Manuale</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700">N. RATE</label>
+            <input type="number" id="pm-rate-num" value="3" min="1" max="36" style="width:100%;height:32px;font-size:11px">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700">RICORRENZA</label>
+            <select id="pm-rate-ric" style="width:100%;height:32px;font-size:11px">
+              <option value="30">Mensile (30 gg)</option>
+              <option value="60">Bimestrale (60 gg)</option>
+              <option value="90">Trimestrale (90 gg)</option>
+              <option value="15">Quindicinale (15 gg)</option>
+            </select>
+          </div>
+          <button type="button" class="btn bp sm" onclick="calcolaRatePartitario()" style="height:32px;white-space:nowrap">Calcola Rate</button>
+        </div>
+        <div id="pm-rate-preview" style="margin-top:8px"></div>
+      </div>` : ''}
         <div style="margin-bottom:12px">
           <label style="font-size:11px;font-weight:700">NOTE PARTITA</label>
           <input type="text" id="pm-note" value="${p.note || ''}" style="width:100%">
