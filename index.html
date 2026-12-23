@@ -563,7 +563,8 @@ function openDocModal(cid=null){
 document.getElementById('doc-form').addEventListener('submit',async(e)=>{
   e.preventDefault();const righe=new Array();
   if(!document.getElementById('d-client').value)return alert('Cerca e seleziona un cliente dalla tabella!');
-  document.querySelectorAll('#doc-rows .r-row').forEach(r=>{const q=parseFloat(r.querySelector('.r-qty').value)||1,pr=parseFloat(r.querySelector('.r-pr').value)||0,iva=parseFloat(r.querySelector('.r-iva').value)||0;righe.push({desc:r.querySelector('.r-desc').value.trim(),qty:q,pr:pr,iva:iva});});
+    const incl=document.getElementById('d-vat-mode')?.value==='inclusa';
+    document.querySelectorAll('#doc-rows .r-row').forEach(r=>{const q=parseFloat(r.querySelector('.r-qty').value)||1,rawPr=parseFloat(r.querySelector('.r-pr').value)||0,iva=parseFloat(r.querySelector('.r-iva').value)||0,pr=incl?Number((rawPr/(1+iva/100)).toFixed(4)):rawPr;righe.push({desc:r.querySelector('.r-desc').value.trim(),qty:q,pr:pr,iva:iva});});
   if(righe.length===0)return alert('Aggiungi almeno una voce!');
   const p={cliente_id:document.getElementById('d-client').value,tipo:document.getElementById('d-tipo').value,numero:document.getElementById('d-num').value.trim(),data_documento:document.getElementById('d-data').value,pagamento:document.getElementById('d-pag').value,righe,imponibile:parseFloat(document.getElementById('d-imp').textContent),iva:parseFloat(document.getElementById('d-iva').textContent),totale:parseFloat(document.getElementById('d-tot').textContent),note:document.getElementById('d-note').value.trim(),creato_da:currentUser.email};
   await sbFetch('/rest/v1/documenti',{method:'POST',body:JSON.stringify(p)});
