@@ -243,7 +243,7 @@ function openClientModal(c=null){
   document.getElementById('c-cmarca').value=c?c.caldaia_marca||'':'';document.getElementById('c-cmod').value=c?c.caldaia_modello||'':'';document.getElementById('c-cmatr').value=c?c.caldaia_matricola||'':'';
   document.getElementById('c-bnum').value=c?c.bollino_numero||'':'';document.getElementById('c-bdata').value=c?c.bollino_data||'':'';
   document.getElementById('c-foglio').value=c?c.catasto_foglio||'':'';document.getElementById('c-part').value=c?c.catasto_particella||'':'';document.getElementById('c-sub').value=c?c.catasto_subalterno||'':'';
-  document.getElementById('c-dnasc').value=c.data_nascita||'';document.getElementById('c-lnasc').value=c.luogo_nascita||'';document.getElementById('c-sesso').value=c.sesso||'M';
+  document.getElementById('c-dnasc').value=(c&&c.data_nascita)||'';document.getElementById('c-lnasc').value=(c&&c.luogo_nascita)||'';document.getElementById('c-sesso').value=(c&&c.sesso)||'M';
   document.getElementById('c-negozio').value=c?c.negozio_riferimento||'':'';document.getElementById('c-note').value=c?c.note||'':'';
   document.getElementById('client-modal').classList.remove('hidden');
 }
