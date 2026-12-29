@@ -445,7 +445,12 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       const modTitle = selEl.options[selEl.selectedIndex].text.replace(/[^a-zA-Z0-9_-]/g, '_');
       const cid = currentClientObj.id || 'generico';
       const cleanPart = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
-      const nIntPart = cleanPart(currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento));
+            const numInp = Array.from(document.querySelectorAll('#all-fields input, #allegato-modal input')).find(el => {
+        const k = String(el.dataset?.name || el.name || el.id || '').trim().toLowerCase();
+        return (k === 'n' || k === 'num' || k === 'numero' || k.endsWith('.n') || k.endsWith('_n') || k.includes('num_int')) && String(el.value || '').trim();
+      });
+      const rawNum = (numInp && numInp.value) || (currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento || currentPlanObj.numero || currentPlanObj.num)) || '';
+      const nIntPart = cleanPart(rawNum);
       const tipoPart = cleanPart((currentPlanObj && currentPlanObj.tipologia) || modTitle);
       const cliObj = currentClientObj || (currentPlanObj && currentPlanObj.clienti) || {};
       const cliPart = cleanPart([cliObj.ragione_sociale, cliObj.nome_cognome].filter(Boolean).join('_'));
