@@ -444,12 +444,18 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       const selEl = document.getElementById('all-mod-sel');
       const modTitle = selEl.options[selEl.selectedIndex].text.replace(/[^a-zA-Z0-9_-]/g, '_');
       const cid = currentClientObj.id || 'generico';
-      const fileName = `${modTitle}_${Date.now()}.pdf`;
+      const cleanPart = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
+      const nIntPart = cleanPart(currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento));
+      const tipoPart = cleanPart((currentPlanObj && currentPlanObj.tipologia) || modTitle);
+      const cliObj = currentClientObj || (currentPlanObj && currentPlanObj.clienti) || {};
+      const cliPart = cleanPart([cliObj.ragione_sociale, cliObj.nome_cognome].filter(Boolean).join('_'));
+      const baseParts = [nIntPart, tipoPart, cliPart].filter(Boolean);
+      const fileName = `${baseParts.length ? baseParts.join('_') : modTitle + '_' + Date.now()}.pdf`;
       const storagePath = `${cid}/${fileName}`;
 
       const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/allegati-interventi/${storagePath}`, {
         method: 'POST',
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/pdf' },
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/pdf', 'x-upsert': 'true' },
         body: blob
       });
       if (!upRes.ok) throw new Error('Errore upload PDF su Storage');
