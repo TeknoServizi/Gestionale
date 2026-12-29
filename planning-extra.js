@@ -303,22 +303,18 @@
     }
   }, true);
     // Pulsanti rapidi Scarica e Condividi accanto ad APRI ALLEGATO nello Storico Interventi
-  window.downloadAllegatoRapido = async function (url, filename) {
-    try {
-      const resp = await fetch(url);
-      const blob = await resp.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename || 'allegato_intervento.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } catch (e) {
-      window.open(url, '_blank');
-    }
+  window.downloadAllegatoRapido = async function (btnOrig, filename) {
+    const url = await getRealAllegatoUrl(btnOrig);
+    if (!url) return alert('Impossibile recuperare il file allegato.');
+    const sep = url.includes('?') ? '&' : '?';
+    const dlUrl = `${url}${sep}download=${encodeURIComponent(filename || 'allegato_intervento.pdf')}`;
+    const a = document.createElement('a');
+    a.href = dlUrl;
+    a.download = filename || 'allegato_intervento.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   };
-
   window.shareAllegatoRapido = async function (url, filename) {
     try {
       if (navigator.share) {
