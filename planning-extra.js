@@ -500,4 +500,24 @@
       window.openTechAgendaFromRiepilogo(isoDate, techKey);
     }, 120);
   }, true);
+    // Rende facoltativa la Descrizione Lavoro negli appuntamenti e colora tutti gli asterischi * di rosso acceso
+  setInterval(function () {
+    const descPlan = document.getElementById('p-desc');
+    if (descPlan && descPlan.hasAttribute('required')) {
+      descPlan.removeAttribute('required');
+    }
+    document.querySelectorAll('label').forEach(lbl => {
+      if (lbl.dataset.redStarDone) return;
+      const txt = lbl.textContent || '';
+      if (txt.toUpperCase().includes('DESCRIZIONE LAVORO') && txt.includes('*')) {
+        lbl.textContent = txt.replace('*', '').trim();
+        lbl.dataset.redStarDone = '1';
+        return;
+      }
+      if (txt.includes('*')) {
+        lbl.innerHTML = lbl.innerHTML.replace(/\*/g, '<span style="color:#dc2626;font-weight:900;font-size:14px;margin-left:2px">*</span>');
+        lbl.dataset.redStarDone = '1';
+      }
+    });
+  }, 300);
 })();
