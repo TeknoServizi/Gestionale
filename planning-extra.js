@@ -241,4 +241,65 @@
     const cfInp = document.getElementById('c-cf');
     if (cfInp) cfInp.value = cfFinale;
   };
+    // Rilevamento modifiche non salvate nella Scheda Cliente
+  let initialClientSnapshot = null;
+
+  function getClientFormSnapshot() {
+    const form = document.getElementById('client-form');
+    if (!form) return '';
+    const els = Array.from(form.querySelectorAll('input, select, textarea'));
+    return els.map(el => `${el.id || el.name}:${el.type === 'checkbox' ? el.checked : el.value}`).join('|');
+  }
+
+  function snapshotClientWhenOpened() {
+    const mod = document.getElementById('client-modal');
+    if (!mod) return;
+    if (!mod.classList.contains('hidden')) {
+      if (initialClientSnapshot === null) {
+        setTimeout(() => { initialClientSnapshot = getClientFormSnapshot(); }, 80);
+      }
+    } else {
+      initialClientSnapshot = null;
+    }
+  }
+
+  setInterval(snapshotClientWhenOpened, 200);
+
+  document.addEventListener('submit', function (ev) {
+    if (ev.target && ev.target.id === 'client-form') {
+      initialClientSnapshot = null;
+    }
+  }, true);
+
+  document.addEventListener('click', function (ev) {
+    const mod = document.getElementById('client-modal');
+    if (!mod || mod.classList.contains('hidden') || initialClientSnapshot === null) return;
+
+    const btnClose = ev.target.closest('button');
+    const isCloseBtn = btnClose && (
+      btnClose.textContent.trim() === '✕' ||
+      btnClose.textContent.trim() === '×' ||
+      btnClose.textContent.trim().toLowerCase() === 'annulla' ||
+      String(btnClose.getAttribute('onclick') || '').includes('closeModal')
+    );
+    const isBackdrop = ev.target === mod;
+
+    if (isCloseBtn || isBackdrop) {
+      const currentSnapshot = getClientFormSnapshot();
+      if (currentSnapshot && currentSnapshot !== initialClientSnapshot) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        const wantSave = confirm('Hai effettuato delle modifiche nella scheda cliente.\n\nVuoi SALVARE prima di chiudere?\n• OK = Salva le modifiche\n• Annulla = Chiudi senza salvare');
+        initialClientSnapshot = null;
+        if (wantSave) {
+          const form = document.getElementById('client-form');
+          if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        } else if (typeof closeModal === 'function') {
+          closeModal('client-modal');
+        } else {
+          mod.classList.add('hidden');
+        }
+      }
+    }
+  }, true);
 })();
