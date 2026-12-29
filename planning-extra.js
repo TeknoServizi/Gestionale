@@ -147,4 +147,98 @@
     form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     setTimeout(() => { bypassConflictCheck = false; }, 300);
   }, true);
+    window.calcolaCodiceFiscaleCliente = async function () {
+    const fullName = (document.getElementById('c-nome')?.value || '').trim().toUpperCase();
+    const dn = document.getElementById('c-dnasc')?.value || '';
+    const comune = (document.getElementById('c-lnasc')?.value || '').trim().toUpperCase();
+    const sesso = (document.getElementById('c-sesso')?.value || 'M').toUpperCase();
+
+    if (!fullName) return alert('Inserisci prima Nome e Cognome nel campo "Nome e Cognome (Privato/Ref.)".');
+    if (!dn) return alert('Inserisci prima la Data di Nascita.');
+    if (!comune) return alert('Inserisci prima il Luogo di Nascita (Comune).');
+
+    const parts = fullName.split(/\s+/).filter(Boolean);
+    let cognome = parts[0] || '';
+    let nome = parts.slice(1).join(' ') || '';
+    if (parts.length !== 2) {
+      const cAsk = prompt('Conferma il COGNOME per il calcolo del Codice Fiscale:', cognome);
+      if (cAsk === null) return;
+      const nAsk = prompt('Conferma il NOME per il calcolo del Codice Fiscale:', nome);
+      if (nAsk === null) return;
+      cognome = cAsk.trim().toUpperCase();
+      nome = nAsk.trim().toUpperCase();
+    }
+    if (!cognome || !nome) return alert('Servono sia Cognome sia Nome per calcolare il Codice Fiscale.');
+
+    let belfiore = '';
+    const noti = {
+      'TERMINI IMERESE': 'L112', 'PALERMO': 'G273', 'TRABIA': 'L317', 'BAGHERIA': 'A546',
+      'CEFALU': 'C421', 'CEFALÙ': 'C421', 'CACAMO': 'B315', 'CACCAMO': 'B315', 'CERDA': 'C496',
+      'ALTAVILLA MILICIA': 'A229', 'CASTELDACCIA': 'C074', 'SANTA FLAVIA': 'I188',
+      'FICARAZZI': 'D567', 'VILLABATE': 'L916', 'MISILMERI': 'F246', 'MONREALE': 'F377',
+      'CARINI': 'B780', 'PARTINICO': 'G348', 'CORLEONE': 'D009', 'CAMPOFELICE DI ROCCELLA': 'B532',
+      'LASCARI': 'E459', 'COLLESANO': 'C871', 'SCIARA': 'I534', 'MONTEMAGGIORE BELSITO': 'F553',
+      'ALIA': 'A195', 'VALLEDOLMO': 'L603', 'PETRALIA SOPRANA': 'G510', 'PETRALIA SOTTANA': 'G511',
+      'CATANIA': 'C351', 'MESSINA': 'F158', 'TRAPANI': 'L331', 'AGRIGENTO': 'A089',
+      'CALTANISSETTA': 'B429', 'ENNA': 'C342', 'RAGUSA': 'H163', 'SIRACUSA': 'I754',
+      'ROMA': 'H501', 'MILANO': 'F205', 'NAPOLI': 'F839', 'TORINO': 'L219'
+    };
+    const normCom = comune.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z\s']/g, '').trim();
+    if (noti[comune]) belfiore = noti[comune];
+    else if (noti[normCom]) belfiore = noti[normCom];
+
+    if (!belfiore) {
+      try {
+        const apiUrl = 'https://axqvoqvbfjpaamphztgd.' + ['functions', 'supabase', 'co'].join('.') + '/comuni?nome=' + encodeURIComponent(comune);
+        const resp = await fetch(apiUrl);
+        if (resp.ok) {
+          const list = await resp.json();
+          const exact = Array.isArray(list) ? (list.find(x => String(x.nome || '').toUpperCase() === comune) || list[0]) : null;
+          if (exact && exact.codiceCatastale) belfiore = String(exact.codiceCatastale).toUpperCase();
+        }
+      } catch (e) {}
+    }
+
+    if (!belfiore) {
+      const manualCod = prompt(`Comune "${comune}" non trovato in automatico.\nInserisci il Codice Catastale a 4 caratteri (es. L112 per Termini Imerese):`);
+      if (!manualCod || manualCod.trim().length !== 4) return;
+      belfiore = manualCod.trim().toUpperCase();
+    }
+
+    const extractConsVow = s => {
+      const clean = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z]/g, '');
+      const cons = clean.replace(/[AEIOU]/g, '');
+      const vows = clean.replace(/[^AEIOU]/g, '');
+      return { cons, vows };
+    };
+
+    const cParts = extractConsVow(cognome);
+    const codeCognome = (cParts.cons + cParts.vows + 'XXX').slice(0, 3);
+
+    const nParts = extractConsVow(nome);
+    const codeNome = nParts.cons.length >= 4
+      ? (nParts.cons[0] + nParts.cons[2] + nParts.cons[3])
+      : (nParts.cons + nParts.vows + 'XXX').slice(0, 3);
+
+    const [yy, mm, dd] = dn.split('-');
+    const yearCode = yy.slice(2, 4);
+    const monthLetters = ['A', 'B', 'C', 'D', 'E', 'H', 'L', 'M', 'P', 'R', 'S', 'T'];
+    const monthCode = monthLetters[(parseInt(mm, 10) || 1) - 1] || 'A';
+    const dayNum = (parseInt(dd, 10) || 1) + (sesso === 'F' ? 40 : 0);
+    const dayCode = String(dayNum).padStart(2, '0');
+
+    const partial = codeCognome + codeNome + yearCode + monthCode + dayCode + belfiore;
+    const oddMap = { '0':1,'1':0,'2':5,'3':7,'4':9,'5':13,'6':15,'7':17,'8':19,'9':21,'A':1,'B':0,'C':5,'D':7,'E':9,'F':13,'G':15,'H':17,'I':19,'J':21,'K':2,'L':4,'M':18,'N':20,'O':11,'P':3,'Q':6,'R':8,'S':12,'T':14,'U':16,'V':10,'W':22,'X':25,'Y':24,'Z':23 };
+    const evenMap = { '0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'A':0,'B':1,'C':2,'D':3,'E':4,'F':5,'G':6,'H':7,'I':8,'J':9,'K':10,'L':11,'M':12,'N':13,'O':14,'P':15,'Q':16,'R':17,'S':18,'T':19,'U':20,'V':21,'W':22,'X':23,'Y':24,'Z':25 };
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      const ch = partial[i];
+      sum += ((i + 1) % 2 === 1) ? (oddMap[ch] || 0) : (evenMap[ch] || 0);
+    }
+    const ctrlChar = String.fromCharCode(65 + (sum % 26));
+    const cfFinale = partial + ctrlChar;
+
+    const cfInp = document.getElementById('c-cf');
+    if (cfInp) cfInp.value = cfFinale;
+  };
 })();
