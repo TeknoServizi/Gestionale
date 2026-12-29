@@ -501,15 +501,22 @@
     }, 120);
   }, true);
     // Rende facoltativa la Descrizione Lavoro negli appuntamenti e colora tutti gli asterischi * di rosso acceso
+  // Rende facoltativa la Descrizione sia negli Appuntamenti sia nel rigo Scheda Cliente e colora tutti gli altri * di rosso
   setInterval(function () {
-    const descPlan = document.getElementById('p-desc');
-    if (descPlan && descPlan.hasAttribute('required')) {
-      descPlan.removeAttribute('required');
+    ['p-desc', 'i-desc', 'st-desc', 'int-desc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.hasAttribute('required')) el.removeAttribute('required');
+    });
+    const intMod = document.getElementById('int-modal') || document.getElementById('storico-modal');
+    if (intMod) {
+      intMod.querySelectorAll('textarea[required], input[name*="desc"][required]').forEach(el => el.removeAttribute('required'));
     }
+
     document.querySelectorAll('label').forEach(lbl => {
       if (lbl.dataset.redStarDone) return;
       const txt = lbl.textContent || '';
-      if (txt.toUpperCase().includes('DESCRIZIONE LAVORO') && txt.includes('*')) {
+      const up = txt.toUpperCase();
+      if ((up.includes('DESCRIZIONE LAVORO') || up.includes('DESCRIZIONE INTERVENTO') || up === 'DESCRIZIONE *') && txt.includes('*')) {
         lbl.textContent = txt.replace('*', '').trim();
         lbl.dataset.redStarDone = '1';
         return;
