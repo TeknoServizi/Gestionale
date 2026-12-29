@@ -448,9 +448,9 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       const numInp = Array.from(document.querySelectorAll('.all-f-inp')).find(el => {
         const meta = (typeof currentFields !== 'undefined' && currentFields[parseInt(el.dataset.idx, 10)]) || {};
         const k = String(meta.name || '').trim().toLowerCase();
-        return (k === 'n' || k === 'num' || k === 'numero' || k.endsWith('.n') || k.endsWith('_n') || k.includes('num_int')) && String(el.value || '').trim();
+        return k === 'appuntamento.numerointervento' || k.includes('numerointervento');
       });
-      const rawNum = (numInp && numInp.value) || (currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento || currentPlanObj.numero || currentPlanObj.num)) || '';
+      const rawNum = (numInp && numInp.value) || (currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento)) || '';
       const nIntPart = cleanPart(rawNum);
       const tipoPart = cleanPart((currentPlanObj && currentPlanObj.tipologia) || modTitle);
       const cliObj = currentClientObj || (currentPlanObj && currentPlanObj.clienti) || {};
