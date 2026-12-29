@@ -302,4 +302,88 @@
       }
     }
   }, true);
+    // Pulsanti rapidi Scarica e Condividi accanto ad APRI ALLEGATO nello Storico Interventi
+  window.downloadAllegatoRapido = async function (url, filename) {
+    try {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename || 'allegato_intervento.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) {
+      window.open(url, '_blank');
+    }
+  };
+
+  window.shareAllegatoRapido = async function (url, filename) {
+    try {
+      if (navigator.share) {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const file = new File([blob], filename || 'allegato_intervento.pdf', { type: blob.type || 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: filename || 'Allegato Intervento', files: [file] });
+          return;
+        }
+        await navigator.share({ title: filename || 'Allegato Intervento', url });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      alert('✅ Link diretto al file allegato copiato negli appunti! Ora puoi incollarlo su WhatsApp o Email.');
+    } else {
+      prompt('Copia il link dell\'allegato:', url);
+    }
+  };
+
+  setInterval(function () {
+    const det = document.getElementById('tab-client-detail');
+    if (!det || det.classList.contains('hidden')) return;
+    const links = Array.from(det.querySelectorAll('a[href], button[onclick]'));
+    links.forEach(el => {
+      if (el.dataset.extraBtnsAdded) return;
+      const txt = (el.textContent || '').trim().toUpperCase();
+      if (!txt.includes('APRI ALLEGATO')) return;
+
+      let fileUrl = el.getAttribute('href') || '';
+      if (!fileUrl) {
+        const oc = String(el.getAttribute('onclick') || '');
+        const m = oc.match(/['"](https?:\/\/[^'"]+)['"]/);
+        if (m) fileUrl = m[1];
+      }
+      if (!fileUrl) return;
+
+      el.dataset.extraBtnsAdded = '1';
+      const nameMatch = txt.match(/\(([^)]+)\)/);
+      const fileName = nameMatch ? nameMatch[1] : (fileUrl.split('/').pop().split('?')[0] || 'allegato.pdf');
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;gap:5px;margin-top:5px;justify-content:flex-end';
+
+      const btnDl = document.createElement('button');
+      btnDl.type = 'button';
+      btnDl.className = 'btn bs sm';
+      btnDl.style.cssText = 'padding:3px 8px;font-size:11px;font-weight:800';
+      btnDl.textContent = '⬇️ SCARICA';
+      btnDl.onclick = function () { window.downloadAllegatoRapido(fileUrl, fileName); };
+
+      const btnSh = document.createElement('button');
+      btnSh.type = 'button';
+      btnSh.className = 'btn bp sm';
+      btnSh.style.cssText = 'padding:3px 8px;font-size:11px;font-weight:800';
+      btnSh.textContent = '📤 CONDIVIDI';
+      btnSh.onclick = function () { window.shareAllegatoRapido(fileUrl, fileName); };
+
+      wrap.appendChild(btnDl);
+      wrap.appendChild(btnSh);
+      if (el.parentElement) el.parentElement.appendChild(wrap);
+    });
+  }, 350);
 })();
