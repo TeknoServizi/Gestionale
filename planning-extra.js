@@ -343,73 +343,82 @@
     }
   };
 
-  // Pulsanti rapidi Scarica e Condividi accanto ad APRI ALLEGATO nello Storico Interventi
-  async function resolveAllegatoBlobAndUrl(btnOrig) {
-    let url = btnOrig.getAttribute('href') || '';
-    const oc = String(btnOrig.getAttribute('onclick') || '');
-    if (!url) {
-      const mHttp = oc.match(/['"](https?:\/\/[^'"]+)['"]/);
-      if (mHttp) url = mHttp[1];
-    }
-    if (!url) {
-      const mPath = oc.match(/['"]([^'"]+\.(?:pdf|png|jpg|jpeg|webp|doc|docx))['"]/i);
-      if (mPath && typeof SUPABASE_URL !== 'undefined') {
-        const rawPath = mPath[1].replace(/^\/+/, '');
-        url = rawPath.startsWith('storage/')
-          ? `${SUPABASE_URL}/${rawPath}`
-          : `${SUPABASE_URL}/storage/v1/object/public/allegati/${rawPath}`;
+  // Pulsanti rapidi Scarica e Condividi allineati alla riga Pagato/Da Pagare
+  function getRealAllegatoUrl(btnOrig) {
+    return new Promise(resolve => {
+      const hrefAttr = btnOrig.getAttribute('href');
+      if (hrefAttr && hrefAttr !== '#' && !hrefAttr.startsWith('javascript')) {
+        resolve(hrefAttr);
+        return;
       }
-    }
-    if (!url) return null;
-    const tok = (typeof accessToken !== 'undefined' && accessToken) ? accessToken : (typeof SUPABASE_KEY !== 'undefined' ? SUPABASE_KEY : '');
-    const headers = (tok && typeof SUPABASE_URL !== 'undefined' && url.startsWith(SUPABASE_URL))
-      ? { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + tok }
-      : {};
-    const resp = await fetch(url, { headers });
-    if (!resp.ok) return { url, blob: null };
-    const blob = await resp.blob();
-    return { url, blob };
+      const origOpen = window.open;
+      let capturedUrl = '';
+      window.open = function (u) {
+        if (u) capturedUrl = String(u);
+        return null;
+      };
+      try {
+        btnOrig.click();
+      } catch (e) {}
+      setTimeout(() => {
+        window.open = origOpen;
+        resolve(capturedUrl);
+      }, 150);
+    });
   }
 
   window.downloadAllegatoRapido = async function (btnOrig, filename) {
-    const res = await resolveAllegatoBlobAndUrl(btnOrig);
-    if (!res) { btnOrig.click(); return; }
-    if (res.blob) {
+    const url = await getRealAllegatoUrl(btnOrig);
+    if (!url) return alert('Impossibile recuperare il file allegato.');
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const blob = await resp.blob();
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(res.blob);
+      a.href = URL.createObjectURL(blob);
       a.download = filename || 'allegato_intervento.pdf';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } else {
-      window.open(res.url, '_blank');
+    } catch (e) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'allegato_intervento.pdf';
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
   };
 
   window.shareAllegatoRapido = async function (btnOrig, filename) {
-    const res = await resolveAllegatoBlobAndUrl(btnOrig);
-    if (!res) { btnOrig.click(); return; }
+    const url = await getRealAllegatoUrl(btnOrig);
+    if (!url) return alert('Impossibile recuperare il link dell\'allegato.');
     try {
       if (navigator.share) {
-        if (res.blob) {
-          const file = new File([res.blob], filename || 'allegato_intervento.pdf', { type: res.blob.type || 'application/pdf' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: filename || 'Allegato Intervento', files: [file] });
-            return;
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const file = new File([blob], filename || 'allegato_intervento.pdf', { type: blob.type || 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: filename || 'Allegato Intervento', files: [file] });
+              return;
+            }
           }
-        }
-        await navigator.share({ title: filename || 'Allegato Intervento', url: res.url });
+        } catch (errFile) {}
+        await navigator.share({ title: filename || 'Allegato Intervento', url });
         return;
       }
     } catch (e) {
       if (e && e.name === 'AbortError') return;
     }
     if (navigator.clipboard) {
-      await navigator.clipboard.writeText(res.url);
+      await navigator.clipboard.writeText(url);
       alert('✅ Link diretto al file allegato copiato negli appunti! Ora puoi incollarlo su WhatsApp o Email.');
     } else {
-      prompt('Copia il link dell\'allegato:', res.url);
+      prompt('Copia il link dell\'allegato:', url);
     }
   };
 
@@ -425,25 +434,44 @@
       const fileName = nameMatch ? nameMatch[1] : 'allegato_intervento.pdf';
 
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;gap:6px;margin-top:6px;justify-content:flex-end';
+      wrap.style.cssText = 'display:inline-flex;gap:6px;align-items:center;margin-left:auto';
 
       const btnDl = document.createElement('button');
       btnDl.type = 'button';
       btnDl.className = 'btn bs sm';
-      btnDl.style.cssText = 'padding:4px 10px;font-size:11px;font-weight:800';
+      btnDl.style.cssText = 'padding:3px 10px;font-size:11px;font-weight:800';
       btnDl.textContent = '⬇️ SCARICA';
       btnDl.onclick = function (e) { e.preventDefault(); e.stopPropagation(); window.downloadAllegatoRapido(el, fileName); };
 
       const btnSh = document.createElement('button');
       btnSh.type = 'button';
       btnSh.className = 'btn bp sm';
-      btnSh.style.cssText = 'padding:4px 10px;font-size:11px;font-weight:800';
+      btnSh.style.cssText = 'padding:3px 10px;font-size:11px;font-weight:800';
       btnSh.textContent = '📤 CONDIVIDI';
       btnSh.onclick = function (e) { e.preventDefault(); e.stopPropagation(); window.shareAllegatoRapido(el, fileName); };
 
       wrap.appendChild(btnDl);
       wrap.appendChild(btnSh);
-      if (el.parentElement) el.parentElement.appendChild(wrap);
+
+      // Cerca la riga in basso con IMPORTO / DA PAGARE / PAGATO dentro la stessa card intervento
+      const card = el.closest('.item, .card, div[style*="border"]') || el.parentElement?.parentElement;
+      const bottomRow = card
+        ? Array.from(card.querySelectorAll('div')).find(d => {
+            const t = (d.textContent || '').toUpperCase();
+            return t.includes('IMPORTO') && (t.includes('PAGARE') || t.includes('PAGATO'));
+          })
+        : null;
+
+      if (bottomRow) {
+        bottomRow.style.display = 'flex';
+        bottomRow.style.alignItems = 'center';
+        bottomRow.style.justifyContent = 'space-between';
+        bottomRow.style.flexWrap = 'wrap';
+        bottomRow.style.gap = '8px';
+        bottomRow.appendChild(wrap);
+      } else if (el.parentElement) {
+        el.parentElement.appendChild(wrap);
+      }
     });
   }, 350);
 })();
