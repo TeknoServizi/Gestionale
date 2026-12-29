@@ -158,8 +158,8 @@
     if (!comune) return alert('Inserisci prima il Luogo di Nascita (Comune).');
 
     const parts = fullName.split(/\s+/).filter(Boolean);
-    let cognome = parts[0] || '';
-    let nome = parts.slice(1).join(' ') || '';
+    let nome = parts[0] || '';
+    let cognome = parts.slice(1).join(' ') || '';
     if (parts.length !== 2) {
       const cAsk = prompt('Conferma il COGNOME per il calcolo del Codice Fiscale:', cognome);
       if (cAsk === null) return;
