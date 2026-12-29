@@ -473,4 +473,20 @@
       }
     });
   }, 350);
+    // Forza maiuscolo e allineamento pulito sul menu categorie Magazzino
+  setInterval(function () {
+    const magMod = document.getElementById('mag-modal');
+    if (!magMod || magMod.classList.contains('hidden')) return;
+    magMod.querySelectorAll('div, li, option, span, button').forEach(el => {
+      const t = (el.textContent || '').trim().toLowerCase();
+      if (['caldaie', 'caldaia', 'climatizzatori', 'climatizzatore', 'ricambi', 'gas', 'idrico', 'elettrico'].includes(t)) {
+        el.style.textTransform = 'uppercase';
+        el.style.fontWeight = '700';
+        if (el.parentElement) {
+          el.parentElement.style.background = '#ffffff';
+          el.parentElement.style.zIndex = '9999';
+        }
+      }
+    });
+  }, 250);
 })();
