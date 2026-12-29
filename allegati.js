@@ -445,8 +445,9 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       const modTitle = selEl.options[selEl.selectedIndex].text.replace(/[^a-zA-Z0-9_-]/g, '_');
       const cid = currentClientObj.id || 'generico';
       const cleanPart = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
-            const numInp = Array.from(document.querySelectorAll('#all-fields input, #allegato-modal input')).find(el => {
-        const k = String(el.dataset?.name || el.name || el.id || '').trim().toLowerCase();
+      const numInp = Array.from(document.querySelectorAll('.all-f-inp')).find(el => {
+        const meta = (typeof currentFields !== 'undefined' && currentFields[parseInt(el.dataset.idx, 10)]) || {};
+        const k = String(meta.name || '').trim().toLowerCase();
         return (k === 'n' || k === 'num' || k === 'numero' || k.endsWith('.n') || k.endsWith('_n') || k.includes('num_int')) && String(el.value || '').trim();
       });
       const rawNum = (numInp && numInp.value) || (currentPlanObj && (currentPlanObj.numero_intervento || currentPlanObj.num_intervento || currentPlanObj.numero || currentPlanObj.num)) || '';
