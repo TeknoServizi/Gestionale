@@ -526,7 +526,7 @@ function setDocFilter(t){currentDocFilter=t;document.querySelectorAll('#tab-docu
 function renderDocs(){
   const f=currentDocFilter==='tutti'?allDocs:allDocs.filter(d=>d.tipo===currentDocFilter);
   const lb={TD01:'Fattura',TD04:'Nota Credito',DDT:'DDT',PREVENTIVO:'Preventivo'};
-  document.getElementById('docs-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun documento presente.</div>':f.map(d=>{const c=d.clienti||{},tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ')||'Cliente',isXml=d.tipo==='TD01'||d.tipo==='TD04';return`<div class="item" style="cursor:default"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${lb[d.tipo]||d.tipo} n. ${esc(d.numero)}</span><span style="font-size:12px;color:var(--m)">${fmtD(d.data_documento)}</span></div><b style="font-size:15px;color:var(--p)">${Number(d.totale||0).toFixed(2)} €</b></div><div style="font-weight:700;margin-bottom:4px">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:8px">${esc(d.note||'')}</div><div class="fg">${isXml?`<button onclick="downloadXML('${d.id}')" class="btn bs sm">Scarica XML Aruba</button>`:''}<button onclick="printDoc('${d.id}')" class="btn bo sm">Stampa / PDF</button><button onclick="deleteDoc('${d.id}','${esc(d.numero)}')" class="btn sm" style="background:#fee2e2;color:#991b1b">Elimina</button></div></div>`;}).join('');
+  document.getElementById('docs-list').innerHTML=f.length===0?'<div class="card" style="text-align:center;color:var(--m);font-size:13px">Nessun documento presente.</div>':f.map(d=>{const c=d.clienti||{},tit=[c.ragione_sociale,c.nome_cognome].filter(Boolean).join(' - ')||'Cliente',isXml=d.tipo==='TD01'||d.tipo==='TD04';return`<div class="item" style="cursor:default"><div class="fb" style="margin-bottom:6px"><div class="fg"><span class="bdg">${lb[d.tipo]||d.tipo} n. ${esc(d.numero)}</span><span style="font-size:12px;color:var(--m)">${fmtD(d.data_documento)}</span></div><b style="font-size:15px;color:var(--p)">${Number(d.totale||0).toFixed(2)} €</b></div><div style="font-weight:700;margin-bottom:4px">${esc(tit)}</div><div style="font-size:12px;color:var(--m);margin-bottom:8px">${esc(d.note||'')}</div><div class="fg">${isXml?`<button onclick="downloadXML('${d.id}')" class="btn bs sm">Scarica XML Aruba</button>`:''}<button onclick="printDoc('${d.id}')" class="btn bo sm">Stampa / PDF</button><button onclick="editDoc('${d.id}')" class="btn bp sm">Modifica</button><button onclick="deleteDoc('${d.id}','${esc(d.numero)}')" class="btn sm" style="background:#fee2e2;color:#991b1b">Elimina</button></div></div>`;}).join('');
 }
 async function deleteDoc(id,num){if(!confirm('Vuoi eliminare definitivamente il documento n. '+num+'? Il numero tornerà disponibile.'))return;await sbFetch('/rest/v1/documenti?id=eq.'+id,{method:'DELETE'});await loadDocs();}
   async function suggestDocNum(){if(!Array.isArray(allDocs)||!allDocs.length){const res=await sbFetch('/rest/v1/documenti?select=*,clienti(*)&order=data_documento.desc,created_at.desc');if(Array.isArray(res)){allDocs=res;renderDocs();}}const t=document.getElementById('d-tipo').value;const dVal=document.getElementById('d-data')?.value||'';const yr=dVal?dVal.slice(0,4):String(new Date().getFullYear());const nums=allDocs.filter(d=>d.tipo===t&&String(d.data_documento||'').startsWith(yr)).map(d=>{const m=String(d.numero||'').match(/^(\d+)/);return m?parseInt(m[1],10):0;});const next=(nums.length?Math.max(...nums):0)+1;document.getElementById('d-num').value=next+'/'+yr;}
@@ -558,10 +558,26 @@ function calcDocTot(){
 }
 function openDocModal(cid=null){
   if(allClients.length===0)return alert('Inserisci prima almeno un cliente!');
+  window._editDocId=null;
   document.getElementById('doc-form').reset();document.getElementById('d-data').value=todayStr;document.getElementById('doc-rows').innerHTML='';
   document.getElementById('d-client').value='';document.getElementById('d-client-selected').textContent='';document.getElementById('d-client-results').classList.add('hidden');
+  if(document.getElementById('d-vat-mode'))document.getElementById('d-vat-mode').value='esclusa';
   if(cid)selectAnagFor('doc',cid);
   suggestDocNum();addDocRow();document.getElementById('doc-modal').classList.remove('hidden');
+}
+function editDoc(id){
+  const d=allDocs.find(x=>String(x.id)===String(id));if(!d)return;
+  openDocModal(d.cliente_id);
+  window._editDocId=d.id;
+  document.getElementById('d-tipo').value=d.tipo||'TD01';
+  document.getElementById('d-num').value=d.numero||'';
+  document.getElementById('d-data').value=d.data_documento||todayStr;
+  document.getElementById('d-pag').value=d.pagamento||'';
+  document.getElementById('d-note').value=d.note||'';
+  document.getElementById('doc-rows').innerHTML='';
+  const rList=Array.isArray(d.righe)&&d.righe.length?d.righe:[{desc:'',qty:1,pr:0,iva:22}];
+  rList.forEach(r=>addDocRow(r.desc||'',r.qty||1,r.pr||0,r.iva!=null?r.iva:22));
+  calcDocTot();
 }
 document.getElementById('doc-form').addEventListener('submit',async(e)=>{
   e.preventDefault();const righe=new Array();
