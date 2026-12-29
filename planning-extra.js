@@ -17,12 +17,14 @@
   async function renderRiepilogoGiorni() {
     const listEl = document.getElementById('planning-list');
     if (!listEl) return;
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const items = (await sbFetch(`/rest/v1/planning?select=id,data_appuntamento,ora_appuntamento,tecnico_email,sezione&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=gte.${todayIso}&order=data_appuntamento.asc,ora_appuntamento.asc`)) || [];
+    const selDate = document.getElementById('planning-date-filter')?.value || '';
+    const monthStart = new Date().toISOString().slice(0, 8) + '01';
+    const fromIso = (selDate && selDate < monthStart) ? selDate : monthStart;
+    const items = (await sbFetch(`/rest/v1/planning?select=id,data_appuntamento,ora_appuntamento,tecnico_email,sezione&or=(sezione.eq.appuntamento,sezione.is.null)&data_appuntamento=gte.${fromIso}&order=data_appuntamento.asc,ora_appuntamento.asc`)) || [];
 
     const groups = {};
     items.forEach(p => {
-      const dKey = p.data_appuntamento || todayIso;
+      const dKey = p.data_appuntamento || fromIso;
       const em = String(p.tecnico_email || 'non_assegnato').toLowerCase();
       const key = `${dKey}|${em}`;
       if (!groups[key]) groups[key] = { data: dKey, email: em, tot: 0, hours: new Set() };
@@ -483,4 +485,19 @@
       if (inp.value && inp.value !== inp.value.toUpperCase()) inp.value = inp.value.toUpperCase();
     });
   }, 300);
+    // Fa aprire direttamente l'agenda del tecnico quando clicchi APRI GIORNO nella Scheda Cliente
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target.closest('button');
+    if (!btn || btn.textContent.trim().toUpperCase() !== 'APRI GIORNO') return;
+    const row = btn.closest('div[style*="border"], .item, .card') || btn.parentElement;
+    const txt = (row ? row.textContent : '').toUpperCase();
+    const mDate = txt.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!mDate) return;
+    const isoDate = `${mDate[3]}-${mDate[2]}-${mDate[1]}`;
+    const techKey = txt.includes('MAURO') ? 'mauro' : (txt.includes('ALESSANDRO') ? 'alessandro' : '');
+    if (!techKey) return;
+    setTimeout(function () {
+      window.openTechAgendaFromRiepilogo(isoDate, techKey);
+    }, 120);
+  }, true);
 })();
