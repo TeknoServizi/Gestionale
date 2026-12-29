@@ -479,5 +479,8 @@
       if (opt.value && opt.value !== opt.value.toUpperCase()) opt.value = opt.value.toUpperCase();
       if (opt.textContent && opt.textContent !== opt.textContent.toUpperCase()) opt.textContent = opt.textContent.toUpperCase();
     });
+        document.querySelectorAll('#mag-modal input[list], #m-cat').forEach(inp => {
+      if (inp.value && inp.value !== inp.value.toUpperCase()) inp.value = inp.value.toUpperCase();
+    });
   }, 300);
 })();
