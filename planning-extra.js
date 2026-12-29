@@ -348,18 +348,21 @@
         return;
       }
       const origOpen = window.open;
-      let capturedUrl = '';
+      let done = false;
+      const finish = (u) => {
+        if (done) return;
+        done = true;
+        window.open = origOpen;
+        resolve(u || '');
+      };
       window.open = function (u) {
-        if (u) capturedUrl = String(u);
+        if (u) finish(String(u));
         return null;
       };
       try {
         btnOrig.click();
       } catch (e) {}
-      setTimeout(() => {
-        window.open = origOpen;
-        resolve(capturedUrl);
-      }, 150);
+      setTimeout(() => finish(''), 2000);
     });
   }
 
