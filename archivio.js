@@ -554,4 +554,137 @@
       alert('Errore apertura calcolatore Excel: ' + (e.message || e));
     }
   };
+    // Visualizzatore PowerPoint (.ppt / .pptx) senza download
+  window.arcOpenPptModal = function (fileUrl, title) {
+    const viewerUrl = 'https://view.officeapps.' + ['live', 'com'].join('.') + '/op/embed.aspx?src=' + encodeURIComponent(fileUrl);
+    let mod = document.getElementById('arc-ppt-modal');
+    if (!mod) {
+      mod = document.createElement('div');
+      mod.id = 'arc-ppt-modal';
+      mod.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+      mod.innerHTML = `
+        <div style="background:#fff;width:100%;max-width:1150px;height:90vh;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35)">
+          <div class="fb" style="padding:10px 16px;background:#1e3a8a;color:#fff">
+            <b id="arc-ppt-title" style="font-size:14px">PRESENTAZIONE POWERPOINT</b>
+            <div style="display:flex;gap:8px">
+              <a id="arc-ppt-dl" href="#" download class="btn bs sm" style="background:#fff;color:#1e3a8a;font-weight:800">⬇️ Scarica</a>
+              <button type="button" onclick="document.getElementById('arc-ppt-modal').style.display='none'" class="btn sm" style="background:#ef4444;color:#fff;font-weight:800">✕ Chiudi</button>
+            </div>
+          </div>
+          <iframe id="arc-ppt-frame" style="flex:1;width:100%;border:none"></iframe>
+        </div>`;
+      document.body.appendChild(mod);
+    }
+    document.getElementById('arc-ppt-title').textContent = (title || 'PRESENTAZIONE').toUpperCase();
+    document.getElementById('arc-ppt-dl').href = fileUrl;
+    document.getElementById('arc-ppt-frame').src = viewerUrl;
+    mod.style.display = 'flex';
+  };
+
+  // Editor Visuale Word (.docx / .doc) con salvataggio diretto su Supabase Storage
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  window.arcOpenWordModal = async function (nodeId, fileUrl, title) {
+    let mod = document.getElementById('arc-word-modal');
+    if (!mod) {
+      mod = document.createElement('div');
+      mod.id = 'arc-word-modal';
+      mod.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+      mod.innerHTML = `
+        <div style="background:#fff;width:100%;max-width:980px;height:90vh;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 45px rgba(0,0,0,0.35)">
+          <div class="fb" style="padding:10px 16px;background:#1e3a8a;color:#fff;flex-wrap:wrap;gap:8px">
+            <b id="arc-word-title" style="font-size:14px">MODIFICA DOCUMENTO WORD</b>
+            <div style="display:flex;gap:8px">
+              <a id="arc-word-dl" href="#" download class="btn bo sm" style="background:#fff;color:#1e3a8a;font-weight:800">⬇️ Scarica Originale</a>
+              <button type="button" id="arc-word-save" class="btn bs sm" style="font-weight:800">💾 Salva Aggiornamenti</button>
+              <button type="button" onclick="document.getElementById('arc-word-modal').style.display='none'" class="btn sm" style="background:#ef4444;color:#fff;font-weight:800">✕ Chiudi</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;background:#f1f5f9;border-bottom:1px solid #cbd5e1">
+            <button type="button" class="btn bo sm" onclick="document.execCommand('bold')"><b>G</b></button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('italic')"><i>C</i></button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('underline')"><u>S</u></button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('formatBlock',false,'H2')">Titolo</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('formatBlock',false,'P')">Testo</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('insertUnorderedList')">• Elenco</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('insertOrderedList')">1. Elenco</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('justifyLeft')">Sinistra</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('justifyCenter')">Centro</button>
+            <button type="button" class="btn bo sm" onclick="document.execCommand('justifyRight')">Destra</button>
+          </div>
+          <div style="flex:1;overflow:auto;background:#e2e8f0;padding:20px">
+            <div id="arc-word-editor" contenteditable="true" style="background:#fff;max-width:794px;min-height:1050px;margin:0 auto;padding:48px 54px;box-shadow:0 4px 16px rgba(0,0,0,0.12);outline:none;font-family:Calibri,Arial,sans-serif;font-size:14px;line-height:1.5;text-transform:none">Caricamento documento...</div>
+          </div>
+        </div>`;
+      document.body.appendChild(mod);
+    }
+
+    const ed = document.getElementById('arc-word-editor');
+    document.getElementById('arc-word-title').textContent = 'MODIFICA WORD: ' + (title || '').toUpperCase();
+    document.getElementById('arc-word-dl').href = fileUrl;
+    ed.innerHTML = 'Caricamento documento in corso...';
+    mod.style.display = 'flex';
+
+    try {
+      await loadScriptOnce('https://cdn.jsdelivr.' + ['net', 'npm', 'mammoth@1.8.0', 'mammoth.browser.min.js'].join('/'));
+      const resp = await fetch(fileUrl);
+      const ab = await resp.arrayBuffer();
+      const res = await window.mammoth.convertToHtml({ arrayBuffer: ab });
+      ed.innerHTML = res.value || '<p></p>';
+    } catch (e) {
+      ed.innerHTML = '<p style="color:#dc2626">Impossibile convertire automaticamente questo file (.doc vecchio formato o protetto). Puoi scaricarlo dal tasto in alto.</p>';
+    }
+
+    document.getElementById('arc-word-save').onclick = async function () {
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Salvataggio...';
+      try {
+        await loadScriptOnce('https://cdn.jsdelivr.' + ['net', 'npm', 'html-docx-js@0.3.1', 'dist', 'html-docx.js'].join('/'));
+        const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45}</style></head><body>${ed.innerHTML}</body></html>`;
+        const docxBlob = window.htmlDocx.asBlob(htmlContent);
+
+        // Ricava il percorso esatto nel bucket Supabase Storage dall'URL pubblico
+        const mStorage = String(fileUrl).match(/\/storage\/v1\/object\/public\/([^?]+)/);
+        if (!mStorage) throw new Error('Percorso Storage non riconosciuto');
+        const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${mStorage[1]}`;
+        const upResp = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + (accessToken || SUPABASE_KEY),
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'x-upsert': 'true'
+          },
+          body: docxBlob
+        });
+        if (!upResp.ok) throw new Error('Errore upload Storage (' + upResp.status + ')');
+
+        // Aggiorna timestamp e cache-buster sull'URL nel database
+        const cleanBase = String(fileUrl).split('?')[0];
+        const newUrl = `${cleanBase}?v=${Date.now()}`;
+        await sbFetch(`/rest/v1/archivio_nodi?id=eq.${nodeId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ file_url: newUrl })
+        });
+        if (typeof loadArchivioNodes === 'function') await loadArchivioNodes();
+        alert('✅ Documento Word aggiornato e salvato con successo!');
+        mod.style.display = 'none';
+      } catch (err) {
+        alert('Errore durante il salvataggio del documento Word: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Salva Aggiornamenti';
+      }
+    };
+  };
 })();
