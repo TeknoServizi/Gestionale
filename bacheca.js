@@ -296,5 +296,13 @@
     await sbFetch(`/rest/v1/bacheca_appunti?id=eq.${id}`, { method: 'DELETE' });
     await loadBachecaAppunti();
   };
+    setInterval(function () {
+    const bacMod = document.getElementById('bac-modal');
+    if (bacMod && bacMod.style.display === 'flex') return;
+    const sec = document.getElementById('tab-bacheca') || document.getElementById('bac-list');
+    if (sec && sec.offsetParent !== null) {
+      loadBachecaAppunti();
+    }
+  }, 5000);
 })();
 
