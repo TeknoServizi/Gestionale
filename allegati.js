@@ -644,7 +644,7 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       }, 120);
     }
   }, true);
-  setInterval(() => {
+  function injectAllegatiBtns() {
     document.querySelectorAll('#planning-list .card, #planning-list .item').forEach(card => {
       if (card.dataset.hasAllBtn) return;
       const editBtn = Array.from(card.querySelectorAll('button')).find(b => (b.getAttribute('onclick') || '').includes('openPlanningModal'));
@@ -671,7 +671,10 @@ if (!zone && !pre && nearTxt) pre = autoValueForField(nearTxt, currentClientObj,
       };
       editBtn.parentElement.appendChild(btn);
     });
-  }, 900);
+  }
+setInterval(injectAllegatiBtns, 900);
+const pListObs = document.getElementById('planning-list');
+if (pListObs) new MutationObserver(injectAllegatiBtns).observe(pListObs, { childList: true, subtree: true });
       setInterval(() => {
     document.querySelectorAll('#planning-list .item.plan').forEach(card => {
       const leftBox = card.firstElementChild;
