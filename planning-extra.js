@@ -540,4 +540,23 @@
       });
     }, 300);
   })();
+    // Sincronizzazione automatica in tempo reale (ogni 5 secondi) per Appuntamenti e Bacheca Uffici
+  setInterval(function () {
+    // Non aggiorna se c'è un modale aperto o l'utente sta scrivendo in un campo
+    const hasOpenModal = Array.from(document.querySelectorAll('.modal, [id$="-modal"]')).some(m => !m.classList.contains('hidden') && m.offsetParent !== null);
+    const activeTag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+    if (hasOpenModal || isTyping) return;
+
+    const tabPlan = document.getElementById('tab-planning');
+    if (tabPlan && !tabPlan.classList.contains('hidden') && typeof window.loadPlanning === 'function') {
+      window.loadPlanning();
+    }
+
+    const tabBach = document.getElementById('tab-bacheca') || document.getElementById('bacheca-section');
+    if (tabBach && !tabBach.classList.contains('hidden')) {
+      if (typeof window.loadBacheca === 'function') window.loadBacheca();
+      else if (typeof window.renderBacheca === 'function') window.renderBacheca();
+    }
+  }, 5000);
 })();
