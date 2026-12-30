@@ -579,7 +579,63 @@
     }
   }, 350);
 
-  // 2. Scelta rapida numero principale / alternativo su Chiama e WhatsApp
+  // 2. Finestra grafica a 2 pulsanti cliccabili per scegliere tra numero principale e alternativo su Chiama e WhatsApp
+  function showPhoneChoiceModal(cli, rawHref) {
+    const n1 = String(cli.telefono).trim();
+    const l1 = cli.telefono_note ? String(cli.telefono_note).trim() : 'Principale';
+    const n2 = String(cli.telefono_2).trim();
+    const l2 = cli.telefono_2_note ? String(cli.telefono_2_note).trim() : 'Alternativo';
+    const isTel = rawHref.startsWith('tel:');
+
+    const openSelected = (numStr) => {
+      const clean = numStr.replace(/\D/g, '');
+      if (isTel) {
+        window.location.href = 'tel:' + clean;
+      } else {
+        const waNum = clean.startsWith('39') ? clean : '39' + clean;
+        let newUrl = rawHref;
+        if (/[?&]phone=\d+/i.test(newUrl)) {
+          newUrl = newUrl.replace(/([?&]phone=)\d+/i, '$1' + waNum);
+        } else if (/wa\.me\/\d+/i.test(newUrl)) {
+          newUrl = newUrl.replace(/(wa\.me\/)\d+/i, '$1' + waNum);
+        }
+        window.open(newUrl, '_blank');
+      }
+    };
+
+    let mod = document.getElementById('phone-choice-modal');
+    if (!mod) {
+      mod = document.createElement('div');
+      mod.id = 'phone-choice-modal';
+      mod.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px';
+      document.body.appendChild(mod);
+    }
+
+    mod.innerHTML = `
+      <div style="background:#fff;width:100%;max-width:420px;border-radius:14px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.3);text-align:center">
+        <div style="font-size:16px;font-weight:800;color:#1e3a8a;margin-bottom:4px">${isTel ? '📞 SCEGLI NUMERO DA CHIAMARE' : '💬 SCEGLI NUMERO WHATSAPP'}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:16px">Clicca sul numero che desideri contattare:</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+          <button type="button" id="pc-btn-1" style="width:100%;padding:12px 14px;border-radius:10px;border:2px solid #2563eb;background:#eff6ff;color:#1e3a8a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <span style="font-size:16px;font-weight:800">${n1}</span>
+            <span style="font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase">${l1}</span>
+          </button>
+          <button type="button" id="pc-btn-2" style="width:100%;padding:12px 14px;border-radius:10px;border:2px solid #16a34a;background:#f0fdf4;color:#14532d;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <span style="font-size:16px;font-weight:800">${n2}</span>
+            <span style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase">${l2}</span>
+          </button>
+        </div>
+        <button type="button" id="pc-btn-cancel" class="btn bo sm" style="width:100%;padding:8px">Annulla</button>
+      </div>
+    `;
+    mod.style.display = 'flex';
+
+    document.getElementById('pc-btn-1').onclick = function () { mod.style.display = 'none'; openSelected(n1); };
+    document.getElementById('pc-btn-2').onclick = function () { mod.style.display = 'none'; openSelected(n2); };
+    document.getElementById('pc-btn-cancel').onclick = function () { mod.style.display = 'none'; };
+    mod.onclick = function (e) { if (e.target === mod) mod.style.display = 'none'; };
+  }
+
   document.addEventListener('click', function (ev) {
     const link = ev.target.closest('a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp.com"]');
     if (!link) return;
@@ -605,39 +661,8 @@
     });
     if (!cli || !cli.telefono || !cli.telefono_2) return;
 
-    const n1 = String(cli.telefono).trim();
-    const l1 = cli.telefono_note ? ` (${cli.telefono_note})` : ' (Principale)';
-    const n2 = String(cli.telefono_2).trim();
-    const l2 = cli.telefono_2_note ? ` (${cli.telefono_2_note})` : ' (Alternativo)';
-
-    const scelta = prompt(
-      `Questo cliente ha 2 numeri salvati. Scegli quale usare:\n\n` +
-      `1 = ${n1}${l1}\n` +
-      `2 = ${n2}${l2}\n\n` +
-      `Scrivi 1 oppure 2 e premi OK:`,
-      '1'
-    );
-    if (scelta === null) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      return;
-    }
-    if (scelta.trim() === '2') {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      const clean2 = n2.replace(/\D/g, '');
-      if (rawHref.startsWith('tel:')) {
-        window.location.href = 'tel:' + clean2;
-      } else {
-        const waNum = clean2.startsWith('39') ? clean2 : '39' + clean2;
-        let newUrl = rawHref;
-        if (/[?&]phone=\d+/i.test(newUrl)) {
-          newUrl = newUrl.replace(/([?&]phone=)\d+/i, '$1' + waNum);
-        } else if (/wa\.me\/\d+/i.test(newUrl)) {
-          newUrl = newUrl.replace(/(wa\.me\/)\d+/i, '$1' + waNum);
-        }
-        window.open(newUrl, '_blank');
-      }
-    }
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    showPhoneChoiceModal(cli, rawHref);
   }, true);
 })();
