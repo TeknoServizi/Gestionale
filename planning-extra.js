@@ -584,14 +584,24 @@
     const link = ev.target.closest('a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp.com"]');
     if (!link) return;
     const rawHref = link.getAttribute('href') || '';
-    const digits = rawHref.replace(/\D/g, '');
-    if (digits.length < 6) return;
+    let targetPhone = '';
+    if (rawHref.startsWith('tel:')) {
+      targetPhone = rawHref.replace(/^tel:/i, '').replace(/\D/g, '');
+    } else {
+      const mPhone = rawHref.match(/[?&]phone=(\d+)/i) || rawHref.match(/wa\.me\/(\d+)/i);
+      if (mPhone) targetPhone = mPhone[1];
+    }
+    if (targetPhone.length < 6) return;
 
-    const listClients = Array.isArray(window.allClients) ? window.allClients : [];
-    const cli = listClients.find(c => {
+    const pool = [];
+    if (typeof selectedClient !== 'undefined' && selectedClient) pool.push(selectedClient);
+    if (typeof allClients !== 'undefined' && Array.isArray(allClients)) pool.push(...allClients);
+
+    const cli = pool.find(c => {
+      if (!c) return false;
       const t1 = String(c.telefono || '').replace(/\D/g, '');
       const t2 = String(c.telefono_2 || '').replace(/\D/g, '');
-      return (t1 && digits.endsWith(t1)) || (t2 && digits.endsWith(t2));
+      return (t1 && targetPhone.endsWith(t1)) || (t2 && targetPhone.endsWith(t2));
     });
     if (!cli || !cli.telefono || !cli.telefono_2) return;
 
@@ -620,9 +630,13 @@
         window.location.href = 'tel:' + clean2;
       } else {
         const waNum = clean2.startsWith('39') ? clean2 : '39' + clean2;
-        const mText = rawHref.match(/[?&]text=([^&]+)/);
-        const txtParam = mText ? '?text=' + mText[1] : '';
-        window.open('https://wa.me' + waNum + txtParam, '_blank');
+        let newUrl = rawHref;
+        if (/[?&]phone=\d+/i.test(newUrl)) {
+          newUrl = newUrl.replace(/([?&]phone=)\d+/i, '$1' + waNum);
+        } else if (/wa\.me\/\d+/i.test(newUrl)) {
+          newUrl = newUrl.replace(/(wa\.me\/)\d+/i, '$1' + waNum);
+        }
+        window.open(newUrl, '_blank');
       }
     }
   }, true);
