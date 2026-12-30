@@ -665,4 +665,79 @@
     ev.stopImmediatePropagation();
     showPhoneChoiceModal(cli, rawHref);
   }, true);
+    // Restyling elegante e moderno per tutte le finestre modali del gestionale
+  (function enhanceAllModalsStyle() {
+    const st = document.createElement('style');
+    st.textContent = `
+      @keyframes tkModalPop {
+        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .mbg {
+        background: rgba(15, 23, 42, 0.72) !important;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        padding: 16px !important;
+      }
+      .mbg > .mb,
+      .mbg > div:first-child {
+        border-radius: 16px !important;
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+        border: none !important;
+        animation: tkModalPop 0.18s ease-out;
+        padding: 22px 24px !important;
+      }
+      .mbg > .mb > .fb:first-child,
+      .mbg > div:first-child > .fb:first-child {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+        color: #ffffff !important;
+        margin: -22px -24px 18px -24px !important;
+        padding: 14px 20px !important;
+        border-radius: 16px 16px 0 0 !important;
+      }
+      .mbg > .mb > .fb:first-child h3,
+      .mbg > .mb > .fb:first-child b,
+      .mbg > div:first-child > .fb:first-child h3,
+      .mbg > div:first-child > .fb:first-child b {
+        color: #ffffff !important;
+        font-size: 15px !important;
+        letter-spacing: 0.3px;
+      }
+      .mbg > .mb > .fb:first-child button,
+      .mbg > div:first-child > .fb:first-child button {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border-radius: 8px !important;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .mbg > .mb > .fb:first-child button:hover,
+      .mbg > div:first-child > .fb:first-child button:hover {
+        background: #ef4444 !important;
+        border-color: #ef4444 !important;
+      }
+      .mbg input, .mbg select, .mbg textarea {
+        border-radius: 9px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .mbg input:focus, .mbg select:focus, .mbg textarea:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+        outline: none !important;
+      }
+      .mbg .sec-box {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+      }
+    `;
+    document.head.appendChild(st);
+  })();
 })();
