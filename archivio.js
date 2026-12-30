@@ -236,12 +236,19 @@
       const isFolder = item.tipo === 'folder';
       const icon = isFolder ? '📁' : '📄';
       const safeTitle = item.titolo.replace(/'/g, "\\'");
-      const isExcel = /\.(xlsx|xls)$/i.test(String(item.file_name || ''));
+      const fnLower = String(item.file_name || '').toLowerCase();
+      const isExcel = /\.(xlsx|xls)$/.test(fnLower);
+      const isWord = /\.(docx|doc)$/.test(fnLower);
+      const isPpt = /\.(pptx|ppt)$/.test(fnLower);
       const openAction = isFolder
         ? `arcEnterFolder('${item.id}', '${safeTitle}')`
-        : (isExcel
+        : isExcel
           ? `arcOpenExcelModal('${item.file_url}', '${safeTitle}')`
-          : `window.open('${item.file_url}', '_blank')`);
+          : isWord
+            ? `arcOpenWordModal('${item.id}', '${item.file_url}', '${safeTitle}')`
+            : isPpt
+              ? `arcOpenPptModal('${item.file_url}', '${safeTitle}')`
+              : `window.open('${item.file_url}', '_blank')`;
       return `
         <tr style="border-bottom:1px solid #e2e8f0;background:${isFolder ? '#f8fafc' : '#fff'}">
           <td style="padding:8px;font-size:16px;text-align:center">${icon}</td>
@@ -255,7 +262,7 @@
           </td>
           <td style="padding:8px;font-size:11px;color:#64748b;white-space:nowrap">${dIt}</td>
           <td style="padding:8px;text-align:right;white-space:nowrap">
-            <button onclick="${openAction}" class="btn ${isFolder ? 'bo' : 'bp'} sm">${isFolder ? 'Apri' : (isExcel ? 'Apri / Calcola' : 'Visualizza')}</button>
+                      <button onclick="${openAction}" class="btn ${isFolder ? 'bo' : 'bp'} sm">${isFolder ? 'Apri' : ((isExcel || isWord) ? 'Apri / Modifica' : 'Visualizza')}</button>
             <button onclick="arcRenameNode('${item.id}')" class="btn bo sm" title="Rinomina">✏️</button>
             <button onclick="arcDeleteNode('${item.id}')" class="btn sm" style="background:#fee2e2;color:#991b1b" title="Elimina">🗑️</button>
           </td>
