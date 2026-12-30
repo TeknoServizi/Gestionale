@@ -561,7 +561,7 @@
   }, 5000);
     // Apre istantaneamente il calendario/orologio cliccando su qualsiasi punto dei campi date e time
   document.addEventListener('click', function (ev) {
-    const inp = ev.target.closest('input[type="date"], input[type="time"], input[type="month"]');
+    const inp = ev.target.closest('input[type="date"], input[type="month"]');
     if (inp && typeof inp.showPicker === 'function') {
       try { inp.showPicker(); } catch (e) {}
     }
