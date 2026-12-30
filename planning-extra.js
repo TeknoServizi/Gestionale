@@ -527,4 +527,17 @@
       }
     });
   }, 300);
+    // Protegge i campi password ed email dalla trasformazione automatica in MAIUSCOLO
+  (function fixLoginInputsCase() {
+    const st = document.createElement('style');
+    st.textContent = 'input[type="password"], input[type="email"] { text-transform: none !important; }';
+    document.head.appendChild(st);
+    setInterval(function () {
+      document.querySelectorAll('input[type="password"], input[type="email"]').forEach(inp => {
+        inp.style.setProperty('text-transform', 'none', 'important');
+        inp.setAttribute('autocapitalize', 'none');
+        inp.setAttribute('autocorrect', 'off');
+      });
+    }, 300);
+  })();
 })();
