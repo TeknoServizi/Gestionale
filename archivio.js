@@ -472,7 +472,7 @@
           <button data-sh="${n}" class="arc-sh-tab btn ${n === sheetName ? 'bp' : 'bo'} sm">${n}</button>
         `).join('');
 
-        let tableHtml = '<table style="border-collapse:collapse;font-size:12px;width:100%;background:#fff">';
+              let tableHtml = `<table style="border-collapse:collapse;font-size:12px;width:max-content;min-width:100%;background:#fff">`;
         for (let r = 0; r < grid.length; r++) {
           tableHtml += '<tr>';
           for (let c = 0; c < grid[r].length; c++) {
@@ -507,7 +507,8 @@
                 <input data-r="${r}" data-c="${c}" value="${String(inpVal).replace(/"/g, '&quot;')}" style="width:100%;min-width:75px;border:none;background:transparent;font-weight:700;font-size:12px;padding:4px 6px;box-sizing:border-box;text-align:${typeof inpVal === 'number' ? 'right' : 'left'}">
               </td>`;
             } else {
-              tableHtml += `<td${attrs} style="border:1px solid #cbd5e1;padding:6px 8px;background:${cellBg};font-weight:${isFormula || sp ? '700' : '500'};text-align:${typeof val === 'number' ? 'right' : 'left'}">${disp}</td>`;
+                        const isLongTxt = String(disp || '').length > 35;
+          tableHtml += `<td${attrs} style="border:1px solid #cbd5e1;padding:6px 10px;background:${cellBg};font-weight:${isFormula || sp ? '700' : '500'};text-align:${typeof val === 'number' ? 'right' : 'left'};${isLongTxt ? 'min-width:180px;white-space:normal;' : 'white-space:nowrap;'}">${disp}</td>`;
             }
           }
           tableHtml += '</tr>';
