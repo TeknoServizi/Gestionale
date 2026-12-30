@@ -740,4 +740,17 @@
     `;
     document.head.appendChild(st);
   })();
+    // Nasconde automaticamente il Partitario quando si passa a Bacheca Uffici o ad altre sezioni
+  document.addEventListener('click', function (ev) {
+    const navBtn = ev.target.closest('.nav-btn, [onclick*="switchTab"], [data-tab]');
+    if (!navBtn) return;
+    const label = (navBtn.textContent || '').trim().toUpperCase();
+    const isPartitario = label.includes('PARTITARIO') && !label.includes('DOPPIA');
+    if (!isPartitario) {
+      ['tab-partitario', 'partitario-section', 'partitario-container'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+  }, true);
 })();
