@@ -20,6 +20,7 @@
 
   let allAppunti = [];
   let anchorDate = new Date().toISOString().slice(0, 10);
+  window.bacJumpTo = function(d) { anchorDate = d; renderBachecaGrid(); };
   let filterUff = 'tutti';
 
   function initBachecaUI() {
@@ -41,7 +42,7 @@
             <button onclick="bacShiftWeek(-7)" class="btn bo sm">◀ Sett. Prec.</button>
             <button onclick="bacGoToday()" class="btn bp sm">Oggi</button>
             <button onclick="bacShiftWeek(7)" class="btn bo sm">Sett. Succ. ▶</button>
-            <input type="date" id="bac-jump-date" value="${anchorDate}" onchange="anchorDate=this.value;renderBachecaGrid()" style="height:32px;padding:0 8px">
+            <input type="date" id="bac-jump-date" value="${anchorDate}" onchange="if(this.value)bacJumpTo(this.value)" style="height:32px;padding:0 8px">
             <select id="bac-flt-uff" onchange="filterUff=this.value;renderBachecaGrid()" style="height:32px;padding:0 8px">
               <option value="tutti">Tutti gli Uffici</option>
               ${UFFICI_BAC.map(u => `<option value="${u}">${u}</option>`).join('')}
