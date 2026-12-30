@@ -566,4 +566,64 @@
       try { inp.showPicker(); } catch (e) {}
     }
   });
+    // 1. Auto-SDI 0000000 per privati (CF 16 caratteri senza P.IVA) - per P.IVA resta facoltativo
+  setInterval(function () {
+    const cfEl = document.getElementById('c-cf');
+    const pivaEl = document.getElementById('c-piva');
+    const sdiEl = document.getElementById('c-sdi');
+    if (!cfEl || !sdiEl) return;
+    const cfVal = (cfEl.value || '').trim();
+    const pivaVal = pivaEl ? (pivaEl.value || '').trim() : '';
+    if (cfVal.length === 16 && !pivaVal && !(sdiEl.value || '').trim() && document.activeElement !== sdiEl) {
+      sdiEl.value = '0000000';
+    }
+  }, 350);
+
+  // 2. Scelta rapida numero principale / alternativo su Chiama e WhatsApp
+  document.addEventListener('click', function (ev) {
+    const link = ev.target.closest('a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp.com"]');
+    if (!link) return;
+    const rawHref = link.getAttribute('href') || '';
+    const digits = rawHref.replace(/\D/g, '');
+    if (digits.length < 6) return;
+
+    const listClients = Array.isArray(window.allClients) ? window.allClients : [];
+    const cli = listClients.find(c => {
+      const t1 = String(c.telefono || '').replace(/\D/g, '');
+      const t2 = String(c.telefono_2 || '').replace(/\D/g, '');
+      return (t1 && digits.endsWith(t1)) || (t2 && digits.endsWith(t2));
+    });
+    if (!cli || !cli.telefono || !cli.telefono_2) return;
+
+    const n1 = String(cli.telefono).trim();
+    const l1 = cli.telefono_note ? ` (${cli.telefono_note})` : ' (Principale)';
+    const n2 = String(cli.telefono_2).trim();
+    const l2 = cli.telefono_2_note ? ` (${cli.telefono_2_note})` : ' (Alternativo)';
+
+    const scelta = prompt(
+      `Questo cliente ha 2 numeri salvati. Scegli quale usare:\n\n` +
+      `1 = ${n1}${l1}\n` +
+      `2 = ${n2}${l2}\n\n` +
+      `Scrivi 1 oppure 2 e premi OK:`,
+      '1'
+    );
+    if (scelta === null) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      return;
+    }
+    if (scelta.trim() === '2') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const clean2 = n2.replace(/\D/g, '');
+      if (rawHref.startsWith('tel:')) {
+        window.location.href = 'tel:' + clean2;
+      } else {
+        const waNum = clean2.startsWith('39') ? clean2 : '39' + clean2;
+        const mText = rawHref.match(/[?&]text=([^&]+)/);
+        const txtParam = mText ? '?text=' + mText[1] : '';
+        window.open('https://wa.me' + waNum + txtParam, '_blank');
+      }
+    }
+  }, true);
 })();
