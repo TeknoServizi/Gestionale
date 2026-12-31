@@ -455,8 +455,8 @@
       const valid = g <= daysInMonth;
       const dow = valid ? new Date(pAnno, pMese - 1, g).getDay() : -1;
       const isDom = dow === 0;
-      thDow += `<th style="color:${isDom ? '#dc2626' : '#000'}">${valid ? GIORNI_SETT[dow] : ''}</th>`;
-      thDay += `<th style="color:${isDom ? '#dc2626' : '#000'}">${String(g).padStart(2, '0')}</th>`;
+      thDow += `<th style="width:21px;color:${isDom ? '#dc2626' : '#000'}">${valid ? GIORNI_SETT[dow] : ''}</th>`;
+      thDay += `<th style="width:21px;color:${isDom ? '#dc2626' : '#000'}">${String(g).padStart(2, '0')}</th>`;
     }
     const minRows = Math.max(dips.length, 5);
     let trHtml = '';
@@ -506,14 +506,13 @@
       .foglio-num { display: inline-block; border: 1.5px solid #166534; background: #dcfce7; padding: 3px 18px; font-weight: bold; font-size: 11px; margin-left: 8px; }
       .periodo-box { border-bottom: 1.5px solid #166534; background: #dcfce7; padding: 3px 20px; font-weight: bold; font-size: 12px; margin-top: 6px; text-align: center; }
       table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-      th, td { border: 1px solid #475569; text-align: center; height: 15px; padding: 1px; font-size: 8.5px; }
-      .banner { background: #1e3a8a; color: #fff; font-weight: bold; font-size: 10px; padding: 4px; letter-spacing: 0.3px; }
-      .num-col { width: 22px; font-weight: bold; }
-      .name-col { width: 185px; text-align: left; padding: 2px 6px; font-size: 8.5px; line-height: 1.2; vertical-align: middle; overflow: hidden; }
+      th, td { border: 1px solid #475569; text-align: center; height: 15px; padding: 1px; font-size: 8px; }
+      .banner { background: #1e3a8a; color: #fff; font-weight: bold; font-size: 9.5px; padding: 4px; letter-spacing: 0.3px; }
+      .num-col { width: 20px; font-weight: bold; }
+      .name-col { width: auto; text-align: left; padding: 2px 6px; font-size: 8.5px; line-height: 1.2; vertical-align: middle; }
       .name-col span { display: block; font-size: 7px; color: #475569; margin-top: 1px; }
-      .osa-col { width: 16px; font-weight: bold; background: #f8fafc; }
-      .tot-col { width: 38px; font-weight: bold; background: #f8fafc; }
-      tr.emp-end td { border-bottom: 1.8px solid #000; }
+      .osa-col { width: 15px; font-weight: bold; background: #f8fafc; }
+      .tot-col { width: 36px; font-weight: bold; background: #f8fafc; }
       .annot { margin-top: 6px; border-bottom: 1px solid #000; padding: 3px 0; font-size: 9px; }
       .leg-title { text-align: center; font-weight: bold; font-size: 9.5px; margin: 7px 0 4px; text-decoration: underline; }
       .leg-wrap { display: flex; gap: 14px; font-size: 7.5px; }
