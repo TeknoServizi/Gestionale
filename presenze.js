@@ -33,29 +33,33 @@
       return;
     }
 
-    if (!navBtn) {
-      const refBtn = Array.from(document.querySelectorAll('.nav-btn, [onclick*="switchTab"]')).find(b =>
+    const navEl = document.querySelector('nav');
+    if (!navBtn && navEl) {
+      const refBtn = Array.from(navEl.querySelectorAll('button.nb, button')).find(b =>
         (b.textContent || '').toUpperCase().includes('CASSA')
-      ) || Array.from(document.querySelectorAll('.nav-btn, [onclick*="switchTab"]')).pop();
+      ) || navEl.querySelector('button.nb:last-of-type');
 
+      navBtn = document.createElement('button');
+      navBtn.type = 'button';
+      navBtn.id = 'nav-presenze';
+      navBtn.className = 'nb';
+      navBtn.innerHTML = '📋 Presenze';
+      navBtn.onclick = function () { window.openPresenzeTab(); };
       if (refBtn && refBtn.parentElement) {
-        navBtn = document.createElement(refBtn.tagName.toLowerCase());
-        navBtn.id = 'nav-presenze';
-        navBtn.className = refBtn.className;
-        navBtn.innerHTML = '📋 PRESENZE';
-        navBtn.onclick = function () { window.openPresenzeTab(); };
         refBtn.parentElement.insertBefore(navBtn, refBtn.nextSibling);
+      } else {
+        navEl.appendChild(navBtn);
       }
-    } else {
+    } else if (navBtn) {
       navBtn.style.display = '';
     }
 
     if (!document.getElementById('tab-presenze')) {
-      const mainContainer = document.querySelector('.main, #main-content') || document.getElementById('tab-planning')?.parentElement;
+      const mainContainer = document.querySelector('main.cnt') || document.getElementById('tab-planning')?.parentElement;
       if (mainContainer) {
-        const sec = document.createElement('div');
+        const sec = document.createElement('section');
         sec.id = 'tab-presenze';
-        sec.className = 'tab-content hidden';
+        sec.className = 'hidden';
         sec.innerHTML = `
           <div class="card" style="padding:14px;margin-bottom:12px">
             <div class="fb" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">
@@ -93,14 +97,12 @@
               <input type="text" id="pres-annotazioni" oninput="presScheduleSave()" placeholder="Inserisci eventuali annotazioni per il consulente del lavoro..." style="width:100%;padding:8px 10px">
             </div>
           </div>
-
           <div class="card" style="padding:12px;margin-top:12px">
             <b style="font-size:12px;color:#1e3a8a;display:block;margin-bottom:8px">LEGENDA CODICI GIUSTIFICATIVO (RIGA A)</b>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;font-size:11px">
               ${CAUSALI_LUL.map(([c, d]) => `<div><b style="color:#1e3a8a">${c}</b> = ${d}</div>`).join('')}
             </div>
           </div>
-
           <datalist id="pres-causali-list">
             ${CAUSALI_LUL.map(([c, d]) => `<option value="${c}">${c} - ${d}</option>`).join('')}
           </datalist>
@@ -109,9 +111,8 @@
       }
     }
   }
-
   document.addEventListener('click', function (ev) {
-    const btn = ev.target.closest('.nav-btn, [onclick*="switchTab"]');
+    const btn = ev.target.closest('.nb, [onclick*="switchTab"]');
     if (!btn || btn.id === 'nav-presenze') return;
     const tp = document.getElementById('tab-presenze');
     if (tp) tp.classList.add('hidden');
@@ -122,17 +123,12 @@
   window.openPresenzeTab = async function () {
     if (!isAdminUser()) return alert('Accesso consentito solo ad Amministrazione.');
     injectPresenzeNavAndTab();
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    ['tab-partitario', 'partitario-section', 'partitario-container'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    });
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('main.cnt > section, main.cnt > div[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('nav .nb').forEach(b => b.classList.remove('active'));
     const np = document.getElementById('nav-presenze');
     if (np) np.classList.add('active');
     const tp = document.getElementById('tab-presenze');
     if (tp) tp.classList.remove('hidden');
-
     const mSel = document.getElementById('pres-mese-sel');
     const aInp = document.getElementById('pres-anno-inp');
     if (mSel) mSel.value = String(curMese);
