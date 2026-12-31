@@ -178,7 +178,7 @@
     return {
       o: sumO > 0 ? sumO.toFixed(2).replace('.', ',') : '',
       s: sumS > 0 ? sumS.toFixed(2).replace('.', ',') : '',
-      a: countA > 0 ? String(countA) : ''
+      a: ''
     };
   }
   function renderPresenzeTable() {
@@ -475,7 +475,7 @@
       const totMap = {
         o: sumO > 0 ? sumO.toFixed(2).replace('.', ',') : '',
         s: sumS > 0 ? sumS.toFixed(2).replace('.', ',') : '',
-        a: cntA > 0 ? String(cntA) : ''
+        a: ''
       };
 
       ['o', 's', 'a'].forEach((rk, rIdx) => {
