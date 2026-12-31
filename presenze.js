@@ -384,8 +384,8 @@
       ? await sbFetch(`/rest/v1/presenze_dipendenti?id=eq.${editId}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(payload) })
       : await sbFetch('/rest/v1/presenze_dipendenti', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(payload) });
 
-    if (!res) {
-      return alert('Errore nel salvataggio su Supabase: assicurati di aver eseguito la query SQL per creare la tabella presenze_dipendenti!');
+    if (!res || res.message || res.code || !Array.isArray(res)) {
+      return alert('Errore Supabase: ' + JSON.stringify(res || 'nessuna risposta'));
     }
     await loadPresenzeData();
     await presOpenDipModal();
