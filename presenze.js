@@ -565,7 +565,20 @@
     </body></html>`);
     w.document.close();
   };
-
+  // Adatta automaticamente la larghezza di Presenze a tutto lo schermo per vedere tutti i 31 giorni senza scroll orizzontale
+  (function widenPresenzeLayout() {
+    const st = document.createElement('style');
+    st.textContent = `
+      main.cnt:has(#tab-presenze:not(.hidden)) { max-width: 100% !important; width: 100% !important; padding-left: 10px !important; padding-right: 10px !important; }
+      #tab-presenze table { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; }
+      #tab-presenze table th:nth-child(1), #tab-presenze table td:first-child { width: 24px !important; }
+      #tab-presenze table th:nth-child(2) { width: 138px !important; }
+      #tab-presenze table th:nth-child(3) { width: 22px !important; }
+      #tab-presenze table th:last-child { width: 42px !important; }
+      #tab-presenze input[data-dip] { width: 100% !important; min-width: 0 !important; font-size: 10.5px !important; height: 22px !important; padding: 0 !important; }
+    `;
+    document.head.appendChild(st);
+  })();
   setInterval(injectPresenzeNavAndTab, 600);
 })();
 
