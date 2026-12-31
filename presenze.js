@@ -380,15 +380,16 @@
     if (!nome) return alert('Inserisci Cognome e Nome del dipendente.');
 
     const payload = { azienda: curAzienda, cognome_nome: nome, qualifica: qual || null, ordine: ord, attivo: true };
-    if (editId) {
-      await sbFetch(`/rest/v1/presenze_dipendenti?id=eq.${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
-    } else {
-      await sbFetch('/rest/v1/presenze_dipendenti', { method: 'POST', body: JSON.stringify(payload) });
+    const res = editId
+      ? await sbFetch(`/rest/v1/presenze_dipendenti?id=eq.${editId}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(payload) })
+      : await sbFetch('/rest/v1/presenze_dipendenti', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(payload) });
+
+    if (!res) {
+      return alert('Errore nel salvataggio su Supabase: assicurati di aver eseguito la query SQL per creare la tabella presenze_dipendenti!');
     }
     await loadPresenzeData();
     await presOpenDipModal();
   };
-
   window.presDeleteDip = async function (id) {
     if (!confirm('Vuoi togliere questo dipendente dall\'elenco presenze?')) return;
     await sbFetch(`/rest/v1/presenze_dipendenti?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ attivo: false }) });
