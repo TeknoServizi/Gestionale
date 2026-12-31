@@ -509,8 +509,8 @@
       th, td { border: 1px solid #475569; text-align: center; height: 15px; padding: 1px; font-size: 8.5px; }
       .banner { background: #1e3a8a; color: #fff; font-weight: bold; font-size: 10px; padding: 4px; letter-spacing: 0.3px; }
       .num-col { width: 22px; font-weight: bold; }
-      .name-col { width: 135px; text-align: left; padding-left: 5px; font-size: 9px; }
-      .name-col span { font-size: 7.5px; color: #475569; }
+      .name-col { width: 185px; text-align: left; padding: 2px 6px; font-size: 8.5px; line-height: 1.2; vertical-align: middle; overflow: hidden; }
+      .name-col span { display: block; font-size: 7px; color: #475569; margin-top: 1px; }
       .osa-col { width: 16px; font-weight: bold; background: #f8fafc; }
       .tot-col { width: 38px; font-weight: bold; background: #f8fafc; }
       tr.emp-end td { border-bottom: 1.8px solid #000; }
