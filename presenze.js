@@ -35,7 +35,6 @@
 
     const navEl = document.querySelector('nav');
     if (!navBtn && navEl) {
-    if (!navBtn && navEl) {
       navBtn = document.createElement('button');
       navBtn.type = 'button';
       navBtn.id = 'nav-presenze';
