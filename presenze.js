@@ -19,12 +19,11 @@
   let dipList = [], foglioRec = null, gridData = {}, saveTimer = null;
 
   function isAdminUser() {
-    const r = (typeof currentRole !== 'undefined' ? String(currentRole) : '').toLowerCase();
-    if (r) return r === 'amministrazione' || r === 'admin';
-    const bdg = document.getElementById('user-role-badge');
-    if (bdg && bdg.textContent.toUpperCase().includes('AMMINISTRAZIONE')) return true;
-    const em = (typeof currentUserEmail !== 'undefined' ? String(currentUserEmail) : '').toLowerCase();
-    return em.includes('amministrazione') || em.includes('admin');
+    const r = String(window.currentRole || window.userRole || (typeof currentRole !== 'undefined' ? currentRole : '') || (typeof userRole !== 'undefined' ? userRole : '')).toLowerCase();
+    if (r) return r.includes('amm') || r.includes('admin');
+    const sideTxt = (document.querySelector('.sidebar, #sidebar, nav')?.textContent || '').toUpperCase();
+    if (sideTxt.includes('AMMINISTRAZIONE') || sideTxt.includes('PRIMA NOTA') || sideTxt.includes('PARTITARIO')) return true;
+    return false;
   }
   function injectPresenzeNavAndTab() {
     const admin = isAdminUser();
