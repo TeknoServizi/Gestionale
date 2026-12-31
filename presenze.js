@@ -35,25 +35,18 @@
 
     const navEl = document.querySelector('nav');
     if (!navBtn && navEl) {
-      const refBtn = Array.from(navEl.querySelectorAll('button.nb, button')).find(b =>
-        (b.textContent || '').toUpperCase().includes('CASSA')
-      ) || navEl.querySelector('button.nb:last-of-type');
-
+    if (!navBtn && navEl) {
       navBtn = document.createElement('button');
       navBtn.type = 'button';
       navBtn.id = 'nav-presenze';
       navBtn.className = 'nb';
-      navBtn.innerHTML = '📋 Presenze';
+      navBtn.textContent = 'Presenze';
       navBtn.onclick = function () { window.openPresenzeTab(); };
-      if (refBtn && refBtn.parentElement) {
-        refBtn.parentElement.insertBefore(navBtn, refBtn.nextSibling);
-      } else {
-        navEl.appendChild(navBtn);
-      }
-    } else if (navBtn) {
+      navEl.appendChild(navBtn);
+    } else if (navBtn && navEl) {
       navBtn.style.display = '';
+      if (navEl.lastElementChild !== navBtn) navEl.appendChild(navBtn);
     }
-
     if (!document.getElementById('tab-presenze')) {
       const mainContainer = document.querySelector('main.cnt') || document.getElementById('tab-planning')?.parentElement;
       if (mainContainer) {
